@@ -43,8 +43,9 @@ def cut(start, end, label):
 # 390 tall, and used to be handed the desktop's three columns.
 PHONE = "(max-width: 760px), (pointer: coarse) and (max-height: 500px)"
 
-cut("  /* ---------- phones and small windows ----------", "  /* the goal line scrolls rather than wrapping", "old phone block")
-assert s.count("@media (max-width: 760px)") == 3, s.count("@media (max-width: 760px)")
+cut("  /* ---------- phones and small windows ----------", "  /* What does not fit is taken from the middle", "old phone block")
+cut("  /* A phone has no room beside the clock at any time.", "  .cpcount {\n", "old phone top bar")
+assert s.count("@media (max-width: 760px)") == 4, s.count("@media (max-width: 760px)")
 s = s.replace("@media (max-width: 760px)", "@media " + PHONE)
 
 # A hover that sticks after a tap reads as a button still pressed.
@@ -59,11 +60,8 @@ once("""  button.danger:hover:not(:disabled) { background: var(--bad-bg); border
   }
 """, "danger hover")
 
-# The stops are one strip, so that a phone can give them a line of their own.
 once("""  #goal > * { flex: none; }
 """, """  #goal > * { flex: none; }
-  .cps { display: contents; }
-  .cps > * { flex: none; }
   #hub-lobby { margin-left: auto; }
   .actions #c-anyway { flex-basis: 100%; text-align: center; }
 
@@ -72,7 +70,7 @@ once("""  #goal > * { flex: none; }
      reach ::highlight in every browser. */
   ::highlight(find) { background-color: #ffe066; color: #000; }
   ::highlight(find-at) { background-color: #ff9632; color: #000; }
-""", "cps")
+""", "small pieces")
 
 once("""  #reveal-tip.open:not([hidden]), #reveal-tip.open::before {
 """, """  /* Over the button rather than under it, when the button is in the dock. */
@@ -146,10 +144,10 @@ once("""  ::-webkit-scrollbar { width: 10px; height: 10px; }
 
     /* ---- the top: where you are going, and how you are doing ---- */
     #topbar {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
       gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-4); min-height: 0; grid-column: 1;
     }
-    .brand { grid-area: 1 / 1; min-height: 32px; }   /* as tall as the clock, so the bar never jumps */
+    .brand { grid-area: 1 / 1 / auto / 3; min-height: 32px; }   /* as tall as the clock, so the bar never jumps */
     body[data-stage="race"] #topbar { border-bottom: 0; }   /* one block with the strips under it */
     body:is([data-stage="race"], [data-stage="hub"]) .brand,
     body:not([data-stage="race"], [data-stage="hub"]) :is(#goal, #hud) { display: none; }
@@ -157,20 +155,19 @@ once("""  ::-webkit-scrollbar { width: 10px; height: 10px; }
     /* The trail under the bar begins with the start, and the drawer names the
        language, so the bar is left to the target and the stops. */
     #goal > :is(.lang, .start, .arrow, #goal-idle) { display: none; }
-    #goal > .target {
-      grid-area: 1 / 1; justify-self: start; max-width: 100%; white-space: normal;
+    #goal > .chip.target {
+      grid-area: 1 / 1 / auto / 3; justify-self: start; max-width: 100%; white-space: normal;
       font-size: var(--t-md); font-weight: 600; line-height: 1.3;
     }
-    #goal > .target::before { content: "→ "; font-weight: 400; }
+    #goal > .chip.target::before { content: "→ "; font-weight: 400; }
     #goal > .cps {
-      grid-area: 2 / 1 / auto / -1; display: flex; align-items: center; gap: var(--s-2);
-      overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+      grid-area: 2 / 2 / auto / -1; align-items: center; gap: var(--s-2); min-width: 0;
+      overscroll-behavior-x: contain;
     }
-    #goal > .cps::-webkit-scrollbar { display: none; }
     .cps .cp { padding: var(--s-1) var(--s-3); font-size: var(--t-xs); white-space: nowrap; }
-    /* How many are left stays put while the stops scroll past it. */
-    .cps .cpcount { order: -1; position: sticky; left: 0; background: var(--bg-2); padding: var(--s-1) var(--s-2) var(--s-1) 0; }
-    #hud { grid-area: 1 / 2; gap: var(--s-4); }
+    /* How many are made stays put while the stops scroll beside it. */
+    #goal > .cpcount { grid-area: 2 / 1; padding: 0; }
+    #hud { grid-area: 1 / 3; gap: var(--s-4); }
     .stat .v { font-size: var(--t-lg); }
     .stat .k { letter-spacing: .04em; }
 
@@ -299,6 +296,14 @@ once("""  ::-webkit-scrollbar { width: 10px; height: 10px; }
     #peek-scrim:not([hidden]) { padding: 0; }
     #peek-sheet { border: 0; border-radius: 0; }
 
+    /* A checkpoint is news in the middle of a race, and in the middle of a
+       phone it sits on the first lines of the page you have just reached. So it
+       comes up from the dock, and only its own end of the screen is shaded. */
+    #fanfare.ff-checkpoint {
+      justify-content: flex-end; gap: var(--s-4); padding-bottom: calc(var(--dock-h) + var(--s-6));
+      background: linear-gradient(to top, var(--scrim) 25%, transparent 60%);
+    }
+
     /* ---- between races ---- */
     .lobby-inner { padding: var(--s-6) var(--s-5); }
     .lobby-cols { grid-template-columns: minmax(0, 1fr); }
@@ -330,9 +335,11 @@ once("""  ::-webkit-scrollbar { width: 10px; height: 10px; }
     }
     #dock > button { min-height: 0; }
     #dock > #btn-new { flex: 1 1 0; margin: var(--s-1); font-size: var(--t-xs); white-space: normal; }
-    #goal > .cps { grid-area: 1 / 2; }
-    #hud { grid-column: 3; }
-    #topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+    #topbar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+    #goal > .chip.target { grid-area: 1 / 1; }
+    #goal > .cpcount { grid-area: 1 / 2; }
+    #goal > .cps { grid-area: 1 / 3; }
+    #hud { grid-area: 1 / 4; }
     #toc-panel { left: auto; top: 0; width: min(360px, 60vw); max-height: none; border-radius: 0; }
     .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #countdown { font-size: 72px; }      /* the big moment, at the height there is */
@@ -358,7 +365,7 @@ once("""    <div class="hstack">
 """, """    <div class="hstack" id="dock">
       <div id="theme" role="radiogroup" aria-label="Appearance">
 """, "dock")
-once("""      <button id="btn-back" disabled>← Back</button>
+once("""      <button id="btn-back" aria-label="Back" disabled>←<span class="lbl"> Back</span></button>
 """, """      <button id="btn-back" disabled>""" + svg("M7 3 2 8l5 5M2 8h12") + """<span><span class="wide-only">← </span>Back</span></button>
       <button id="btn-toc" aria-expanded="false" aria-controls="toc-panel" hidden>""" + svg("M2 3.5h.01M5 3.5h9M2 8h.01M5 8h9M2 12.500h.01M5 12.500h9") + """Contents</button>
       <button id="btn-find" aria-expanded="false" aria-controls="findbar" hidden>""" + svg("M11.500 7a4.500 4.500 0 1 1-9 0 4.500 4.500 0 0 1 9 0zM10.300 10.300 14 14") + """Find</button>
@@ -550,26 +557,12 @@ once("""    peek.html = '<h1 class="title">' + esc(title) + '</h1><div class="wi
 """, "peek text first")
 
 # ---------------------------------------------------------------- the goal bar and the strip of players
-once("""             '<span class="pill chip"' + (race.lost""", """             '<span class="pill chip start"' + (race.lost""", "start chip")
-once("""    html += stops.map((c, i) => {
-      const hit""", """    html += '<span class="cps">' + stops.map((c, i) => {
-      const hit""", "cps open")
-once("""      done + "/" + stops.length + "</span>";
-  }
-
-  html +=""", """      done + "/" + stops.length + "</span></span>";
-  }
-
-  html +=""", "cps close")
 once("""  bar.innerHTML = html;
   renderCheckpointWarning(race, stops, visited);
 """, """  bar.innerHTML = html;
   // On a phone the stops scroll in a strip, so bring the next one owed into it.
   const next = PHONE.matches && bar.querySelector(".cp:not(.hit)");
-  if (next) {
-    const strip = next.parentNode, count = strip.querySelector(".cpcount");
-    strip.scrollLeft = next.offsetLeft - strip.offsetLeft - count.offsetWidth - parseFloat(getComputedStyle(strip).columnGap);
-  }
+  if (next) next.parentNode.scrollLeft = next.offsetLeft - next.parentNode.offsetLeft;
   renderCheckpointWarning(race, stops, visited);
 """, "next stop in view")
 once("""    return '<span class="pill mp ' + cls + '" title="' +

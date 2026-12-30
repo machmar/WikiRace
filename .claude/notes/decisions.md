@@ -220,7 +220,8 @@ record of what moved. What it settled:
 - **The carve-outs grew from one to four**: the article, the maps and
   timeline, illustrations (the miniature setup screens in the mode picker),
   and the big moments (the countdown and the splashes). The interface around
-  any of them, and a message shown with them, still follows the standard.
+  any of them, and a message shown with them, still follows the standard. The
+  splashes have since come back in (issue #59, below).
 
 Rejected: prefixing the base classes (`ui-card` and so on). Nothing could ever
 collide, but the misleading `.card` dialog would have stayed forever.
@@ -728,6 +729,42 @@ stop, and keeps the reference (every setting, scoring, hosting) below it.
   not what the README should open with. Add it back, as a few lines in the
   script, once the phone layout is done.
 
+## The target is never shortened in the top bar
+
+Nothing in the goal bar could shrink, so what did not fit was cut at its right
+edge, which is where the target is (issue #49). On a phone the clock and buttons
+left the route no width at all, and Give up ran off the screen (issue #48).
+
+- **The middle gives way first.** The stops scroll in a strip of their own, then
+  the start gets an ellipsis. A long target takes a second line instead.
+- **The route gets its own line when it needs one**: while racing below 1280px,
+  and below 1600px with two stops or more, where one line left the stops a
+  sliver. After the race the buttons are gone and one line is enough again.
+- **On a phone the theme switch moves down beside the route** and Back is only
+  an arrow. Turned down: hiding the switch during a race, because a bright page
+  in the middle of one is when it is wanted. (Since replaced: see "A phone is
+  not a small desktop". The buttons went to the bottom, the switch into the
+  drawer, one press away, and the start is read from the trail.)
+
+## The splashes are the goal bar's Pill, drawn large
+
+The checkpoint and finish splashes were arcade lettering on spinning rays, and
+the design language let them off its rules on purpose. The owner found them out
+of place (issue #59), so the carve-out now covers only the countdown.
+
+- **Picked from five designs**, each drawn for both moments: a band with the
+  route as a line, a rubber stamp, a small Wikipedia article, a number the size
+  of the countdown's, and this one. It is the shape a player already knows as
+  "made", so it needs no explaining.
+- **The last letter was cut** because a gradient fill (`background-clip: text`)
+  stops at the edge of the text's box and a slanted letter leans past it. The
+  words are plain coloured text now, so there is nothing to clip.
+- **A long route keeps its start and its checkpoints** and shows "…" where it
+  skipped pages. Those are seven Pills at most; a whole route can be fifty.
+- **The finish blurs what is behind it**, because the results are already there
+  and their words ran into the splash's. The checkpoint does not: you are still
+  racing, and the article under it can be read and clicked.
+
 ## Title suggestions only show the search you are waiting on
 
 Race setup's suggestions close on `blur`, but the search behind them is
@@ -808,6 +845,10 @@ Each is something a desktop player has for free, so each was a handicap.
   Waiting was never on the clock, so this is comfort and not an advantage.
 - **Known limit: the screen can still dim.** The game asks the phone to stay
   awake during a race, but browsers allow that only over https.
+- **A checkpoint's splash comes up from the dock.** Centred, it covered the
+  first lines of the page just reached and dimmed the rest for two seconds, to
+  somebody still racing. The finish stays centred: by then there is nothing to
+  read.
 - **Turned down: hiding the bars while scrolling.** More room, but the target and
   the clock come and go, and the text jumps under a thumb about to press a link.
 - **Turned down: a strip of section names under the trail.** It keeps Contents in

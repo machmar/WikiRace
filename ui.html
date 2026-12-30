@@ -393,7 +393,12 @@
   .chip {
     display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;
   }
-  .chip.target { border-color: var(--good-line); background: var(--good-bg); color: var(--good-fg); }
+  /* The one thing a player must not be unsure about, so it is never shortened:
+     a long title takes a second line instead. */
+  #goal .chip.target {
+    border-color: var(--good-line); background: var(--good-bg); color: var(--good-fg);
+    white-space: normal; max-width: 45%;
+  }
   .arrow { color: var(--fg-faint); }
 
   /* A round knob sliding along a three-slot track. The knob is one element
@@ -829,10 +834,10 @@
   .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
   .actions button { flex: 1; }
 
-  /* The countdown is one of the big moments, and the design language's
-     carve-out: its number, the goal line above it and the lost-race line are a
-     composition drawn at their own sizes. The warning under it is a message,
-     and is a Note. */
+  /* The countdown is the design language's carve-out, loud on purpose: its
+     number, the goal line above it and the lost-race line are a composition
+     drawn at their own sizes. The warning under it is a message, and is a
+     Note. */
   #countdown { font-size: 130px; font-weight: 800; font-family: var(--mono); letter-spacing: -6px; animation: pop .45s ease-out; }
   .cd-warn { margin-top: var(--s-5); max-width: 420px; }
   .cd-warn b { color: var(--fg-strong); }
@@ -1188,12 +1193,9 @@
     background: linear-gradient(transparent, var(--bg-2));
   }
 
-  /* the goal line scrolls rather than wrapping, so the bar keeps its height */
-  #goal { overflow-x: auto; scrollbar-width: none; }
-  #goal::-webkit-scrollbar { display: none; }
+  /* What does not fit is taken from the middle: the stops give way first and
+     scroll inside their own strip, then the start is shortened. */
   #goal > * { flex: none; }
-  .cps { display: contents; }
-  .cps > * { flex: none; }
   #hub-lobby { margin-left: auto; }
   .actions #c-anyway { flex-basis: 100%; text-align: center; }
 
@@ -1202,6 +1204,31 @@
      reach ::highlight in every browser. */
   ::highlight(find) { background-color: #ffe066; color: #000; }
   ::highlight(find-at) { background-color: #ff9632; color: #000; }
+  #goal > .chip.start { flex: 0 1 auto; min-width: 0; }
+  #goal > .cps {
+    display: flex; gap: inherit; flex: 0 100 auto; min-width: var(--s-9);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cps::-webkit-scrollbar { display: none; }
+  .cps > * { flex: none; }
+
+  /* The buttons of a race leave too little beside them for the route, so it
+     takes a line of its own until there is room for both. Two stops or more
+     need a wider window than one. */
+  @media (min-width: 761px) and (max-width: 1279px) {
+    #topbar:has(#btn-giveup:not([hidden])) { flex-wrap: wrap; }
+    #topbar:has(#btn-giveup:not([hidden])) #goal { order: 1; flex-basis: 100%; }
+    #topbar:has(#btn-giveup:not([hidden])) #hud { margin-left: auto; }
+  }
+  @media (min-width: 761px) and (max-width: 1599px) {
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) { flex-wrap: wrap; }
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) #goal { order: 1; flex-basis: 100%; }
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) #hud { margin-left: auto; }
+  }
+  /* The name of the game gives way before the buttons do. */
+  @media (max-width: 899px) {
+    #topbar:has(#btn-giveup:not([hidden])) :is(.brandname, #roomtag) { display: none; }
+  }
   .cpcount {
     font-family: var(--mono); font-size: var(--t-xs); color: var(--fg-faint);
     padding: 0 var(--s-1);
@@ -1276,84 +1303,59 @@
   #guest-note a { color: var(--accent); }
   #btn-rollname { flex: none; padding: var(--s-2) var(--s-3); font-size: var(--t-md); line-height: 1; }
 
-  /* ---- the big moments: a checkpoint, the finish ----
-     Deliberately loud and arcade-like - it's a celebration, not a notice, and
-     so it is the design language's carve-out: its sizes, glows and colours are
-     its own and are not snapped onto the scale. A
-     checkpoint lets clicks straight through so the race doesn't stall; the
-     finish holds the screen for a moment and can be tapped away. */
+  /* ---- the splashes: a checkpoint, the finish ----
+     The goal bar's green Pill, drawn large, with what else there is to say in
+     Pills and Cards around it. A checkpoint lets clicks straight through so the
+     race doesn't stall; the finish holds the screen for a moment and can be
+     tapped away. */
   #fanfare {
-    position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
-    overflow: hidden; pointer-events: none; opacity: 0;
-    --ff-ray: rgba(255, 210, 70, .26);
-    --ff-fill: linear-gradient(180deg, #fffbe0 0%, #ffe066 38%, #ffb300 58%, #e07800 100%);
-    --ff-edge: rgba(70, 30, 0, .55);
-    --ff-top: #ffe27a;
+    position: fixed; inset: 0; z-index: 200; padding: var(--s-5);
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+    gap: var(--s-6); overflow: auto; pointer-events: none; background: var(--scrim);
   }
-  #fanfare[hidden] { display: none; }
-  #fanfare.ff-checkpoint {
-    --ff-ray: rgba(110, 210, 255, .22);
-    --ff-fill: linear-gradient(180deg, #f2fdff 0%, #9ae6ff 40%, #37aef5 58%, #1a5fd1 100%);
-    --ff-edge: rgba(0, 25, 70, .55);
-    --ff-top: #b8ecff;
-    background: radial-gradient(circle at 50% 50%, rgba(5, 12, 24, .34), rgba(5, 12, 24, .12) 60%, transparent 80%);
+  /* The results are already behind this one, so they are blurred out of the
+     way of its words. */
+  #fanfare.ff-finish { pointer-events: auto; cursor: pointer; backdrop-filter: blur(var(--s-2)); }
+  #fanfare.ff-on { animation: ff-fade var(--m-base) var(--e-out) both; }
+  #fanfare.ff-off { animation: ff-fade var(--m-base) var(--e-out) reverse both; }
+  /* The line height is set here so that the tick can be exactly one line tall,
+     and the corner is half a line, the padding and the border, as on any Pill. */
+  .ff-page {
+    max-width: 100%; gap: var(--s-5); padding: var(--s-4) var(--s-8) var(--s-4) var(--s-5);
+    border: 3px solid var(--good); border-radius: calc(.6em + var(--s-4) + 3px);
+    background: var(--good-bg); color: var(--good-fg); box-shadow: var(--el-float);
+    font-size: var(--t-3xl); font-weight: 700; line-height: 1.2;
+    animation: ff-land var(--m-slow) var(--e-spring) both;
   }
-  #fanfare.ff-finish {
-    pointer-events: auto; cursor: pointer;
-    background: radial-gradient(circle at 50% 45%, rgba(40, 20, 0, .25), rgba(3, 6, 12, .78) 75%);
+  .ff-tick {
+    flex: none; width: 1.2em; height: 1.2em; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--good); color: var(--bg);
   }
-  #fanfare.ff-on { opacity: 1; animation: ff-fade-in .18s ease-out both; }
-  #fanfare.ff-off { animation: ff-fade-out .36s ease-in both; }
-  .ff-rays {
-    position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax;
-    margin: -85vmax 0 0 -85vmax; border-radius: 50%;
-    background: repeating-conic-gradient(var(--ff-ray) 0deg 7deg, transparent 7deg 20deg);
-    -webkit-mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, .7) 18%, transparent 52%);
-            mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, .7) 18%, transparent 52%);
-    animation: ff-spin 14s linear infinite, ff-rays-in .6s ease-out both;
+  .ff-line {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: var(--s-3); max-width: 100%; font-size: var(--t-md);
   }
-  .ff-card {
-    position: relative; text-align: center; padding: 0 20px; max-width: 100%;
-    transform: skewX(-9deg); animation: ff-slam .55s cubic-bezier(.18, 1.5, .4, 1) both;
+  .ff-line .pill { font-size: inherit; }
+  .ff-line .chip { max-width: min(240px, 100%); }
+  .ff-time { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  /* Three Cards side by side, as wide as reads as one group. */
+  .ff-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); width: min(100%, 560px); }
+  .ff-stat { text-align: center; font-size: var(--t-sm); color: var(--fg-dim); }
+  .ff-stat b {
+    display: block; font-size: var(--t-2xl); line-height: 1.2; color: var(--fg);
+    font-variant-numeric: tabular-nums;
   }
-  .ff-top {
-    font: italic 900 clamp(22px, 5.4vw, 46px)/1 Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", system-ui, sans-serif;
-    text-transform: uppercase; letter-spacing: .04em; color: var(--ff-top);
-    text-shadow: 0 3px 0 var(--ff-edge), 0 0 22px rgba(0, 0, 0, .35);
-    animation: ff-rise .45s .08s cubic-bezier(.2, 1.4, .4, 1) both;
+  .ff-stat.first b { color: var(--gold); }
+  @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+    .ff-page { font-size: var(--t-2xl); padding-right: var(--s-6); }
+    .ff-line { font-size: var(--t-sm); gap: var(--s-2); }
+    .ff-stat { padding: var(--s-3); }
+    .ff-stat b { font-size: var(--t-xl); }
   }
-  .ff-title {
-    font: italic 900 clamp(54px, 15vw, 150px)/.92 Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", system-ui, sans-serif;
-    text-transform: uppercase; letter-spacing: .01em; margin: 4px 0 10px;
-    background: var(--ff-fill); -webkit-background-clip: text; background-clip: text; color: transparent;
-    -webkit-text-stroke: 2px var(--ff-edge);
-    filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .45)) drop-shadow(0 0 30px rgba(0, 0, 0, .3));
-    overflow-wrap: anywhere;
-  }
-  .ff-sub {
-    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: 92vw;
-    font: 700 clamp(14px, 2.6vw, 20px)/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff;
-    background: rgba(5, 10, 20, .62); border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px;
-    padding: 7px 18px; transform: skewX(9deg);
-    animation: ff-rise .45s .18s cubic-bezier(.2, 1.4, .4, 1) both;
-  }
-  .ff-sub .ff-time { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-  .ff-hint { display: block; margin-top: 14px; font: 12px system-ui, sans-serif; color: rgba(255, 255, 255, .65); transform: skewX(9deg); }
-  @keyframes ff-fade-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes ff-fade-out { from { opacity: 1; } to { opacity: 0; transform: scale(1.05); } }
-  @keyframes ff-spin { to { transform: rotate(360deg); } }
-  @keyframes ff-rays-in { from { opacity: 0; transform: scale(.4); } }
-  @keyframes ff-slam {
-    0% { opacity: 0; transform: skewX(-9deg) scale(2.3); filter: blur(6px); }
-    60% { opacity: 1; filter: blur(0); }
-    100% { transform: skewX(-9deg) scale(1); }
-  }
-  @keyframes ff-rise { from { opacity: 0; transform: translateY(18px) skewX(9deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .ff-rays, .ff-card, .ff-top, .ff-sub { animation: none; }
-    #fanfare.ff-on { animation: ff-fade-in .15s both; }
-    #fanfare.ff-off { animation: ff-fade-out .2s both; }
-  }
+  @keyframes ff-fade { from { opacity: 0; } }
+  @keyframes ff-land { from { opacity: 0; transform: scale(.6); } }
+  @media (prefers-reduced-motion: reduce) { .ff-page { animation: none; } }
 
   /* ---- routes: the race as a map ---- */
   #replay-pane.wide { max-width: 1240px; }
@@ -1594,10 +1596,10 @@
 
     /* ---- the top: where you are going, and how you are doing ---- */
     #topbar {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
       gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-4); min-height: 0; grid-column: 1;
     }
-    .brand { grid-area: 1 / 1; min-height: 32px; }   /* as tall as the clock, so the bar never jumps */
+    .brand { grid-area: 1 / 1 / auto / 3; min-height: 32px; }   /* as tall as the clock, so the bar never jumps */
     body[data-stage="race"] #topbar { border-bottom: 0; }   /* one block with the strips under it */
     body:is([data-stage="race"], [data-stage="hub"]) .brand,
     body:not([data-stage="race"], [data-stage="hub"]) :is(#goal, #hud) { display: none; }
@@ -1605,20 +1607,19 @@
     /* The trail under the bar begins with the start, and the drawer names the
        language, so the bar is left to the target and the stops. */
     #goal > :is(.lang, .start, .arrow, #goal-idle) { display: none; }
-    #goal > .target {
-      grid-area: 1 / 1; justify-self: start; max-width: 100%; white-space: normal;
+    #goal > .chip.target {
+      grid-area: 1 / 1 / auto / 3; justify-self: start; max-width: 100%; white-space: normal;
       font-size: var(--t-md); font-weight: 600; line-height: 1.3;
     }
-    #goal > .target::before { content: "→ "; font-weight: 400; }
+    #goal > .chip.target::before { content: "→ "; font-weight: 400; }
     #goal > .cps {
-      grid-area: 2 / 1 / auto / -1; display: flex; align-items: center; gap: var(--s-2);
-      overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+      grid-area: 2 / 2 / auto / -1; align-items: center; gap: var(--s-2); min-width: 0;
+      overscroll-behavior-x: contain;
     }
-    #goal > .cps::-webkit-scrollbar { display: none; }
     .cps .cp { padding: var(--s-1) var(--s-3); font-size: var(--t-xs); white-space: nowrap; }
-    /* How many are left stays put while the stops scroll past it. */
-    .cps .cpcount { order: -1; position: sticky; left: 0; background: var(--bg-2); padding: var(--s-1) var(--s-2) var(--s-1) 0; }
-    #hud { grid-area: 1 / 2; gap: var(--s-4); }
+    /* How many are made stays put while the stops scroll beside it. */
+    #goal > .cpcount { grid-area: 2 / 1; padding: 0; }
+    #hud { grid-area: 1 / 3; gap: var(--s-4); }
     .stat .v { font-size: var(--t-lg); }
     .stat .k { letter-spacing: .04em; }
 
@@ -1747,6 +1748,14 @@
     #peek-scrim:not([hidden]) { padding: 0; }
     #peek-sheet { border: 0; border-radius: 0; }
 
+    /* A checkpoint is news in the middle of a race, and in the middle of a
+       phone it sits on the first lines of the page you have just reached. So it
+       comes up from the dock, and only its own end of the screen is shaded. */
+    #fanfare.ff-checkpoint {
+      justify-content: flex-end; gap: var(--s-4); padding-bottom: calc(var(--dock-h) + var(--s-6));
+      background: linear-gradient(to top, var(--scrim) 25%, transparent 60%);
+    }
+
     /* ---- between races ---- */
     .lobby-inner { padding: var(--s-6) var(--s-5); }
     .lobby-cols { grid-template-columns: minmax(0, 1fr); }
@@ -1778,9 +1787,11 @@
     }
     #dock > button { min-height: 0; }
     #dock > #btn-new { flex: 1 1 0; margin: var(--s-1); font-size: var(--t-xs); white-space: normal; }
-    #goal > .cps { grid-area: 1 / 2; }
-    #hud { grid-column: 3; }
-    #topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+    #topbar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+    #goal > .chip.target { grid-area: 1 / 1; }
+    #goal > .cpcount { grid-area: 1 / 2; }
+    #goal > .cps { grid-area: 1 / 3; }
+    #hud { grid-area: 1 / 4; }
     #toc-panel { left: auto; top: 0; width: min(360px, 60vw); max-height: none; border-radius: 0; }
     .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #countdown { font-size: 72px; }      /* the big moment, at the height there is */
@@ -2966,9 +2977,9 @@ function renderGoalBar(race) {
       return '<span class="pill cp' + (hit ? " hit" : "") + '" title="checkpoint">' +
         '<span class="mark">' + (hit ? "✓" : "○") + "</span>" + esc(c) +
         (slots[i] ? '<span class="cpn">' + slotName(slots[i], stops.length) + "</span>" : "") + "</span>";
-    }).join("");
+    }).join("") + "</span>";
     html += '<span class="cpcount' + (done === stops.length ? " done" : "") + '">' +
-      done + "/" + stops.length + "</span></span>";
+      done + "/" + stops.length + "</span>";
   }
 
   html += '<span class="arrow">→</span>' +
@@ -2976,10 +2987,7 @@ function renderGoalBar(race) {
   bar.innerHTML = html;
   // On a phone the stops scroll in a strip, so bring the next one owed into it.
   const next = PHONE.matches && bar.querySelector(".cp:not(.hit)");
-  if (next) {
-    const strip = next.parentNode, count = strip.querySelector(".cpcount");
-    strip.scrollLeft = next.offsetLeft - strip.offsetLeft - count.offsetWidth - parseFloat(getComputedStyle(strip).columnGap);
-  }
+  if (next) next.parentNode.scrollLeft = next.offsetLeft - next.parentNode.offsetLeft;
   renderCheckpointWarning(race, stops, visited);
 }
 
@@ -3597,20 +3605,16 @@ $("guest-keep").onclick = async e => {
 try { if (!localStorage.getItem("wr_name")) NameGen.warm(); } catch (e) { NameGen.warm(); }
 
 /* ------------------------------------------------------------------ *
- * The big moments
+ * The splashes
  * ------------------------------------------------------------------ */
 const fanfare = { timer: 0 };
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
 
-function celebrate(kind, top, title, sub, ms, hint) {
+function celebrate(kind, html, ms) {
   const el = $("fanfare");
   clearTimeout(fanfare.timer);
   el.className = "";
-  el.innerHTML = '<div class="ff-rays"></div><div class="ff-card">' +
-    '<div class="ff-top">' + top + "</div>" +
-    '<div class="ff-title">' + title + "</div>" +
-    '<div class="ff-sub">' + sub + "</div>" +
-    (hint ? '<span class="ff-hint">' + hint + "</span>" : "") + "</div>";
+  el.innerHTML = html;
   el.hidden = false;
   void el.offsetWidth;                    // restart the animations if one is already up
   el.className = "ff-" + kind + " ff-on";
@@ -3619,12 +3623,16 @@ function celebrate(kind, top, title, sub, ms, hint) {
 
 function dismissFanfare() {
   const el = $("fanfare");
-  if (el.hidden) return;
+  if (el.hidden || el.classList.contains("ff-off")) return;
   clearTimeout(fanfare.timer);
   el.classList.remove("ff-on");
+  void el.offsetWidth;                    // the same animation backwards, so it has to start over
   el.classList.add("ff-off");
-  fanfare.timer = setTimeout(() => { el.hidden = true; el.className = ""; el.innerHTML = ""; }, 380);
+  fanfare.timer = setTimeout(() => { el.hidden = true; el.className = ""; el.innerHTML = ""; }, 200);
 }
+
+const splashPage = page =>
+  '<div class="pill ff-page"><span class="ff-tick" aria-hidden="true">✓</span><span>' + esc(page) + "</span></div>";
 
 $("fanfare").addEventListener("click", dismissFanfare);
 document.addEventListener("keydown", e => { if (e.key === "Escape") dismissFanfare(); });
@@ -3633,10 +3641,29 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") dismissFanfa
 function celebrateCheckpoint(page, stops) {
   const reached = stops.filter(c => S.path.some(t => norm(t) === norm(c))).length;
   const total = stops.length, left = total - reached;
-  celebrate("checkpoint", reached + " of " + total, "Checkpoint",
-    "<span>" + esc(page) + '</span><span class="ff-time">' + fmtTime(elapsed()) + "</span>" +
-      "<span>" + (left ? left + " to go" : "Now for " + esc(S.race.target)) + "</span>",
+  celebrate("checkpoint", splashPage(page) + '<div class="ff-line">' +
+    '<span class="pill">Checkpoint ' + reached + " of " + total + "</span>" +
+    '<span class="pill ff-time">' + fmtTime(elapsed()) + "</span>" +
+    '<span class="pill">' + (left ? left + " to go" : "Now for " + esc(S.race.target)) + "</span></div>",
     2300);
+}
+
+/* The way to the target, for the finish. A long one keeps its start and its
+   checkpoints, which are never more than fit, and says where it skipped. */
+function splashRoute() {
+  const stops = raceCheckpoints(S.race).map(norm), way = S.path.slice(0, -1);
+  const seen = new Set();
+  let html = "", skipped = false;
+  way.forEach((page, i) => {
+    const stop = stops.includes(norm(page)) && !seen.has(norm(page));
+    seen.add(norm(page));
+    if (i && !stop && way.length > MAX_CHECKPOINTS + 1) { skipped = true; return; }
+    html += (skipped ? "<span>… →</span>" : "") +
+            '<span class="pill chip' + (stop ? " cp hit" : "") + '">' + (stop ? "✓ " : "") + esc(page) + "</span><span>→</span>";
+    skipped = false;
+  });
+  // The results behind the splash have the route too, so it is not read out.
+  return '<div class="ff-line" aria-hidden="true">' + html + (skipped ? "<span>… →</span>" : "") + "</div>";
 }
 
 /* The place shown is arrival order - the one thing that can't change after you
@@ -3645,11 +3672,13 @@ function celebrateFinish(secs) {
   const race = S.snap && S.snap.race;
   const before = race ? Object.values(race.results || {}).filter(r => r.finished && !isMine(r)).length : 0;
   const place = before + 1;
-  celebrate("finish", "#" + place, "Finished",
-    "<span>" + (place === 1 ? "First to arrive" : ordinal(place) + " to arrive") + "</span>" +
-      '<span class="ff-time">' + fmtTime(secs) + "</span>" +
-      "<span>" + S.clicks + (S.clicks === 1 ? " click" : " clicks") + "</span>",
-    4600, "tap anywhere to see the results");
+  const stat = (value, label, cls) => '<div class="card ff-stat' + (cls || "") + '"><b>' + value + "</b> " + label + "</div>";
+  celebrate("finish", splashRoute() + splashPage(S.race.target) + '<div class="ff-stats">' +
+    stat(ordinal(place), "to arrive", place === 1 ? " first" : "") +
+    stat(fmtTime(secs), "time") +
+    stat(S.clicks, S.clicks === 1 ? "click" : "clicks") + "</div>" +
+    '<span class="pill">Tap anywhere to see the results</span>',
+    4600);
 }
 
 /* ------------------------------------------------------------------ *

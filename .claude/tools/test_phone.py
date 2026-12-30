@@ -287,6 +287,10 @@ try:
         # ---- the phone's own Back
         link.tap()
         pg.wait_for_function("!S.loading && S.path.length === 2")
+        check("the checkpoint splash leaves the top of the page to read, and the dock to press",
+              pg.evaluate("() => { const r = document.querySelector('.ff-page').getBoundingClientRect(), "
+                          "l = document.querySelector('.ff-line').getBoundingClientRect(); "
+                          "return r.top > innerHeight / 2 && l.bottom <= $('dock').getBoundingClientRect().top; }"))
         check("a tap is a click", pg.evaluate("[S.clicks, S.current]"), [1, "Middle"])
         pg.tap("#btn-menu")
         pg.evaluate("history.back()")

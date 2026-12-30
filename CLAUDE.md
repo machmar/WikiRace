@@ -59,8 +59,7 @@ type because the reading is meant to look like the real thing; the route maps
 and timeline, which are data drawings whose spacing is computed for legibility
 of the race, not for visual rhythm; illustrations, such as the miniature setup
 screens behind the mode picker's cards, which are drawn at picture scale; and
-the big moments - the countdown and the checkpoint and finish splashes - which
-are loud on purpose. The interface around any of them, and any message shown
+the countdown before a race, which is loud on purpose. The interface around any of them, and any message shown
 with them, does follow the standard.
 
 ## House style

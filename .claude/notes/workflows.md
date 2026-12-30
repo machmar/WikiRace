@@ -104,6 +104,17 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   (a 3-second limit; the clock starts at GO) in a third, and reloads after the
   finish. Posting to the API would skip the page's own handling of an ending,
   which is what is on trial. The same needs as `test_reveal_tip.py`.
+- `test_topbar.py` — the race's top bar fits the window and the target in it is
+  whole, issues #48 and #49: ten widths from a phone to a wide window, five
+  routes from two short titles to six stops and the longest names, with and
+  without a reveal vote on. It draws each route and measures it in one go, so a
+  snapshot cannot redraw the bar in between. Set `WIKIRACE_SHOTS` to a folder to
+  keep a picture of each. The same needs as `test_reveal_tip.py`.
+- `test_splash.py` — the checkpoint and finish splashes, issue #59: what each
+  says in a race the page plays itself, that a click goes through one and puts
+  the other away, and that nothing is cut on four screens with the longest
+  titles and a route of six checkpoints. Set `WIKIRACE_SHOTS` to a folder to keep
+  pictures in every theme. The same needs as `test_reveal_tip.py`.
 - `test_typeahead.py` — title suggestions in race setup only show the search
   you are waiting on, in each of the three boxes: nothing opens under a field
   you have left (issue #50), and an answer for a search you have moved on from
