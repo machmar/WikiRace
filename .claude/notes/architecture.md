@@ -73,7 +73,7 @@ Roughly in order down the file:
 
 ### Game modes
 
-`Classic`, `Advanced` and `Lost` (`const MODES`). The mode decides what the
+`Classic`, `Advanced`, `Lost` and `Scavenger` (`const MODES`). The mode decides what the
 setup screen asks for, not just its defaults:
 
 - Classic: start and target, fastest time, no stops on the way.
@@ -82,6 +82,9 @@ setup screen asks for, not just its defaults:
   that sets the race up rolls a dozen well-linked pages (`lostStarts`) and the
   server hands each player one of their own, kept on their run so a reload
   lands back on it.
+- Scavenger: start, time limit and a list (`race.list`); most of it found wins.
+  Setup rolls twice the list it shows, so a swap never has to ask Wikipedia.
+  The limit is `cfg.hunt_limit`, apart from the other games' `time_limit`.
 
 The **Game settings** menu (opponents, back, find, reveal vote, hub ban, the
 tables of links at the foot of an article, handicap, contents, time limit) is
@@ -150,6 +153,18 @@ posts it to `/api/clock` every five seconds, so a reload can't hand back the
 time spent on a page; the stored value only ever goes up. The browser ends a
 race when the time limit is up, except a Rabbit game, whose clock is kept by
 whoever started it.
+
+### Scavenger
+
+`hunted(race)` in the browser is the list, and empty in any other game, so it is
+also the question "is this Scavenger?". The browser keeps `S.found`
+(`{ title, t }`) and sends all of it with every report and with the finish.
+`found_on_list` on the server keeps what is on the list, once each, and adds to
+what it had. Everyone else is sent only the count, `found_n`. `outOfTime` posts
+`/finish`, and the server takes a finish when everything is found or the time is
+within a second of the limit. `renderHunt` draws the list; the one `#hunt`
+element is the top of the side panel on a desktop, and `placeForScreen` moves it
+beside Contents on a phone, where it is the same kind of sheet.
 
 ### Rabbit
 

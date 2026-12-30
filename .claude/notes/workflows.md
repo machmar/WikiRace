@@ -132,6 +132,11 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   ranking by `order`, a score of 0, forced rules, long routes, history messages
   filled by size, the clock across a slow page and a reload, and `huntList`.
   Starts its own server and stubs Wikipedia, like `test_typeahead.py`.
+- `test_scavenger.py` — Scavenger, issue #62: what counts as found, when a
+  finish is taken, the ranking, and a game set up, played, reloaded, finished,
+  found under Every race and played again, on a desktop and a phone. Starts its
+  own server and stubs Wikipedia, like `test_typeahead.py`. Set `WIKIRACE_SHOTS`
+  to a folder to keep pictures.
 - `test_rabbit.py` — Rabbit's rules, issue #63: catches, the two waits, getting
   home, both clocks, leaving, points, a second machine, and that no reply to a
   hunter has the target in it. It turns the clock by hand and joins two games

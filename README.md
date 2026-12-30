@@ -104,12 +104,12 @@ before, and the invite link.
 
 ### 2. Someone sets up the race
 
-Whoever presses **Set up race** picks one of four games:
+Whoever presses **Set up race** picks one of five games:
 
 <table>
 <tr>
 <td width="48%" valign="top">
-  <img src="docs/img/modes.webp" alt="The four games to pick from: Classic, Advanced, Lost and Rabbit">
+  <img src="docs/img/modes.webp" alt="The five games to pick from: Classic, Advanced, Lost, Scavenger and Rabbit">
   <br><br>
   <b>Classic</b> is one start, one target, fastest time. Pick two articles and
   go.<br>
@@ -117,6 +117,8 @@ Whoever presses **Set up race** picks one of four games:
   button, fewest clicks.<br>
   <b>Lost</b> has no start to pick. Everyone wakes up somewhere different and
   races to the same target.<br>
+  <b>Scavenger</b> has no target. Everyone gets the same twenty articles and ten
+  minutes, and visits as many as they can.<br>
   <b>Rabbit</b> is a chase. One of you runs, the rest hunt, and whoever catches
   the rabbit runs next.
 </td>
@@ -249,21 +251,23 @@ view is remembered on your device.
 Every game has the same **Game settings**; what changes with the game is what
 else the setup screen asks for.
 
-| | Classic | Advanced | Lost | Rabbit |
-|---|:-:|:-:|:-:|:-:|
-| Wikipedia edition | ✓ | ✓ | ✓ | ✓ |
-| Start article | ✓ | ✓ | | ✓ |
-| Target article | ✓ | ✓ | ✓ | |
-| Who wins | fastest time | ✓ | ✓ | getting home, or the most points |
-| Checkpoints | | ✓ | ✓ | |
-| Time for each rabbit, and for the whole game | | | | ✓ |
-| Game settings | ✓ | ✓ | ✓ | ✓ |
+| | Classic | Advanced | Lost | Scavenger | Rabbit |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Wikipedia edition | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Start article | ✓ | ✓ | | ✓ | ✓ |
+| Target article | ✓ | ✓ | ✓ | | |
+| Who wins | fastest time | ✓ | ✓ | most articles | getting home, or the most points |
+| Checkpoints | | ✓ | ✓ | | |
+| Articles to find | | | | ✓ | |
+| Time for each rabbit, and for the whole game | | | | | ✓ |
+| Game settings | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 | Setting | |
 |---|---|
 | **Wikipedia edition** | 28 languages. Everyone races on the chosen one. |
 | **Start / target article** | Type to search with live suggestions, or roll a pair. **🎲 Random pair** picks well-known, densely-linked articles, so the race is winnable. **🌪️ Obscure** is genuinely random, and often brutal. ⇄ swaps the two. |
 | **Lost** | Nobody picks a start: everyone is dropped on a different random page (one of a dozen well-linked ones the game rolls) and the race is whoever reaches the target first. Your page is decided once, so a reload lands you back on it, and nobody else gets it. Pick only a target. |
+| **Scavenger** | Everyone starts on the same page with the same twenty well-known articles, and visits as many as they can in any order before the time runs out: ten minutes, or anything from 1 to 60. Press an article in setup to swap it for another, or 🎲 **New list** for a fresh twenty. The list ticks itself off beside the article, or behind the **List** button on a phone. Links to it aren't pointed out: spotting them is the game. Others see how many you've found, not which. Going back never un-ticks one. A tie goes to whoever found their last one sooner, then to fewer clicks. |
 | **Rabbit** | One player is the rabbit, with a target only they are told and five minutes to reach it. Everyone sees which page the rabbit is on. End up on the same page and the rabbit is caught, whichever of you moved there: the hunter becomes the rabbit, with a new target and a fresh five minutes. A new rabbit is safe for 15 seconds, and whoever they caught has to wait 30. Reach your target and you win, unless a hunter is standing on it. If the time runs out, the most points win: 10 for each catch, and 1 for each article you visit as the rabbit, up to 10 a turn. It takes two players or more, and the rabbit can't go back. **Show hunters where the rabbit is heading**, in Game settings, gives the target away. |
 | **Who wins** | Fastest time, or fewest clicks. Whichever you don't pick still earns a bonus, so both styles of play are worth something. |
 | **Checkpoints** | Up to six articles you must pass through. The list is the order: pin a stop with 📌 and it has to be made at that place. Pin none for any order, pin one for "this one last", pin them all for a fixed route. 🎲 rerolls both the order and how much of it is fixed. Stops move with ▲▼. They show in the top bar and tick off as you reach them, and each one throws up a big *Checkpoint 2 of 3* splash. The target won't accept you until they're all done. Enforced by the game itself, not just your browser. |
@@ -333,6 +337,9 @@ yet, so a finisher's points settle as the others come in. The fewest-clicks bonu
 needs somebody to beat, and in a fewest-clicks race it goes to whoever was
 quickest instead. It is worth exactly one place, so it can lift a player level
 with the one above them and never past.
+
+Scavenger pays the same for each place, with no fewest-clicks bonus. Finding
+nothing pays nothing, and its time limit doesn't count as making it harder.
 
 **Harder races pay more.** Every rule that makes a race harder adds **20%** to
 everything that race pays:

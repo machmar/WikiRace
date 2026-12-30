@@ -36,6 +36,29 @@ shared by all three, with Easy/Normal/Hard presets, folded away by default.
 Rejected: a list of preset buttons on one setup screen. It left everyone
 scrolling past nine settings to start a two-click race.
 
+## Scavenger is played against the clock and nothing else
+
+Twenty articles, ten minutes, most visited wins (issue #62). It came out of the
+Sprint idea in #14 and answers "we only have ten minutes".
+
+- **What was found is reported, not read off the route.** Checkpoints are
+  counted from the route, but Back takes pages out of it, and a report the
+  Wi-Fi dropped would have lost a find for good. The route is the browser's word
+  as well, so this trusts it no further than before.
+- **The list is Pills, not Rows.** Twenty Rows filled the side panel and pushed
+  everyone's scores off it, and did not fit a phone's sheet.
+- **Results says who found what once,** in a card with the whole list. Listing
+  every player's articles under their name as well said it twice.
+- **Running out of time gets the finish splash,** because that is how nearly
+  every game of it ends. Only a player who found nothing goes straight to
+  Results.
+
+Rejected: a limit on clicks, which would have rewarded stopping early; using an
+article up when somebody reaches it, which would have made it about speed;
+"closest to the target when time runs out", because the game only knows whether
+a page links straight to the target, so most games would have been ties; and
+pointing out the links to listed articles, because spotting them is the game.
+
 ## Lost mode hands out starts from the server
 
 The browser setting the race up rolls a dozen well-linked pages; the server
