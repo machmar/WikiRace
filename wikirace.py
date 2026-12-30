@@ -148,6 +148,36 @@ def scored(race, res):
     return not no_target(race) or bool(res.get("score"))
 
 
+def clean_titles(raw, avoid, most):
+    """Titles from a request: once each, and never the one to avoid."""
+    out = {}
+    for t in raw or []:
+        if isinstance(t, str) and t.strip() and norm_name(t) != norm_name(avoid):
+            out.setdefault(norm_name(t), t.strip()[:200])
+    return list(out.values())[:most]
+
+
+def found_on_list(race, claimed):
+    """What a player has found, from what their browser reports: only pages
+    that are on the list, and only the first time each."""
+    listed = {norm_name(t): t for t in race.get("list") or []}
+    out = {}
+    for f in claimed:
+        key = norm_name(f["title"])
+        if key in listed:
+            out.setdefault(key, {"title": listed[key], "t": round(float(f.get("t") or 0), 1)})
+    return list(out.values())
+
+
+def result_line(res):
+    """How a run ended, as the log says it."""
+    if not res.get("finished"):
+        return "gave up"
+    if "found" in res:
+        return f"found {res['score']} " + ("article" if res["score"] == 1 else "articles")
+    return f"finished in {res['clicks']} clicks / {res['elapsed']:.1f}s"
+
+
 def rank_finishers(race):
     """Finishers in winning order for this race's mode.
 
@@ -302,6 +332,9 @@ def rules_from(body):
     }
     if no_target(body):
         rules.update(checkpoints=[], checkpoint_slots=[], mode="time", allow_peek=True)
+    if body.get("kind") == "scavenger":
+        # Without a limit the game would never end.
+        rules["time_limit"] = max(60, min(3600, rules["time_limit"] or 600))
     return rules
 
 
@@ -772,6 +805,7 @@ class GameState:
                     "times": (run.get("times") or [])[-LIVE_PATH_STEPS:],
                     "peek_vote": q.peek_vote,
                     # Counted against the whole route, not the trimmed trail.
+                    "found_n": len(run.get("found") or []),
                     "cp_done": (len(race_checkpoints(race)) -
                                 len(missing_checkpoints(race, run.get("path") or []))
                                 ) if race else 0,
@@ -792,7 +826,7 @@ class GameState:
                     "gave_up": p.get("gave_up", False), "ready": p.get("ready", False),
                     "scroll": p.get("scroll", 0),
                     "path": p.get("path", []), "times": p.get("times", []),
-                    "cp_done": p.get("cp_done", 0),
+                    "cp_done": p.get("cp_done", 0), "found_n": p.get("found_n", 0),
                     "peek_vote": p.get("peek_vote"),
                     "race_id": p.get("race_id"), "path_len": p.get("path_len", 0),
                     "in_this_race": bool(race) and p.get("race_id") == race["race_id"],
@@ -1028,11 +1062,11 @@ class PeerNet:
                 # would keep showing where that player was in the last race.
                 if msg.get("race_id") != peer.get("race_id"):
                     for k in ("article", "clicks", "finished", "gave_up", "elapsed",
-                              "path", "times", "path_len", "scroll", "cp_done"):
+                              "path", "times", "path_len", "scroll", "cp_done", "found_n"):
                         peer.pop(k, None)
                 for k in ("article", "clicks", "finished", "elapsed", "race_id",
                           "gave_up", "path_len", "ready", "scroll", "path", "times",
-                          "cp_done", "peek_vote", "guest"):
+                          "cp_done", "found_n", "peek_vote", "guest"):
                     if k in msg:
                         peer[k] = msg[k]
                 changed = True
@@ -1067,11 +1101,7 @@ class PeerNet:
                     key = result_key(res)
                     if key not in race.setdefault("results", {}):
                         race["results"][key] = res
-                        verb = "finished" if res.get("finished") else "gave up"
-                        detail = ""
-                        if res.get("finished"):
-                            detail = f" in {res['clicks']} clicks / {res['elapsed']:.1f}s"
-                        st.add_event(f"{res.get('name')} {verb}{detail}", "finish")
+                        st.add_event(f"{res.get('name')} {result_line(res)}", "finish")
                         changed = True
 
             elif kind == "digest":
@@ -1132,6 +1162,7 @@ class PeerNet:
                 "lost": bool(incoming.get("lost", False)),
                 "kind": incoming.get("kind"),
                 "starts": list(incoming.get("starts") or []),
+                "list": list(incoming.get("list") or []),
                 "initiator": incoming.get("initiator"),
                 "created": incoming.get("created", now()),
                 "results": dict(incoming.get("results", {})),
@@ -1188,6 +1219,7 @@ class PeerNet:
                         "gave_up": p.run.get("gave_up", False),
                         "elapsed": p.run.get("elapsed"),
                         "path_len": len(p.run.get("path", [])),
+                        "found_n": len(p.run.get("found") or []),
                     })
                 msgs.append(m)
         for m in msgs:
@@ -1221,6 +1253,7 @@ class PeerNet:
                     # Counted here against the whole route: the trail above is
                     # trimmed, so a checkpoint reached early would otherwise
                     # drop off it and look unvisited.
+                    "found_n": len(run.get("found") or []),
                     "cp_done": stops - len(missing_checkpoints(race, run.get("path", []))),
                 })
         for m in msgs:
@@ -1899,18 +1932,16 @@ def make_handler(state, net, hub):
             lost = bool(body.get("lost")) and not no_target(body)
             if no_target(body):
                 target = ""
-            starts = []
-            for t in body.get("starts") or []:
-                if isinstance(t, str) and t.strip() and norm_name(t) != norm_name(target) \
-                        and norm_name(t) not in {norm_name(x) for x in starts}:
-                    starts.append(t.strip()[:200])
-            starts = starts[:16]
+            starts = clean_titles(body.get("starts"), target, 16)
+            hunt = clean_titles(body.get("list"), start, 20) if body.get("kind") == "scavenger" else []
             if lost:
                 if not target or len(starts) < 2:
                     raise ValueError("a lost race needs a target and some starting pages")
                 start = ""
             elif not start:
                 raise ValueError("need a start article")
+            elif body.get("kind") == "scavenger" and not hunt:
+                raise ValueError("a scavenger race needs a list of articles")
             elif not target and not no_target(body):
                 raise ValueError("need both a start and a target article")
             race = {
@@ -1919,6 +1950,8 @@ def make_handler(state, net, hub):
                 "target": target,
                 "lost": lost,
                 "starts": starts if lost else [],
+                # What there is to find, in Scavenger.
+                "list": hunt,
                 # Which of the games this is, so results and history can
                 # say so without re-deriving it from the rules.
                 "kind": (body.get("kind") if body.get("kind") in ("classic", "advanced", "lost") + NO_TARGET
@@ -1977,6 +2010,10 @@ def make_handler(state, net, hub):
                 if isinstance(times, list):
                     run["times"] = [round(float(t or 0), 1) for t in times][-ROUTE_STEPS:]
                 run["elapsed"] = float(body.get("elapsed") or 0.0)
+                if race.get("list"):
+                    # Apart from the route, which Back takes pages out of, and
+                    # added to, so one lost report can't lose a find.
+                    run["found"] = found_on_list(race, run.get("found", []) + (body.get("found") or []))
                 state.bump()
             net.send_state()
 
@@ -2024,13 +2061,18 @@ def make_handler(state, net, hub):
                     return {"ok": False, "error": "no active race"}
                 if self.for_another_race(body, race):
                     return {"ok": False, "error": "that race is over"}
+                mine = me.run if me.run and me.run.get("race_id") == race["race_id"] else {}
+                found = found_on_list(race, mine.get("found", []) + (body.get("found") or []))
                 # A win has to be earned here, not just claimed. The browser
                 # checks too, for a quicker message, but that check is only a
                 # courtesy - this one is the rule.
-                if finished and no_target(race):
+                if finished and race.get("list") and len(found) < len(race["list"]) and \
+                        float(body.get("elapsed") or 0.0) < race["time_limit"] - 1:
+                    return {"ok": False, "error": "there's still time on the clock"}
+                if finished and race.get("kind") == "rabbit":
                     # With no target an empty route would pass for reaching it.
                     return {"ok": False, "error": "this game ends when the time does"}
-                if finished:
+                if finished and not no_target(race):
                     claimed = body.get("path")
                     route = claimed if isinstance(claimed, list) else \
                         ((me.run or {}).get("path") or [])
@@ -2075,10 +2117,13 @@ def make_handler(state, net, hub):
                     "at": now(),
                     "guest": me.guest,
                 }
+                if race.get("list"):
+                    run["found"] = found
+                    if finished:      # giving up counts for nothing
+                        result.update(found=found, score=len(found),
+                                      order=[-len(found), found[-1]["t"] if found else 0, run["clicks"]])
                 race.setdefault("results", {})[result_key(result)] = result
-                verb = "finished" if finished else "gave up"
-                extra = f" in {result['clicks']} clicks / {result['elapsed']:.1f}s" if finished else ""
-                state.add_event(f"{me.name} {verb}{extra}", "finish")
+                state.add_event(f"{me.name} {result_line(result)}", "finish")
                 # Bowing out shrinks the electorate, which can leave the people
                 # still going unanimous without anyone casting another vote.
                 state.check_peek(race)
