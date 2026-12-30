@@ -199,12 +199,13 @@ A Tip with nothing to act on stays unpressable, which is still the default.
 
 **A Pill you can press** is the same move again: a `button` that keeps the
 Pill's shape, because what you press is the fact the Pill names and pressing
-it tells you more about that fact. The game has one, the mode at the front of
+it tells you more about that fact. The first is the mode at the front of
 a race's name on Results and Replay (`.pill.race-kind`): pressing it opens a
 Tip with the rules the race was played under, and hovering it peeks. It is
 set at `--t-sm` weight 600, a hair tighter on the caret side, and it takes the
-Control's hover. A Pill that only reports something stays a `span`, which is
-still the default.
+Control's hover. The other place is Scavenger's setup, where pressing an article
+on the list swaps it for another (`.pill.hunt-swap`). A Pill that only reports
+something stays a `span`, which is still the default.
 
 **A Pill that will not fit on a line** breaks its words evenly and keeps the
 corner a one-line Pill has, so it turns into a rounded box with the same curve
@@ -217,9 +218,9 @@ no break in it is broken rather than left to push its row sideways. Better than
 any of that is fewer words: a Pill does not repeat what is already beside it, so
 a Lost race's strip says "different starts" after the Pill that says "Lost".
 
-**A Pill as a splash** is the goal bar's green Pill drawn large, for the two
-moments worth stopping for: a checkpoint made and the target reached
-(`.pill.ff-page`). It names the page, with a tick one line tall in front, at
+**A Pill as a splash** is the goal bar's green Pill drawn large, for the
+moments worth stopping for: a checkpoint made, the target reached, and the end
+of a Scavenger game (`.pill.ff-page`). It names the page, or says the score, with a tick one line tall in front, at
 `--t-3xl`, or `--t-2xl` on a phone. It lands with `--e-spring` over `--m-slow`,
 on `--scrim`, and because it floats it has `--el-float`. Its border is 3px, the
 one thing off the scales, so that it carries at that size. What else there is to
