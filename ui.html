@@ -894,6 +894,14 @@
     margin: 0 0 14px 20px; float: right; clear: right; max-width: 300px;
     background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
   }
+  /* A grid of pictures comes with its widths written into the page, often wider
+     than the box above. Each row shrinks to fit instead, every picture by the
+     same share, so the rows still line up. The row is named in full because
+     Wikipedia sends a rule of its own that wraps it, and that one comes later. */
+  .wiki .thumbinner { max-width: 100% !important; }
+  .wiki .tmulti .multiimageinner .trow { display: flex; flex-wrap: nowrap; }
+  .wiki .tmulti .tsingle { min-width: 0; }
+  .wiki .tmulti .thumbimage { height: auto !important; }
   .wiki .thumbcaption, .wiki figcaption { font-size: 12.5px; color: var(--fg-dim); margin-top: 6px; line-height: 1.4; }
   .wiki .infobox {
     float: right; clear: right; margin: 0 0 16px 20px; width: 300px; max-width: 320px;
@@ -1700,7 +1708,7 @@
     }
     .wiki .mwe-math-element { display: inline-block; overflow-y: hidden; vertical-align: middle; }
     .wiki .thumbinner, .wiki .trow, .wiki .tsingle { width: auto !important; max-width: 100% !important; }
-    .wiki .trow { display: flex; flex-wrap: wrap; }
+    .wiki .tmulti .multiimageinner .trow { display: flex; flex-wrap: wrap; }
 
     /* ---- dialogs fill the screen, with what finishes them always in reach ---- */
     .overlay { padding: 0; backdrop-filter: none; overflow-y: auto; }
