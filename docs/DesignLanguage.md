@@ -82,7 +82,7 @@ collapsing them is most of what this scale does.
 | `--t-lg` | 17px | section headings |
 | `--t-xl` | 22px | display |
 | `--t-2xl` | 30px | display |
-| `--t-3xl` | 46px | the finish |
+| `--t-3xl` | 46px | the page named in a splash |
 | `--t-4xl` | 130px | the countdown |
 
 Two-thirds of declarations move, by an average of 0.56px. Nine declarations in
@@ -217,6 +217,16 @@ no break in it is broken rather than left to push its row sideways. Better than
 any of that is fewer words: a Pill does not repeat what is already beside it, so
 a Lost race's strip says "different starts" after the Pill that says "Lost".
 
+**A Pill as a splash** is the goal bar's green Pill drawn large, for the two
+moments worth stopping for: a checkpoint made and the target reached
+(`.pill.ff-page`). It names the page, with a tick one line tall in front, at
+`--t-3xl`, or `--t-2xl` on a phone. It lands with `--e-spring` over `--m-slow`,
+on `--scrim`, and because it floats it has `--el-float`. Its border is 3px, the
+one thing off the scales, so that it carries at that size. What else there is to
+say goes around it in ordinary pieces: Pills for a checkpoint, and for the
+finish the route in Pills above it and three Cards below. Nothing else in the
+game is announced this way.
+
 **A Row you can press** — a finished race in the lobby or on the Every race
 screen — is the whole line, not a button tucked into it: the line is what you
 are choosing. It keeps the Row's shape, takes a pointer, colours its name with
@@ -333,14 +343,14 @@ Its four-pixel bars and nine-pixel labels are drawn at picture scale; snapping
 them to the type scale would make the miniature less of a miniature. The same
 goes for any picture of the game drawn inside the game.
 
-**The big moments.** The countdown before a race and the splashes for a
-checkpoint and the finish are deliberately loud and arcade-like: a celebration,
-not a notice. The pulsing number, the goal line over it, the rays, glows and
-coloured edges of a splash are drawn at their own sizes and in their own
-colours, and are not snapped onto the scale.
+**The countdown.** The number before a race is deliberately loud: the pulsing
+number and the goal line over it are drawn at their own sizes, and are not
+snapped onto the scale. The splashes for a checkpoint and the finish used to be
+let off with it, and looked like they came from another game; they are Pills
+and Cards now, and follow this file.
 
 The chrome *around* a drawing — the replay controls, the player boxes, the view
 switcher, the info panel, the mode card an illustration sits in — is ordinary
-interface and does follow this file. So does a message shown with a big
-moment: the warning on the countdown that find is off for the race is a Note.
+interface and does follow this file. So does a message shown with the
+countdown: the warning that find is off for the race is a Note.
 The line is the drawing surface itself.

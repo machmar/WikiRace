@@ -220,7 +220,8 @@ record of what moved. What it settled:
 - **The carve-outs grew from one to four**: the article, the maps and
   timeline, illustrations (the miniature setup screens in the mode picker),
   and the big moments (the countdown and the splashes). The interface around
-  any of them, and a message shown with them, still follows the standard.
+  any of them, and a message shown with them, still follows the standard. The
+  splashes have since come back in (issue #59, below).
 
 Rejected: prefixing the base classes (`ui-card` and so on). Nothing could ever
 collide, but the misleading `.card` dialog would have stayed forever.
@@ -742,6 +743,25 @@ left the route no width at all, and Give up ran off the screen (issue #48).
 - **On a phone the theme switch moves down beside the route** and Back is only
   an arrow. Turned down: hiding the switch during a race, because a bright page
   in the middle of one is when it is wanted.
+
+## The splashes are the goal bar's Pill, drawn large
+
+The checkpoint and finish splashes were arcade lettering on spinning rays, and
+the design language let them off its rules on purpose. The owner found them out
+of place (issue #59), so the carve-out now covers only the countdown.
+
+- **Picked from five designs**, each drawn for both moments: a band with the
+  route as a line, a rubber stamp, a small Wikipedia article, a number the size
+  of the countdown's, and this one. It is the shape a player already knows as
+  "made", so it needs no explaining.
+- **The last letter was cut** because a gradient fill (`background-clip: text`)
+  stops at the edge of the text's box and a slanted letter leans past it. The
+  words are plain coloured text now, so there is nothing to clip.
+- **A long route keeps its start and its checkpoints** and shows "…" where it
+  skipped pages. Those are seven Pills at most; a whole route can be fifty.
+- **The finish blurs what is behind it**, because the results are already there
+  and their words ran into the splash's. The checkpoint does not: you are still
+  racing, and the article under it can be read and clicked.
 
 ## Title suggestions only show the search you are waiting on
 
