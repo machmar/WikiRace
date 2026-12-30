@@ -267,6 +267,10 @@ something under it. So it takes the Note's padding and, like everything that
 floats, `--el-lift`, and sits centred at the bottom until it times out. An
 earlier draft called the toast a Tip.
 
+There is one other **Note that floats**: "You're the rabbit now", over the top of
+the page, because it changes what a player is doing in the middle of a sentence.
+It keeps its tint, and on a phone it comes up from the dock, as a checkpoint does.
+
 A **left stripe** (`inset 3px 0 0 <colour>`) marks a Row as significant — a
 start, a checkpoint, a target. It belongs to Rows, so Notes do not use it.
 

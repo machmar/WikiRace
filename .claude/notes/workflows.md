@@ -132,6 +132,15 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   ranking by `order`, a score of 0, forced rules, long routes, history messages
   filled by size, the clock across a slow page and a reload, and `huntList`.
   Starts its own server and stubs Wikipedia, like `test_typeahead.py`.
+- `test_rabbit.py` — Rabbit's rules, issue #63: catches, the two waits, getting
+  home, both clocks, leaving, points, a second machine, and that no reply to a
+  hunter has the target in it. It turns the clock by hand and joins two games
+  with a pretend network, so it takes a second. Only the replies need a server,
+  and it starts its own.
+- `test_rabbit_ui.py` — the same game in three browsers: setup, being the rabbit
+  and hunting it, a catch, a reload, a phone, both endings, and every replay view
+  for every turn. Starts its own server, with the waits shortened, and stubs
+  Wikipedia. Set `WIKIRACE_SHOTS` to a folder to keep pictures.
 - `test_picture_grids.py` — a box of several pictures in an article keeps them
   inside it and in their rows, while racing, while watching and on a phone,
   issue #60. It lays out Wikipedia's markup with the styles from `ui.html`, so

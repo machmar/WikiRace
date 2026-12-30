@@ -104,19 +104,21 @@ before, and the invite link.
 
 ### 2. Someone sets up the race
 
-Whoever presses **Set up race** picks one of three games:
+Whoever presses **Set up race** picks one of four games:
 
 <table>
 <tr>
 <td width="48%" valign="top">
-  <img src="docs/img/modes.webp" alt="The three games to pick from: Classic, Advanced and Lost">
+  <img src="docs/img/modes.webp" alt="The four games to pick from: Classic, Advanced, Lost and Rabbit">
   <br><br>
   <b>Classic</b> is one start, one target, fastest time. Pick two articles and
   go.<br>
   <b>Advanced</b> is every rule the game has: checkpoints, banned hubs, no Back
   button, fewest clicks.<br>
   <b>Lost</b> has no start to pick. Everyone wakes up somewhere different and
-  races to the same target.
+  races to the same target.<br>
+  <b>Rabbit</b> is a chase. One of you runs, the rest hunt, and whoever catches
+  the rabbit runs next.
 </td>
 <td valign="top">
   <img src="docs/img/setup.webp" alt="Setting up an Advanced race: Chess to Pulsar with a stop at Physics, the Game settings open, and everybody ready">
@@ -247,20 +249,22 @@ view is remembered on your device.
 Every game has the same **Game settings**; what changes with the game is what
 else the setup screen asks for.
 
-| | Classic | Advanced | Lost |
-|---|:-:|:-:|:-:|
-| Wikipedia edition | ✓ | ✓ | ✓ |
-| Start article | ✓ | ✓ | |
-| Target article | ✓ | ✓ | ✓ |
-| Who wins | fastest time | ✓ | ✓ |
-| Checkpoints | | ✓ | ✓ |
-| Game settings | ✓ | ✓ | ✓ |
+| | Classic | Advanced | Lost | Rabbit |
+|---|:-:|:-:|:-:|:-:|
+| Wikipedia edition | ✓ | ✓ | ✓ | ✓ |
+| Start article | ✓ | ✓ | | ✓ |
+| Target article | ✓ | ✓ | ✓ | |
+| Who wins | fastest time | ✓ | ✓ | getting home, or the most points |
+| Checkpoints | | ✓ | ✓ | |
+| Time for each rabbit, and for the whole game | | | | ✓ |
+| Game settings | ✓ | ✓ | ✓ | ✓ |
 
 | Setting | |
 |---|---|
 | **Wikipedia edition** | 28 languages. Everyone races on the chosen one. |
 | **Start / target article** | Type to search with live suggestions, or roll a pair. **🎲 Random pair** picks well-known, densely-linked articles, so the race is winnable. **🌪️ Obscure** is genuinely random, and often brutal. ⇄ swaps the two. |
 | **Lost** | Nobody picks a start: everyone is dropped on a different random page (one of a dozen well-linked ones the game rolls) and the race is whoever reaches the target first. Your page is decided once, so a reload lands you back on it, and nobody else gets it. Pick only a target. |
+| **Rabbit** | One player is the rabbit, with a target only they are told and five minutes to reach it. Everyone sees which page the rabbit is on. End up on the same page and the rabbit is caught, whichever of you moved there: the hunter becomes the rabbit, with a new target and a fresh five minutes. A new rabbit is safe for 15 seconds, and whoever they caught has to wait 30. Reach your target and you win, unless a hunter is standing on it. If the time runs out, the most points win: 10 for each catch, and 1 for each article you visit as the rabbit, up to 10 a turn. It takes two players or more, and the rabbit can't go back. **Show hunters where the rabbit is heading**, in Game settings, gives the target away. |
 | **Who wins** | Fastest time, or fewest clicks. Whichever you don't pick still earns a bonus, so both styles of play are worth something. |
 | **Checkpoints** | Up to six articles you must pass through. The list is the order: pin a stop with 📌 and it has to be made at that place. Pin none for any order, pin one for "this one last", pin them all for a fixed route. 🎲 rerolls both the order and how much of it is fixed. Stops move with ▲▼. They show in the top bar and tick off as you reach them, and each one throws up a big *Checkpoint 2 of 3* splash. The target won't accept you until they're all done. Enforced by the game itself, not just your browser. |
 
