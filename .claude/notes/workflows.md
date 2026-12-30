@@ -128,6 +128,10 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   find, holding a link, the phone's own Back, a finish the Wi-Fi dropped, waking
   up, sideways, and the server's half of it. Starts its own server and stubs
   Wikipedia, like `test_typeahead.py`.
+- `test_picture_grids.py` — a box of several pictures in an article keeps them
+  inside it and in their rows, while racing, while watching and on a phone,
+  issue #60. It lays out Wikipedia's markup with the styles from `ui.html`, so
+  it needs Playwright and neither a server nor the internet.
 
 They print PASS/FAIL per check and exit non-zero on failure.
 
@@ -248,8 +252,8 @@ about four minutes and needs the internet.
 
 `--only` keeps just those pictures (the race is still played, and the names are
 the file names), and `--keep` leaves the game running at the end. Set
-`WIKIRACE_RAW` to a folder to also keep every picture in full colour, which is
-how a different palette can be tried without playing again. It photographs the
+`WIKIRACE_SHELF` to a folder to keep Wikipedia's answers there, which makes a
+second run quick and asks Wikipedia for next to nothing. It photographs the
 `ui.html` of the worktree it is run from, so run it from one cut from the
 `origin/main` that the README is about.
 
@@ -270,6 +274,20 @@ Things it had to be taught:
 - The browser player's clicks go through `navigate(title, true)`, which is what a
   click calls, so a route does not depend on a link being on this week's version
   of the article.
+- Wikipedia answers 429, "wait a second", when an address has asked too often,
+  and an address shared with others gets that at any time. The answer usually
+  comes without the header a page needs to read it, so the page only sees a
+  failed fetch. The script asks on the page's behalf, one request at a time, and
+  waits as told; it has the articles in hand before the race's clock starts.
+- The setup dialog puts the cursor in its first box 40ms after it opens. Typing
+  sooner put the stop's name in the start's box.
+- `no_spills` stops the run when an article has something running out of its box
+  or a picture that has not arrived. Look at the article then, not at the check.
+- The mouse is parked in the corner before every picture. Left where the last
+  click was, it lit up a button nobody was pressing.
+- From a cloud session the environment has to allow `en.wikipedia.org`,
+  `upload.wikimedia.org` and `thumb.wikimedia.org`. Without `cs.wikipedia.org`
+  the name picker uses its spare names, which look the same.
 - Everyone but the browser player is posted with `/progress`, `/finish` and
   `/give_up`, and their times are set so the winner is the browser player and
   Ada, with the fewest clicks, is third, so Results shows the bonus on somebody

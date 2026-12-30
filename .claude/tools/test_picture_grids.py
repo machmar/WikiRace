@@ -60,6 +60,8 @@ MEASURE = """() => {
     const want = i.getAttribute("width") / i.getAttribute("height");
     if (Math.abs(r.width / r.height - want) > .04) problems.push("a picture is stretched");
   }
+  for (const t of document.querySelectorAll(".thumbimage"))
+    if (t.getBoundingClientRect().bottom - t.querySelector("img").getBoundingClientRect().bottom > 1) problems.push("a gap under a picture");
   return problems;
 }"""
 ROWS = """() => [...document.querySelectorAll(".trow")].filter(t => t.querySelector("img")).map(t =>

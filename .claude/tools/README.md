@@ -19,7 +19,7 @@ It needs the internet (the articles are the real Wikipedia) and Playwright. It
 seeds a few evenings of past races so the lobby has a history, fills the table
 with five made-up players and plays the sixth in the browser; every picture is
 made fresh, so rerun it when the game looks different enough that they're lying.
-Set `WIKIRACE_RAW` to a folder to also keep each picture in full colour.
+Set `WIKIRACE_SHELF` to a folder to keep Wikipedia's answers between runs.
 
 The design-language retrofit, one script per step, kept as the record of what
 moved on each screen. They have all run; running one again stops on its first
@@ -44,6 +44,7 @@ One-off fixes, the same way:
     fix_giveup_after_finish.py  # issue #47: Give up stayed in the top bar after you finished
     fix_typeahead_after_blur.py  # issue #50: title suggestions opening under a field you had left
     fix_typeahead_stale_answers.py  # issue #52: suggestions for a search you had moved on from
+    fix_picture_grids.py    # issue #60: an article's grid of pictures ran out of its box
 
 Test suites:
 
@@ -51,6 +52,7 @@ Test suites:
     python test_names.py             # a name is a player  (starts its own server)
     python test_past_races.py        # the past-races list (starts its own server)
     python test_points.py            # points by how hard the race was (starts its own server)
+    python test_picture_grids.py     # a grid of pictures stays in its box (no server, needs Playwright)
     python test_typeahead.py         # suggestions only show the search you are waiting on (starts its own server, needs Playwright)
 
 The ones that start their own server pick a free port and a fresh temp folder,

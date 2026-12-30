@@ -36,6 +36,7 @@ once(
   .wiki .tmulti .multiimageinner .trow { display: flex; flex-wrap: nowrap; }
   .wiki .tmulti .tsingle { min-width: 0; }
   .wiki .tmulti .thumbimage { height: auto !important; }
+  .wiki .tmulti .thumbimage img { display: block; }   /* or the line it sits on adds a gap under it */
   .wiki .thumbcaption, .wiki figcaption { font-size: 12.5px;""",
     "the desktop rules",
 )
@@ -48,6 +49,9 @@ once(
 """,
     "the phone's row",
 )
+
+# The hint in the Every race search was cut off in any font wider than Segoe UI.
+once("Find a page: a start, a target or a stop", "Find a page: start, target or stop", "the search hint")
 
 with open(path, "w", encoding="utf-8", newline="") as f:
     f.write(s)

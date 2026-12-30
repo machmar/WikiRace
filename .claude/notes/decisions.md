@@ -703,24 +703,24 @@ stop, and keeps the reference (every setting, scoring, hosting) below it.
   during a race with a checkpoint (#49), and that is the picture most worth
   having right. They are taken at twice that and kept no wider than 1920, which
   is as much as the README can show on a dense screen.
-- **A 256-colour palette keeps them small**, and the squeeze matters. Pillow's
-  default, median cut, posterizes the photographs in an article and drops small
-  saturated areas to the nearest neighbour: the players' pink, blue and green
-  colour bars came out salmon, teal and grey. Max coverage keeps the colours
-  and speckles the photographs. An octree (`FASTOCTREE`, on a flat RGB picture,
-  not on one with an alpha channel, where it bands) keeps both. Pictures come
-  out at 20 to 300KB each, under 2MB for the set. Turned down: full-colour
-  PNGs, which were three to five times the size for no difference at the size
-  the README shows them.
+- **WebP, in full colour.** They were PNGs cut to 256 colours, and no way of
+  choosing the 256 was right: every one drew soft edges in steps, so shadows had
+  rings, the blur behind a dialog was blotches and photographs were posterized
+  (issue #60). WebP keeps every colour at about the same size: lossless for the
+  game's own screens, lightly squeezed for the ones full of photographs. Turned
+  down: full-colour PNGs, three to five times the size, and dithering the
+  palette, which was bigger than lossless WebP and speckled.
 - **Headings have no emoji.** GitHub makes a heading's link from its words, and
   a leading emoji becomes a leading hyphen (`#-quick-start`), so links like
   `#rooms` and `#scoring` would be easy to break. The friendliness is in the
   pictures, the short opening and the tables instead.
 - **The game is shown as it is.** A bug that is in a picture is filed, not
   hidden and not fixed in the README's branch, and the pictures are made again
-  once it is fixed. Give up stayed in the top bar after you finished (#47) and
-  was in three of them until #51 put it away. A suggestion list that opened after
-  you had left its field (#50) cost the script some retries until #54 fixed it.
+  once it is fixed. Astronomy's grid of pictures running under the side panel
+  was one (#60): fixed in `ui.html`, not by racing through another article. Give
+  up stayed in the top bar after you finished (#47) and was in three of them
+  until #51 put it away. A suggestion list that opened after you had left its
+  field (#50) cost the script some retries until #54 fixed it.
 - **Turned down: more pictures.** My run and a frame from part-way through the
   replay were made and left out: the README already shows the Replay's four
   views, and a page of pictures is harder to read than one with fewer. So was

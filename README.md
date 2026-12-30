@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/racing.png" width="900"
+  <img src="docs/img/racing.webp" width="900"
        alt="A race in progress: the Wikipedia article on Astronomy, the route across the top bar, and where everyone else is in the side panel">
 </p>
 
@@ -85,7 +85,7 @@ server](#running-it-on-a-nas-or-home-server).
 
 ### 1. Everybody joins
 
-<img src="docs/img/name-picker.png" align="right" width="330"
+<img src="docs/img/name-picker.webp" align="right" width="330"
      alt="The name picker, with a suggested name and a dice button">
 
 The first time a browser opens the game, it asks for a name, with one already
@@ -98,7 +98,7 @@ before, and the invite link.
 <br clear="all">
 
 <p align="center">
-  <img src="docs/img/lobby.png" width="860"
+  <img src="docs/img/lobby.webp" width="860"
        alt="The lobby: who is here and ready, the standings, and the earlier races">
 </p>
 
@@ -109,7 +109,7 @@ Whoever presses **Set up race** picks one of three games:
 <table>
 <tr>
 <td width="48%" valign="top">
-  <img src="docs/img/modes.png" alt="The three games to pick from: Classic, Advanced and Lost">
+  <img src="docs/img/modes.webp" alt="The three games to pick from: Classic, Advanced and Lost">
   <br><br>
   <b>Classic</b> is one start, one target, fastest time. Pick two articles and
   go.<br>
@@ -119,7 +119,7 @@ Whoever presses **Set up race** picks one of three games:
   races to the same target.
 </td>
 <td valign="top">
-  <img src="docs/img/setup.png" alt="Setting up an Advanced race: Chess to Pulsar with a stop at Physics, the Game settings open, and everybody ready">
+  <img src="docs/img/setup.webp" alt="Setting up an Advanced race: Chess to Pulsar with a stop at Physics, the Game settings open, and everybody ready">
 </td>
 </tr>
 </table>
@@ -169,8 +169,8 @@ loading. The results screen underneath has the final standings. Tap the splash
 to get to them sooner.
 
 <p align="center">
-  <img src="docs/img/finish.png" width="860"
-       alt="The full-screen FINISHED splash: first to arrive, with the time and clicks">
+  <img src="docs/img/finish.webp" width="860"
+       alt="The full-screen finish: the route with Pulsar ticked off, first to arrive, and the time and clicks">
 </p>
 
 ### 5. Afterwards
@@ -186,7 +186,7 @@ every page the start links to, so "no route in 2 clicks" is a real answer rather
 than a search that gave up.
 
 <p align="center">
-  <img src="docs/img/results.png" width="760"
+  <img src="docs/img/results.webp" width="760"
        alt="The Results tab: the finishing order with each player's route and points, then the honours and the best route">
 </p>
 
@@ -200,7 +200,7 @@ you can't wander off. Article text never crosses the network: peers broadcast
 only *which* page and *how far down*, and your copy fetches it from Wikipedia.
 
 <p align="center">
-  <img src="docs/img/watching.png" width="860"
+  <img src="docs/img/watching.webp" width="860"
        alt="The Watching tab, tiled: two players still racing, each in their own panel showing the page they are on">
 </p>
 
@@ -213,7 +213,7 @@ plays it again or stops it, and the game time counts up beside it; stopped, ever
 view shows the whole race.
 
 <p align="center">
-  <img src="docs/img/replay.png" width="860"
+  <img src="docs/img/replay.webp" width="860"
        alt="Four views of the same race: Timeline, Aligned, Metro and Spring">
 </p>
 
@@ -399,7 +399,7 @@ nobody misses it. **Every player still racing has to agree.** One refusal and
 it stays shut; anyone can change their mind either way while it's undecided.
 
 <p align="center">
-  <img src="docs/img/reveal-ask.png" width="560"
+  <img src="docs/img/reveal-ask.webp" width="860"
        alt="The Reveal target button turned amber, with a note saying Dev wants the target page opened and 1 of 6 have agreed">
 </p>
 
@@ -408,7 +408,7 @@ The button becomes **📖 Target**: read it, close it, come back to it as often
 as you like. It remembers where you'd scrolled to. Esc closes it.
 
 <p align="center">
-  <img src="docs/img/reveal-open.png" width="860"
+  <img src="docs/img/reveal-open.webp" width="860"
        alt="The target page, Pulsar, open over the race after everyone agreed">
 </p>
 
@@ -467,7 +467,7 @@ evening, with filters for the game, a player, and a page that was a start, a
 target or a stop.
 
 <p align="center">
-  <img src="docs/img/every-race.png" width="860"
+  <img src="docs/img/every-race.webp" width="860"
        alt="The Every race screen: races grouped by evening, with filters for game, player and page">
 </p>
 
@@ -483,7 +483,7 @@ is a chip you can press to see the rules it was played under.
 Top right of the bar is a round knob in a three-slot track. Slide it to pick:
 
 <p align="center">
-  <img src="docs/img/themes.png" width="900"
+  <img src="docs/img/themes.webp" width="900"
        alt="The same page in the three looks: light, dark game with a Wikipedia-style article, and dark throughout">
 </p>
 

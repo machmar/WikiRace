@@ -902,6 +902,7 @@
   .wiki .tmulti .multiimageinner .trow { display: flex; flex-wrap: nowrap; }
   .wiki .tmulti .tsingle { min-width: 0; }
   .wiki .tmulti .thumbimage { height: auto !important; }
+  .wiki .tmulti .thumbimage img { display: block; }   /* or the line it sits on adds a gap under it */
   .wiki .thumbcaption, .wiki figcaption { font-size: 12.5px; color: var(--fg-dim); margin-top: 6px; line-height: 1.4; }
   .wiki .infobox {
     float: right; clear: right; margin: 0 0 16px 20px; width: 300px; max-width: 320px;
@@ -2010,7 +2011,7 @@
               <button data-k="" class="on">Every game</button><button data-k="classic">Classic</button><button data-k="advanced">Advanced</button><button data-k="lost">Lost</button>
             </div>
             <div class="rl-who" id="rl-who"></div>
-            <input type="text" id="rl-find" autocomplete="off" placeholder="Find a page: a start, a target or a stop">
+            <input type="text" id="rl-find" autocomplete="off" placeholder="Find a page: start, target or stop">
           </div>
           <div id="rl-list"></div>
         </div>

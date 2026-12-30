@@ -17,9 +17,10 @@ the timings are written down here rather than guessed, so a rerun looks the same
     --only a,b   keep only those pictures (the race is still played in full)
     --keep       leave the game running at the end, so you can look around in it
 
-    WIKIRACE_RAW=<folder>   also keep every picture in full colour there, to try
-                            a different squeeze without playing the race again
+    WIKIRACE_SHELF=<folder> keep Wikipedia's answers there and use them next time,
+                            when running this several times in a row
 """
+import hashlib
 import io
 import json
 import os
@@ -31,6 +32,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 
 from PIL import Image, ImageDraw
@@ -243,13 +245,13 @@ def wanted(name):
     return ONLY is None or name in ONLY
 
 
-def keep(name, png, quantize=True, size=None, maxw=1920):
-    """Save a picture, smaller than a raw screenshot, as a 256-colour palette.
-    The squeeze matters: median cut (Pillow's default) posterizes the photographs
-    in an article and drops the small saturated areas, such as the players' colour
-    bars, to the nearest grey or teal; max coverage keeps those but speckles the
-    photographs; an octree keeps both. Nothing is kept wider than the README can
-    show on a high-density screen."""
+def keep(name, png, size=None, maxw=1920):
+    """Save a picture as WebP, which keeps every colour. They used to be PNGs cut
+    to 256 colours, and every soft edge in the game came out in steps: shadows, the
+    blur behind a dialog, the photographs in an article (issue #60). Lossless where
+    that is small, which is the game's own screens; the ones full of photographs
+    are squeezed, lightly enough that the text beside them stays clean. Nothing is
+    kept wider than the README can show on a high-density screen."""
     if not wanted(name):
         return
     im = (png if isinstance(png, Image.Image) else Image.open(io.BytesIO(png))).convert("RGB")
@@ -257,27 +259,43 @@ def keep(name, png, quantize=True, size=None, maxw=1920):
         im = im.resize(size, Image.LANCZOS)
     if im.size[0] > maxw:
         im = im.resize((maxw, round(im.size[1] * maxw / im.size[0])), Image.LANCZOS)
-    if os.environ.get("WIKIRACE_RAW"):
-        # Full-colour originals, for trying a different squeeze without playing the race again.
-        os.makedirs(os.environ["WIKIRACE_RAW"], exist_ok=True)
-        im.save(os.path.join(os.environ["WIKIRACE_RAW"], name + ".png"))
-    if quantize:
-        im = im.quantize(colors=256, method=Image.Quantize.FASTOCTREE)
-    path = os.path.join(OUT, name + ".png")
-    im.save(path, optimize=True)
+    path = os.path.join(OUT, name + ".webp")
+    im.save(path, lossless=True, method=6)
+    if os.path.getsize(path) > 300 * 1024:
+        im.save(path, quality=92, method=6, use_sharp_yuv=True)
     made_pictures.append((name, os.path.getsize(path), im.size))
-    log("   saved %s.png  %dx%d  %d KB" % (name, im.size[0], im.size[1], os.path.getsize(path) // 1024))
+    log("   saved %s.webp  %dx%d  %d KB" % (name, im.size[0], im.size[1], os.path.getsize(path) // 1024))
 
 
 def shot(pg, **kw):
+    # The mouse stays where the last click left it, and whatever is under it is
+    # drawn as if somebody were about to press it. The corner has nothing in it.
+    pg.mouse.move(0, 0)
+    settle(pg, 300)
     return pg.screenshot(**kw)
+
+
+def no_spills(pg, article):
+    """Stop rather than save a picture of an article with something running out
+    of its box, or with a picture in it that has not arrived (issue #60)."""
+    pg.wait_for_function("""sel => [...document.querySelectorAll(sel + " img")].every(i => {
+        const r = i.getBoundingClientRect();
+        return i.complete && i.naturalWidth || !r.width || r.top > innerHeight || r.bottom < 0; })""",
+                         arg=article, timeout=30000)
+    out = pg.evaluate("""sel => [...document.querySelectorAll(sel + " img, " + sel + " figcaption, " + sel + " .thumbcaption")]
+        .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; })
+        .map(e => { const box = e.closest("figure, .thumb, .infobox, .wiki"), r = e.getBoundingClientRect();
+                    return [e.getAttribute("src") || e.textContent.slice(0, 60), Math.round(r.right - box.getBoundingClientRect().right)]; })
+        .filter(x => x[1] > 0)""", article)
+    if out:
+        raise RuntimeError("something runs out of its box in %s: %s" % (article, out))
 
 
 def region(pg, selector, pad=0, **kw):
     box = pg.locator(selector).first.bounding_box()
     clip = {"x": max(0, box["x"] - pad), "y": max(0, box["y"] - pad),
             "width": box["width"] + 2 * pad, "height": box["height"] + 2 * pad}
-    return pg.screenshot(clip=clip, **kw)
+    return shot(pg, clip=clip, **kw)
 
 
 # ---------------------------------------------------------------- driving the page
@@ -304,6 +322,71 @@ def move(base, name, steps, scroll=None):
         api(base, "/scroll", SID(name), {"value": scroll})
 
 
+# Wikipedia turns requests away for a second when an address has asked too often,
+# which an address shared with other people can do at any time. A player presses
+# the link again; here nobody is watching. So the script asks on the page's
+# behalf, one request at a time, waits when it is told to, and keeps each answer,
+# so nothing is asked for twice and the race itself runs on what is already here.
+def ask_wikipedia(url, shelf):
+    kept = os.path.join(shelf, hashlib.sha1(url.encode()).hexdigest() + ".json")
+    if not os.path.exists(kept):
+        for n in range(40):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "readme-pictures/1.0"})
+                body = urllib.request.urlopen(req, timeout=20).read()
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or n == 39:
+                    raise
+                after = e.headers.get("Retry-After") or ""
+                time.sleep(max(1, int(after) if after.isdigit() else 1) + 0.2)
+        with open(kept, "wb") as f:
+            f.write(body)
+    with open(kept, "rb") as f:
+        return f.read()
+
+
+def answer(route, shelf):
+    try:
+        body = ask_wikipedia(route.request.url, shelf)
+    except OSError:
+        route.abort()       # the game has its own answer to Wikipedia being away
+        return
+    route.fulfill(status=200, content_type="application/json; charset=utf-8", body=body,
+                  headers={"Access-Control-Allow-Origin": "*"})
+
+
+def fetch_ahead(pg):
+    """Have everything the game will ask Wikipedia at hand before anything is
+    waiting for it: what the setup looks up, every article Kody opens, who is one
+    click away, and the best route, in the game's own words so the answers fit."""
+    asks = [("canonicalTitle", [t]) for t in (START, TARGET, STOP)] + [("namespacePrefixes", [])]
+    asks += [("fetchArticle", [t]) for t in ROUTES["Kody"] + ["Rocket", "Light"]]
+    asks += [("isOneAway", [t, TARGET]) for t in dict.fromkeys(
+        ROUTES["Kody"][:-1] + [t for n in OTHERS for t in ROUTES[n][:5]] + ["Rocket", "Light"])]
+    asks += [("shortestRoute", [START, TARGET])]
+    for ask, args in asks:
+        for tries in range(4, -1, -1):
+            try:
+                # A best route that failed is remembered as failed, so forget it before asking.
+                pg.evaluate("async args => { shortestCache.clear(); await %s(...args, 'en'); }" % ask, args)
+                break
+            except Exception:
+                # The page gives up after a few seconds, by which time the answer is usually kept.
+                if not tries:
+                    raise
+
+
+# The pictures in an article come straight from Wikipedia, and one that is turned
+# away is asked for again, a few times at most.
+PICTURES_AGAIN = """addEventListener("error", ev => {
+  const i = ev.target, n = i && i.tagName === "IMG" ? Number(i.dataset.again || 0) : 9;
+  if (n >= 5 || !/\\bwikimedia\\.org\\//.test(i.src)) return;
+  i.dataset.again = n + 1;
+  setTimeout(() => { i.src = i.src; }, 1100 + 400 * n);
+}, true)"""
+
+
 def settle(pg, ms=700):
     pg.wait_for_timeout(ms)
 
@@ -326,6 +409,8 @@ def go_to(pg, title):
 def main():
     scratch = tempfile.mkdtemp(prefix="wikirace-readme-")
     data = os.path.join(scratch, "data")
+    shelf = os.environ.get("WIKIRACE_SHELF") or os.path.join(scratch, "wikipedia")
+    os.makedirs(shelf, exist_ok=True)
     seed_history(data)
     proc, base = start_game(data)
     log("game on " + base)
@@ -346,6 +431,8 @@ def main():
             pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
             pg.add_init_script("localStorage.setItem('wr_theme','dark');")
+            pg.add_init_script(PICTURES_AGAIN)
+            pg.route(re.compile(r"^https://\w+\.wikipedia\.org/w/api\.php"), lambda route: answer(route, shelf))
 
             # ---- 1. first visit: the game asks for a name
             log("1. name picker")
@@ -364,7 +451,7 @@ def main():
             pg.wait_for_function("() => document.querySelectorAll('#lobby-players .row').length >= 6", timeout=15000)
             # The "You're Kody" toast is up for a few seconds; a picture of the lobby is without it.
             settle(pg, 5000)
-            pg.set_viewport_size({"width": VIEW["width"], "height": 940})
+            pg.set_viewport_size({"width": VIEW["width"], "height": 906})   # ends between two rows
             settle(pg, 800)
             keep("lobby", shot(pg))
             pg.set_viewport_size(VIEW)
@@ -376,12 +463,16 @@ def main():
 
             # ---- 3. the three games, and the setup for one of them
             log("3. modes and setup")
+            fetch_ahead(pg)
             pg.click("#btn-new")
             pg.wait_for_selector("#mode-overlay .mode", timeout=5000)
             settle(pg, 900)
             keep("modes", region(pg, "#mode-overlay .panel", pad=30))
             pg.click('.mode[data-mode="advanced"]')
             pg.wait_for_selector("#config-overlay #c-start", timeout=5000)
+            # The dialog puts the cursor in the first box a moment after it opens. Typing before
+            # that lands the stop's name in the start's box.
+            settle(pg, 600)
             pg.fill("#c-start", START)
             pg.fill("#c-target", TARGET)
             pg.fill("#c-check", STOP)
@@ -400,8 +491,10 @@ def main():
             pg.click('#c-preset button[data-preset="easy"]')
             pg.click("#c-hubs")
             settle(pg, 1500)
-            # The dialog scrolls inside itself on a short window, so give it room.
-            pg.set_viewport_size({"width": VIEW["width"], "height": 1150})
+            # The dialog takes at most 88% of the window and scrolls inside itself past that, so
+            # give it a window tall enough to show every player and the buttons under them.
+            tall = pg.evaluate("() => document.querySelector('#config-overlay .panel').scrollHeight")
+            pg.set_viewport_size({"width": VIEW["width"], "height": int(tall / 0.88) + 20})
             settle(pg, 800)
             pg.evaluate("() => { document.querySelector('#config-overlay .panel').scrollTop = 0;"
                         " document.getElementById('config-overlay').scrollTop = 0; }")
@@ -454,6 +547,7 @@ def main():
             pg.wait_for_function("() => !document.getElementById('company').hidden", timeout=15000)
             pg.evaluate("() => { document.getElementById('article-wrap').scrollTop = 0; }")
             settle(pg, 1200)
+            no_spills(pg, "#article")
             keep("racing", shot(pg))
 
             # ---- 5. the same race, three ways to look at it
@@ -467,7 +561,7 @@ def main():
                 # One page, cut into thirds, each third in a different look: the same words at a
                 # size you can read, instead of three small pages side by side.
                 w, h = tiles[0].size
-                top = int(h * 0.72)
+                top = int(h * 0.742)
                 cuts = [0, w // 3, 2 * w // 3, w]
                 sheet = Image.new("RGB", (w, top))
                 for i, t in enumerate(tiles):
@@ -482,7 +576,14 @@ def main():
             api(base, "/peek_vote", SID("Dev"), {"value": "yes"})
             pg.wait_for_selector("#reveal-tip:not([hidden])", timeout=15000)
             settle(pg, 1200)
-            keep("reveal-ask", pg.screenshot(clip={"x": VIEW["width"] - 640, "y": 0, "width": 640, "height": 190}))
+            # The vote's count makes its button wider, and the route in the bar gives way for it,
+            # so the window is wider for this one. The picture is the whole width of it, down to
+            # the line under the article's title: any other cut goes through the middle of words.
+            pg.set_viewport_size({"width": 1440, "height": VIEW["height"]})
+            settle(pg, 600)
+            under = pg.evaluate("() => document.querySelector('#article h1.title').getBoundingClientRect().bottom")
+            keep("reveal-ask", shot(pg, clip={"x": 0, "y": 0, "width": 1440, "height": int(under) - 6}))
+            pg.set_viewport_size(VIEW)
             for n in ["Ada", "Boris", "Cleo", "Eli"]:
                 api(base, "/peek_vote", SID(n), {"value": "yes"})
             pg.evaluate("() => post('/peek_vote', { value: 'yes' })")
@@ -493,6 +594,7 @@ def main():
             pg.wait_for_function("() => document.querySelector('#peek-body') && document.querySelector('#peek-body').textContent.length > 400",
                                  timeout=30000)
             settle(pg, 1800)
+            no_spills(pg, "#peek-body")
             keep("reveal-open", shot(pg))
             pg.click("#peek-close")
             settle(pg, 600)
@@ -527,6 +629,7 @@ def main():
             pg.click('#hub-tabs button[data-tab="watch"]')
             pg.wait_for_function("() => document.querySelectorAll('#spec-body .spec-view').length >= 2", timeout=20000)
             settle(pg, 4000)
+            no_spills(pg, "#spec-body")
             keep("watching", shot(pg))
 
             # ---- 9. everyone's in: results and the replay
@@ -547,7 +650,7 @@ def main():
             # The pane has padding below its last card; cut at the last thing in it.
             last = pg.evaluate("""() => Math.max(...[...document.querySelectorAll('#results-pane *')]
                 .map(e => e.getBoundingClientRect().bottom))""")
-            keep("results", pg.screenshot(clip={"x": box["x"], "y": box["y"], "width": box["width"],
+            keep("results", shot(pg, clip={"x": box["x"], "y": box["y"], "width": box["width"],
                                                  "height": last - box["y"] + 28}))
             pg.set_viewport_size(VIEW)
             settle(pg, 600)
@@ -565,18 +668,21 @@ def main():
                 settle(pg, 1800)
                 tiles[view] = Image.open(io.BytesIO(region(pg, "#rp-frame", pad=0))).convert("RGB")
             if wanted("replay"):
-                tw, th = tiles["Timeline"].size
+                # The timeline is a different shape from the maps. Each view keeps its own and sits
+                # in the middle of its cell; stretched to match, the stations came out as ovals.
+                tw, th = max(t.size[0] for t in tiles.values()), max(t.size[1] for t in tiles.values())
                 gap = 40
                 sheet = Image.new("RGB", (tw * 2 + gap, th * 2 + gap), (13, 17, 23))
                 for i, view in enumerate(["Timeline", "Aligned", "Metro", "Spring"]):
-                    sheet.paste(tiles[view].resize((tw, th)), ((i % 2) * (tw + gap), (i // 2) * (th + gap)))
+                    w, h = tiles[view].size
+                    sheet.paste(tiles[view], ((i % 2) * (tw + gap) + (tw - w) // 2, (i // 2) * (th + gap) + (th - h) // 2))
                 keep("replay", sheet, size=(sheet.size[0] // 2, sheet.size[1] // 2))
 
             log("   every race")
             pg.evaluate("() => openRaceList(new URLSearchParams())")
             pg.wait_for_selector("#racelist:not([hidden]) #rl-list > *", timeout=15000)
             settle(pg, 1500)
-            pg.set_viewport_size({"width": VIEW["width"], "height": 1000})
+            pg.set_viewport_size({"width": VIEW["width"], "height": 1034})   # ends under a card
             settle(pg, 800)
             keep("every-race", shot(pg))
             pg.set_viewport_size(VIEW)
