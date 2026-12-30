@@ -728,6 +728,21 @@ stop, and keeps the reference (every setting, scoring, hosting) below it.
   not what the README should open with. Add it back, as a few lines in the
   script, once the phone layout is done.
 
+## The target is never shortened in the top bar
+
+Nothing in the goal bar could shrink, so what did not fit was cut at its right
+edge, which is where the target is (issue #49). On a phone the clock and buttons
+left the route no width at all, and Give up ran off the screen (issue #48).
+
+- **The middle gives way first.** The stops scroll in a strip of their own, then
+  the start gets an ellipsis. A long target takes a second line instead.
+- **The route gets its own line when it needs one**: while racing below 1280px,
+  and below 1600px with two stops or more, where one line left the stops a
+  sliver. After the race the buttons are gone and one line is enough again.
+- **On a phone the theme switch moves down beside the route** and Back is only
+  an arrow. Turned down: hiding the switch during a race, because a bright page
+  in the middle of one is when it is wanted.
+
 ## Title suggestions only show the search you are waiting on
 
 Race setup's suggestions close on `blur`, but the search behind them is

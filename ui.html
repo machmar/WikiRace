@@ -388,7 +388,12 @@
   .chip {
     display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;
   }
-  .chip.target { border-color: var(--good-line); background: var(--good-bg); color: var(--good-fg); }
+  /* The one thing a player must not be unsure about, so it is never shortened:
+     a long title takes a second line instead. */
+  #goal .chip.target {
+    border-color: var(--good-line); background: var(--good-bg); color: var(--good-fg);
+    white-space: normal; max-width: 45%;
+  }
   .arrow { color: var(--fg-faint); }
 
   /* A round knob sliding along a three-slot track. The knob is one element
@@ -1209,7 +1214,7 @@
     }
     #btn-menu, #btn-toc:not([hidden]) {
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: var(--t-lg); line-height: 1; padding: var(--s-2) var(--s-3); flex: none;
+      font-size: var(--t-lg); line-height: 1; padding: var(--s-2); flex: none;
     }
 
     /* No room for a column beside the article, so contents slides in too -
@@ -1241,7 +1246,7 @@
     #theme button { width: 19px; height: 19px; font-size: var(--t-xs); }
     #btn-back, #btn-giveup, #btn-peek { padding: var(--s-2); font-size: var(--t-sm); }
     /* Icon only - the label is what the tooltip and the prompt are for. */
-    #btn-peek .lbl { display: none; }
+    #btn-peek .lbl, #btn-back .lbl { display: none; }
 
     /* Everyone else's progress: full width, one line, no horizontal cost. */
     #miniplayers {
@@ -1275,10 +1280,45 @@
     .awards { grid-template-columns: 1fr; }
   }
 
-  /* the goal line scrolls rather than wrapping, so the bar keeps its height */
-  #goal { overflow-x: auto; scrollbar-width: none; }
-  #goal::-webkit-scrollbar { display: none; }
+  /* What does not fit is taken from the middle: the stops give way first and
+     scroll inside their own strip, then the start is shortened. */
   #goal > * { flex: none; }
+  #goal > .chip.start { flex: 0 1 auto; min-width: 0; }
+  #goal > .cps {
+    display: flex; gap: inherit; flex: 0 100 auto; min-width: var(--s-9);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cps::-webkit-scrollbar { display: none; }
+  .cps > * { flex: none; }
+
+  /* The buttons of a race leave too little beside them for the route, so it
+     takes a line of its own until there is room for both. Two stops or more
+     need a wider window than one. */
+  @media (min-width: 761px) and (max-width: 1279px) {
+    #topbar:has(#btn-giveup:not([hidden])) { flex-wrap: wrap; }
+    #topbar:has(#btn-giveup:not([hidden])) #goal { order: 1; flex-basis: 100%; }
+    #topbar:has(#btn-giveup:not([hidden])) #hud { margin-left: auto; }
+  }
+  @media (min-width: 761px) and (max-width: 1599px) {
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) { flex-wrap: wrap; }
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) #goal { order: 1; flex-basis: 100%; }
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) #hud { margin-left: auto; }
+  }
+  /* The name of the game gives way before the buttons do. */
+  @media (max-width: 899px) {
+    #topbar:has(#btn-giveup:not([hidden])) :is(.brandname, #roomtag) { display: none; }
+  }
+  /* A phone has no room beside the clock at any time. The theme switch moves
+     down with the route, which is what lets Give up fit. */
+  @media (max-width: 760px) {
+    #topbar:has(.chip.target) { flex-wrap: wrap; }
+    #topbar:has(.chip.target) .hstack { display: contents; }
+    #topbar:has(.chip.target) #hud { margin-left: auto; }
+    #topbar:has(.chip.target) #goal { order: 1; flex: 1 0 60%; }
+    #topbar:has(.chip.target) #theme { order: 2; }
+    #goal .chip.lang { display: none; }
+    #goal > .cps { min-width: var(--s-8); }
+  }
   .cpcount {
     font-family: var(--mono); font-size: var(--t-xs); color: var(--fg-faint);
     padding: 0 var(--s-1);
@@ -1639,7 +1679,7 @@
                 title="Dark mode with Wikipedia in light mode">W</button>
         <button type="button" data-theme="dark" role="radio" title="Dark">☾</button>
       </div>
-      <button id="btn-back" disabled>← Back</button>
+      <button id="btn-back" aria-label="Back" disabled>←<span class="lbl"> Back</span></button>
       <button id="btn-peek" hidden>Reveal target?</button>
       <button id="btn-giveup" class="danger" hidden>Give up</button>
       <button id="btn-new" class="primary">Set up race</button>
@@ -2596,18 +2636,18 @@ function renderGoalBar(race) {
   const done = stops.filter(c => visited.has(norm(c))).length;
 
   let html = '<span class="pill chip lang">' + esc((race.lang || "en").toUpperCase()) + "</span>" +
-             '<span class="pill chip"' + (race.lost ? ' title="your random start — everyone has a different one"' : "") + ">" +
+             '<span class="pill chip start"' + (race.lost ? ' title="your random start — everyone has a different one"' : "") + ">" +
              (race.lost ? "🧭 " : "") + esc(startLabel(race, S.path[0] || S.startPage)) + "</span>";
 
   if (stops.length) {
     html += '<span class="arrow">→</span>';
     const slots = raceSlots(race);
-    html += stops.map((c, i) => {
+    html += '<span class="cps">' + stops.map((c, i) => {
       const hit = visited.has(norm(c));
       return '<span class="pill cp' + (hit ? " hit" : "") + '" title="checkpoint">' +
         '<span class="mark">' + (hit ? "✓" : "○") + "</span>" + esc(c) +
         (slots[i] ? '<span class="cpn">' + slotName(slots[i], stops.length) + "</span>" : "") + "</span>";
-    }).join("");
+    }).join("") + "</span>";
     html += '<span class="cpcount' + (done === stops.length ? " done" : "") + '">' +
       done + "/" + stops.length + "</span>";
   }
