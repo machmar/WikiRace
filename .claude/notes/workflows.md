@@ -128,6 +128,10 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   find, holding a link, the phone's own Back, a finish the Wi-Fi dropped, waking
   up, sideways, and the server's half of it. Starts its own server and stubs
   Wikipedia, like `test_typeahead.py`.
+- `test_no_target.py` — what Scavenger and Rabbit share, issues #62 and #63:
+  ranking by `order`, a score of 0, forced rules, long routes, history messages
+  filled by size, the clock across a slow page and a reload, and `huntList`.
+  Starts its own server and stubs Wikipedia, like `test_typeahead.py`.
 - `test_picture_grids.py` — a box of several pictures in an article keeps them
   inside it and in their rows, while racing, while watching and on a phone,
   issue #60. It lays out Wikipedia's markup with the styles from `ui.html`, so

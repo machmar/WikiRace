@@ -2112,6 +2112,7 @@ const S = {
   stepTimes: [],           // when each step happened, on the fair clock
   clicks: 0,
   startedAt: null,         // performance.now() at go
+  loadStart: 0,            // when the page now loading was asked for
   loadMs: 0,               // time spent waiting on Wikipedia, excluded from the clock
   finalElapsed: null,      // frozen clock once we're done
   running: false,
@@ -2428,6 +2429,30 @@ async function lostStarts(lang, target, stops, banHubs) {
   return out.slice(0, 12);
 }
 
+/* Well-known articles for a game that hands out a list: `n` of them from the
+   same pool, under the titles this edition really uses, because a redirect is
+   a page nobody can be on. Fewer than `n` if a small edition runs out. */
+async function huntList(lang, start, banHubs, n) {
+  const banned = banHubs ? await bannedSet(lang) : new Set();
+  const bag = pickFromPool(POOL.length), out = new Map();
+  while (out.size < n && bag.length) {
+    let titles = bag.splice(0, 50);          // the most one request may ask about
+    if (lang !== "en") {
+      const d = await wiki({ action: "query", titles: titles.join("|"), redirects: "1",
+                             prop: "langlinks", lllang: lang, lllimit: "500" }, "en");
+      titles = Object.values(d?.query?.pages || {}).flatMap(p => (p.langlinks || []).map(l => l["*"]));
+      if (!titles.length) continue;
+    }
+    const d = await wiki({ action: "query", titles: titles.join("|"), redirects: "1" }, lang);
+    // Answers come oldest page first, so shuffled, or the same ones would always make the cut.
+    for (const p of Object.values(d?.query?.pages || {}).sort(() => Math.random() - 0.5)) {
+      const key = norm(p.title);
+      if (p.missing === undefined && key !== norm(start) && !banned.has(key)) out.set(key, p.title);
+    }
+  }
+  return [...out.values()].slice(0, n);
+}
+
 /* Where this player starts: the race's start, or in a lost race a page of
    their own, handed out by the server so a reload lands on the same one. */
 async function myStartPage(race) {
@@ -2579,7 +2604,7 @@ $("article").addEventListener("click", (ev) => {
 async function navigate(title, countsAsClick) {
   if (S.loading) return;
   S.loading = true;
-  const loadStart = performance.now();
+  S.loadStart = performance.now();
   $("article").innerHTML = '<div class="spinner"></div>';
   try {
     const { title: canon, html } = await cachedPage(title, S.lang);
@@ -2611,7 +2636,7 @@ async function navigate(title, countsAsClick) {
     toast("Load failed — check your connection");
   } finally {
     S.loading = false;
-    S.loadMs += performance.now() - loadStart;   // the clock ignores loading
+    S.loadMs += performance.now() - S.loadStart;   // the clock ignores loading
     updateHud();
   }
 }
@@ -2698,7 +2723,8 @@ function renderCrumbs() {
 function elapsed() {
   if (S.done && S.finalElapsed != null) return S.finalElapsed;
   if (S.startedAt == null) return 0;
-  return Math.max(0, performance.now() - S.startedAt - S.loadMs) / 1000;
+  // Stopped at the click while a page loads, or a slow one could run the time out.
+  return Math.max(0, (S.loading ? S.loadStart : performance.now()) - S.startedAt - S.loadMs) / 1000;
 }
 
 function timeLimit() {
@@ -2846,8 +2872,15 @@ setInterval(() => {
   if (!S.running) return;
   updateHud();
   const lim = timeLimit();
-  if (lim && elapsed() >= lim) outOfTime();
+  // A rabbit game's clock is kept by whoever started it, and ends for everyone at once.
+  if (lim && S.race.kind !== "rabbit" && elapsed() >= lim) outOfTime();
 }, 100);
+
+/* The game only hears the time when a page changes, so a reload would hand back
+   everything spent on this one. */
+setInterval(() => {
+  if (S.running) post("/clock", { race_id: S.raceId, elapsed: elapsed() });
+}, 5000);
 
 let reportTimer = null;
 function reportProgress() {
@@ -2882,8 +2915,8 @@ async function showGoal(race) {
   S.nearSet = new Set();
 
   // Resolve the target through redirects so "USA" and "United States" match.
-  S.targetCanon = norm(race.target);
-  try {
+  S.targetCanon = noTarget(race) ? null : norm(race.target);
+  if (S.targetCanon) try {
     const canon = await canonicalTitle(race.target, S.lang);
     if (canon) S.targetCanon = norm(canon);
   } catch (e) { /* fall back to the literal title */ }
@@ -2917,6 +2950,7 @@ async function bannedSet(lang) {
    yes is checked against the page as this race actually draws it. A page we
    couldn't read is one we say nothing about, rather than shouting on a guess. */
 async function isOneAway(article, target, lang) {
+  if (!target) return false;
   const key = norm(article);
   if (S.proximity && S.proximity.has(key)) return S.proximity.get(key);
   const job = (async () => {
@@ -2991,7 +3025,7 @@ function renderGoalBar(race) {
       done + "/" + stops.length + "</span>";
   }
 
-  html += '<span class="arrow">→</span>' +
+  if (!noTarget(race)) html += '<span class="arrow">→</span>' +
           '<span class="pill chip target">' + esc(race.target) + "</span>";
   bar.innerHTML = html;
   // On a phone the stops scroll in a strip, so bring the next one owed into it.
@@ -3077,6 +3111,13 @@ function raceCheckpoints(race) {
   return race.checkpoint ? [race.checkpoint] : [];
 }
 
+/* Games against the clock, where everyone shares a start and nobody has a target. */
+const noTarget = (race) => !!race && ["scavenger", "rabbit"].includes(race.kind);
+
+/* What decides a race. A mode with its own idea of winning says so in MODES. */
+const winsBy = (race) => (MODES.find(m => m.id === race.kind) || {}).wins ||
+  (raceMode(race) === "clicks" ? "fewest clicks" : "fastest time");
+
 function raceMode(race) {
   return race && race.mode === "clicks" ? "clicks" : "time";
 }
@@ -3104,12 +3145,11 @@ function raceRules(race) {
     if (n) item.hard = "+" + n * scoring.step + "%";
   };
 
-  const clicks = raceMode(race) === "clicks";
-  add("Who wins", clicks ? "Fewest clicks wins" : "Fastest time wins",
-      clicks ? "fewest clicks wins" : "fastest time wins");
+  const wins = winsBy(race) + " wins";
+  add("Who wins", wins.charAt(0).toUpperCase() + wins.slice(1), wins);
   if (race.time_limit) {
     const min = Math.round(race.time_limit / 60);
-    hard(add("Who wins", min + (min === 1 ? " minute" : " minutes") + " to finish", min + " min limit"), "time_limit");
+    hard(add("Who wins", min + (min === 1 ? " minute" : " minutes") + (noTarget(race) ? "" : " to finish"), min + " min limit"), "time_limit");
   }
 
   const lang = (LANGS.find(l => l[0] === race.lang) || ["", race.lang || "en"])[1];
@@ -3130,7 +3170,8 @@ function raceRules(race) {
   hard(add("Allowed", noBack ? "No going back" : "Back button allowed", noBack ? "no going back" : "back allowed"), "no_back");
   hard(add("Allowed", race.allow_find === false ? "No find on page" : "Find on page allowed",
       race.allow_find === false && "no find on page"), "no_find");
-  if (race.peek) add("Allowed", "Target opened by a vote", "target revealed");
+  if (noTarget(race)) { /* nothing to reveal */ }
+  else if (race.peek) add("Allowed", "Target opened by a vote", "target revealed");
   else if (race.allow_peek === false) hard(add("Allowed", "Target hidden the whole race", "target stays hidden"), "no_reveal");
   else add("Allowed", "Target could be opened by a vote");
   hard(add("Allowed", allowTables(race) ? "Tables of links shown" : "Tables of links hidden",
@@ -3168,7 +3209,7 @@ function renderRules(race) {
 /* A race's name, the way a player would say it: the mode, then the route.
    A lost race had no shared start to name, so it is just where everyone
    was going. */
-const raceRoute = (race) => race.lost ? "→ " + race.target : race.start + " → " + race.target;
+const raceRoute = (race) => noTarget(race) ? "from " + race.start : race.lost ? "→ " + race.target : race.start + " → " + race.target;
 const raceTitle = (race) => raceKind(race) + " · " + raceRoute(race);
 
 /* Which race name has its rules open, by where it is drawn. Results is
@@ -3237,6 +3278,7 @@ async function enterRace(race, myRun) {
     // so refreshing the page isn't a way to reset your time.
     S.clicks = mine.clicks || 0;
     S.path = (mine.path || []).slice();
+    S.stepTimes = (mine.times || []).slice();
     S.done = false; S.finalElapsed = null; S.running = true;
     // Resume from the reported race clock, not wall time: with loading excluded
     // the two differ, and the race clock is the one that counts.
@@ -3316,7 +3358,9 @@ function countdown(race, startPage) {
     ov.className = "overlay";
     ov.innerHTML =
       '<div class="cd-wrap">' +
-      '<div class="goal-big">' + esc(startLabel(race, startPage)) + ' &nbsp;→&nbsp; <b>' + esc(race.target) + "</b></div>" +
+      '<div class="goal-big">' + (noTarget(race) ? "<b>" + esc(race.start) + "</b></div>" +
+        '<div class="cd-lost">' + esc((MODES.find(m => m.id === race.kind) || { blurb: "" }).blurb) + "</div>"
+        : esc(startLabel(race, startPage)) + ' &nbsp;→&nbsp; <b>' + esc(race.target) + "</b></div>") +
       (race.lost ? '<div class="cd-lost">You\'re lost — everyone starts somewhere different</div>' : "") +
       '<div id="countdown">' + from + "</div>" +
       '<div class="muted tiny">only in-article links count</div>' +
@@ -3723,10 +3767,15 @@ function colorFor(name) {
 
 /* Superlatives computed from the finished results - cheap, and they give the
    people who didn't win something to have done. */
+/* Mirrors scored() on the server: a finish with nothing to show for it wins nothing. */
+const scored = (race, res) => !!res && (!noTarget(race) || !!res.score);
+
 /* Mirrors rank_finishers() on the server so the screen and the scoreboard
    never disagree about who won. */
 function rankFinishers(race) {
   const fin = Object.values(race.results || {}).filter(r => r.finished);
+  if (noTarget(race)) return fin.sort((a, b) =>
+    (a.order || [0]).map((x, i) => x - (b.order || [0])[i]).find(Boolean) || 0);
   return raceMode(race) === "clicks"
     ? fin.sort((a, b) => (a.clicks - b.clicks) || (a.elapsed - b.elapsed))
     : fin.sort((a, b) => (a.elapsed - b.elapsed) || (a.clicks - b.clicks));
@@ -3844,7 +3893,7 @@ function renderResults(snap) {
   const mine = all.find(r => isMine(r, snap));
 
   let head;
-  if (mine && mine.finished) head = fin[0] === mine ? "🎉 You won" : "You made it";
+  if (mine && mine.finished) head = fin[0] === mine && scored(race, mine) ? "🎉 You won" : "You made it";
   else if (mine) head = "Race over";
   else head = "Results";
 
@@ -3863,12 +3912,12 @@ function renderResults(snap) {
     const p = scoring.players[r.name];
     if (!p) return { pts: "–", why: "A guest takes the place, not the points" };
     return { pts: String(p.points),
-             why: p.place_points + " for " + ordinal(p.place) + (p.beaten ? " (beat " + p.beaten + ")" : "") +
+             why: !scored(race, r) ? "No score, no points" : p.place_points + " for " + ordinal(p.place) + (p.beaten ? " (beat " + p.beaten + ")" : "") +
                   (p.bonus ? " + " + p.bonus + " for " + bonusFor : "") + (mult > 1 ? ", ×" + mult : "") };
   };
 
   html += '<div class="hub-sec"><h4>Finishing order — ' +
-    (raceMode(race) === "clicks" ? "fewest clicks wins" : "fastest time wins") +
+    winsBy(race) + " wins" +
     (mult > 1 ? '<span class="muted"> · points ×' + mult + " for " + steps +
                 (steps === 1 ? " thing that" : " things that") + " made it harder</span>" : "") + "</h4>";
   html += fin.map((r, i) => {
@@ -3896,6 +3945,8 @@ function renderResults(snap) {
         '<div class="d">' + esc(a.d) + "</div></div></div>").join("") +
       "</div></div>";
   }
+
+  if (noTarget(race)) { host.innerHTML = html; return; }
 
   html += '<div class="hub-sec"><h4>The best route</h4>' +
     '<div class="card fact" id="shortest-fact">Working out the shortest possible route…</div></div>';
@@ -4073,9 +4124,9 @@ function laneData(race, ghost) {
 async function findGhost(snap) {
   // Your best previous attempt at this exact pairing, drawn as a shadow.
   const race = snap.race;
-  if (!race || !snap.races_list) return null;
+  if (!race || noTarget(race) || !snap.races_list) return null;
   const prior = snap.races_list
-    .filter(r => r.race_id !== race.race_id && !race.lost && !r.lost &&
+    .filter(r => r.race_id !== race.race_id && !race.lost && !r.lost && !noTarget(r) &&
                  norm(r.start) === norm(race.start) &&
                  norm(r.target) === norm(race.target))
     .sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -4203,13 +4254,15 @@ function rememberReplayView() {
   catch (e) { /* storage blocked - it just won't be remembered */ }
 }
 
-function replayTypes() {
+function replayTypes(race) {
   return {
     timeline: { label: "Timeline", name: "Timeline",
       caption: "Each player gets a lane, left to right in race time. Dotted links join the pages more than one " +
-        "player visited — hover one to pick out everyone who reached that page. An amber ring is a checkpoint and " +
-        "a green one the target; hover a dot to see the page." },
-    ...ROUTE_TYPES,
+        "player visited — hover one to pick out everyone who reached that page. " +
+        (noTarget(race) ? "Hover" : "An amber ring is a checkpoint and a green one the target; hover") +
+        " a dot to see the page." },
+    // The maps are laid out around a target.
+    ...(race.kind === "scavenger" ? {} : ROUTE_TYPES),
   };
 }
 
@@ -4231,8 +4284,8 @@ function dropReplayStage() {
 function drawReplayView() {
   const host = $("rp-stage"), race = replay.race;
   if (!host || !race) return;
-  const types = replayTypes();
-  if (!types[replay.mapType]) replay.mapType = "aligned";
+  const types = replayTypes(race);
+  if (!types[replay.mapType]) replay.mapType = types.aligned ? "aligned" : "timeline";
   const timeline = replay.mapType === "timeline";
   $("rp-type").innerHTML = segButtons(Object.entries(types).map(([v, t]) => [v, t.label, t.name]), replay.mapType);
   $("rp-mode").innerHTML = segButtons([["combined", "Combined", "Everyone on one map"],
@@ -4718,7 +4771,7 @@ function byEvening(list) {
 }
 
 function raceMeta(s) {
-  const bits = [raceKind(s), raceMode(s) === "clicks" ? "fewest clicks" : "fastest time"];
+  const bits = [raceKind(s), winsBy(s)];
   if (raceCheckpoints(s).length) bits.push("via " + raceCheckpoints(s).join(", "));
   bits.push(s.players.length + (s.players.length === 1 ? " player" : " players"));
   return bits;
@@ -4874,7 +4927,7 @@ function raceListRow(s, me) {
     '<span style="color:' + colorFor(n) + '">' + medals[i] + " " + esc(n) + "</span>").join("");
   const place = me ? (s.order || []).findIndex(n => norm(n) === norm(me)) : -1;
   const quit = !!me && (s.quit || []).some(n => norm(n) === norm(me));
-  const you = place === 0 ? "you won" : place > 0 ? "you came " + ordinal(place + 1) : quit ? "you gave up" : "";
+  const you = place === 0 && s.winner ? "you won" : place > 0 ? "you came " + ordinal(place + 1) : quit ? "you gave up" : "";
   return '<div class="row in-card past-row" role="button" tabindex="0" data-race="' + s.race_id + '">' +
     '<span class="rl-time">' + clockOf(s.created) + "</span>" +
     '<div class="past-main"><div class="past-pair">' + esc(raceRoute(s)) + "</div>" +
@@ -6890,6 +6943,7 @@ function openConfigurator(kind) {
   const advanced = mode === "advanced";
   // Classic is the plain race: no stops on the way, and the clock decides.
   if (mode === "classic") { cfg.checkpoints = []; cfg.checkpoint_slots = []; cfg.mode = "time"; }
+  cfg.kind = mode;
   cfg.lost = mode === "lost";
   const ov = document.createElement("div");
   ov.className = "overlay";
@@ -7594,7 +7648,7 @@ function raceNow() {
 }
 
 function peekAllowed(race) {
-  return !!race && race.allow_peek !== false;
+  return !!race && !noTarget(race) && race.allow_peek !== false;
 }
 
 function myVote(snap) {

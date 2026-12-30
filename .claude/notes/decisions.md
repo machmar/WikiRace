@@ -78,6 +78,16 @@ is a page nobody can reach. The pool (`const POOL`) is hand-picked for heavy
 cross-linking, and other editions are reached through language links. The
 Obscure button exists for when you want the chaos anyway.
 
+## The clock stops while a page loads
+
+Time spent loading was always given back, but only once the page had arrived,
+so a slow page near a time limit could end the race before it opened. Now the
+clock stands still from the click until the page is there, in every mode. And
+a reload used to give back all the time spent on the current page, because the
+game only heard the clock when a page changed; it hears it every five seconds
+now. Both were small in a race and would have decided a game played against
+the clock (issue #62).
+
 ## Checkpoints: the list is the order
 
 A pinned stop must be made at its place in the list; unpinned stops can be made

@@ -23,6 +23,7 @@ carry on if another drops.
 | Past races for the lobby and the Every race screen | `def past_races`, `def race_summary`, `"/api/races"` |
 | Points: what made a race harder, and what each finisher was paid | `def race_difficulty`, `def race_scoring` |
 | A race's rules read from a request, shared by starting one and pricing a draft | `def rules_from`, `def act_score_rules` |
+| Games against the clock, with no target | `NO_TARGET`, `def no_target`, `def scored` |
 | Standings, rebuilt from the races every time | `def leaderboard` |
 
 A race is a dict, and its rules are part of it: `start`, `target`, `lost`,
@@ -129,6 +130,24 @@ The server's part: `ui_page` compresses the page once per edit and answers 304 t
 a browser that has it; `State.away` keeps the player behind a browser that went
 quiet, run and all; and `for_another_race` refuses a report that names a race
 that is over.
+
+### Games without a target
+
+Scavenger and Rabbit are played against the clock from a shared start, so the
+race's `target` is empty and nothing may treat that as a page. Both sides ask
+one question, `no_target(race)` in Python and `noTarget(race)` in the browser.
+A result in one carries a `score` (a number to show) and an `order` (a list to
+rank by, smallest first). A score of 0 is neither paid nor a win. `rules_from`
+forces what the mode needs, so setup's price and the race's agree, and the
+server refuses every finish until the mode says when one is due. A mode says
+what decides it with `wins` in `MODES`. `huntList` finds the articles for a
+mode that hands out a list.
+
+The clock is `elapsed()`, and it stands still while a page loads. The browser
+posts it to `/api/clock` every five seconds, so a reload can't hand back the
+time spent on a page; the stored value only ever goes up. The browser ends a
+race when the time limit is up, except a Rabbit game, whose clock is kept by
+whoever started it.
 
 ### Checkpoints
 
