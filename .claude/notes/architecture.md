@@ -106,6 +106,30 @@ is moved by a person: loading a width that the window is too small for neither
 rewrites it nor loses it. The rules strip, `#rules`, is `renderRules`' pills in
 a box that stops at about four rows and scrolls.
 
+### On a phone
+
+One block at the end of the stylesheet, under the same media query as `PHONE` in
+the script. Nothing is drawn twice: `#dock` is the top bar's own row of buttons,
+taken out of it and fixed to the bottom, and `placeForScreen` moves the one theme
+switch into the drawer and back. `--dock-h` and `--dock-w` are what the dock
+takes off the page, and sideways it is the second one.
+
+| Thing | Anchor |
+|---|---|
+| Which screen is up, for the stylesheet | `document.body.dataset.stage` |
+| Contents and the drawer | `function slide(` |
+| Find on page: index, matches, arrows | `const find = {` |
+| Text before the infobox | `function textFirst` |
+| Holding a link names its page | `const held = {` |
+| The phone's own Back | `function holdBack` |
+| Reports that must arrive | `async function postSurely` |
+| Coming back from a locked screen | `function wake()` |
+
+The server's part: `ui_page` compresses the page once per edit and answers 304 to
+a browser that has it; `State.away` keeps the player behind a browser that went
+quiet, run and all; and `for_another_race` refuses a report that names a race
+that is over.
+
 ### Checkpoints
 
 The list is the order. A pinned stop must be made at its place in the list

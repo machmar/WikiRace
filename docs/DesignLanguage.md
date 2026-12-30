@@ -284,6 +284,29 @@ Panel, and is now `.panel`), the side panel's sections were `.panel` (now
 is a helper for laying things out in a line, not one of the seven — it has no
 surface of its own.
 
+## On a phone
+
+A phone is a window 760px wide or less, or a touch screen 500px tall or less,
+which is a phone held sideways. The stylesheet and the script use the same words
+for it (`PHONE`), and there is one block for it, last in the sheet.
+
+- **Every text size is one or two pixels up**, by giving the four text tokens
+  new values rather than by restyling anything: 12, 14, 16, 18. A field is never
+  under 16px, because iOS zooms the page into one that is.
+- **Nothing to press is shorter than `--tap`, 44px.** The one exception is the
+  Pill you can press, at 36px, because at 44 it stops being a Pill.
+- **The dock** is the bar along the bottom that holds everything there is to
+  press in a race, each an icon over its name. An icon alone is not enough: two
+  buttons with the same three lines on them is how it was. Held sideways it
+  stands along the right-hand edge. It is a bar, like the top bar, not an eighth
+  piece.
+- **A button is there exactly when the rule is.** If the race allows Contents,
+  Contents is in the dock; if it doesn't, there is no greyed-out button. What a
+  desktop shows beside the article is never further than one press away.
+- **Side panels slide in, dialogs fill the screen**, and what finishes a dialog
+  stays at the bottom of it, in reach, however long it is.
+- `.wide-only` and `.ph-only` are for the few words that differ between the two.
+
 ## Words
 
 Anything a player can see is plain English. These are transcribed from lines

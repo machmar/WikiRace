@@ -150,6 +150,11 @@ inside the article count. What's on the screen:
 - **The play-by-play** below it is a live commentary, newest first.
 - **Contents** sit beside the article if the race allows them.
 
+On a phone the same things are laid out for a thumb. The target, the clock and
+everyone's page stay at the top, and a bar along the bottom has **Back**,
+**Contents**, **Find**, **Reveal**, **Give up** and **Players** (the side panel) -
+whichever of them the race allows. Hold a finger on a link to see where it goes.
+
 Drag the side panel's edge to make it wider or narrower, press the arrow keys on
 it to nudge it, or double-click to put it back. It's remembered on your own
 machine.

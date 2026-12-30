@@ -768,3 +768,48 @@ The two checks are separate on purpose:
 - **Two found while writing the test, not in #52's list:** Escape did not stop
   the answer still out for what you had been typing, and a failed older search
   closed a newer list. Both are the same rule, so they are in the same change.
+
+## A phone is not a small desktop
+
+Measured at 390px before any of this: the target was not on the screen during a
+race, Give up ran off it (issue #48), Oxygen opened on 3098px of infobox before a
+sentence of text, 101 links on Periodic table were cut off at the right edge with
+nothing to scroll them, and the player strip named people but not their pages.
+Each is something a desktop player has for free, so each was a handicap.
+
+- **The buttons moved to the bottom, with their names.** The top bar can't hold a
+  target, a clock and six buttons at 360px, and two of the buttons were the same
+  three lines. The top is now what you read and the bottom is what you press.
+- **The start and the language left the top bar.** The trail underneath begins
+  with the start, and the drawer names the language. The target is never cut.
+- **Text first.** Tables and pictures before the first paragraph go after the
+  introduction, and only on a phone. Turned down: Wikipedia's own way, the first
+  paragraph and then the infobox, which leaves the rest of the introduction, the
+  part with the most links in it, three screens down.
+- **Find is a button where the race allows it.** Ctrl+F is one move on a desktop
+  and three menus on a phone. Where the race doesn't allow it there is no button.
+  Like a browser's own it matches across links and ignores accents.
+- **Holding a link names its page**, as a mouse resting on it does.
+- **The phone's Back stays in the race.** A swipe from the edge is easy to do by
+  accident and used to leave the game. It closes what is open, then goes back a
+  page if the race allows that. Not done outside a race: there it leaves the
+  game, as Back does everywhere.
+- **Give up asks first, on a phone only.** It sits among buttons pressed all race
+  and cannot be undone.
+- **A finish is sent until it lands**, and every report names its race. Without
+  the second, a give-up held up by the Wi-Fi would be counted in the next race.
+- **A player who drops out for a minute keeps their run.** iOS throws away a tab
+  in the background, so coming back is a reload, and after 45 seconds the server
+  had forgotten the run and started them from the beginning.
+- **The page is compressed and kept.** It was 366KB over the air and is 113, and a second visit asks
+  only whether it has changed. On a 2Mbit link with a slow processor the lobby
+  went from 2.0s to 0.9s, and to 0.4s the second time.
+- **The start article is fetched during the countdown**, so GO lands on it.
+  Waiting was never on the clock, so this is comfort and not an advantage.
+- **Known limit: the screen can still dim.** The game asks the phone to stay
+  awake during a race, but browsers allow that only over https.
+- **Turned down: hiding the bars while scrolling.** More room, but the target and
+  the clock come and go, and the text jumps under a thumb about to press a link.
+- **Turned down: a strip of section names under the trail.** It keeps Contents in
+  sight, but sixty sections in a sideways strip is slower than a list, and with
+  every rule on the article would lose another line it needs.

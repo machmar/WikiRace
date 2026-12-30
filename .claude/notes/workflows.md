@@ -112,6 +112,12 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   needs Playwright but not a server on 8477: it starts its own, on a port the
   OS picks, and stubs Wikipedia.
 
+- `test_phone.py` — a phone player is at no disadvantage: the dock, the target
+  and every allowed button on the screen, text before the infobox, wide tables,
+  find, holding a link, the phone's own Back, a finish the Wi-Fi dropped, waking
+  up, sideways, and the server's half of it. Starts its own server and stubs
+  Wikipedia, like `test_typeahead.py`.
+
 They print PASS/FAIL per check and exit non-zero on failure.
 
 ### On Windows

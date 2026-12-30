@@ -17,6 +17,7 @@ Requires Python 3.9+. Standard library only.
 """
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -48,6 +49,29 @@ def ui_path():
         if os.path.exists(candidate):
             return candidate
     return UI_CANDIDATES[0]
+
+
+_page = {}
+
+
+def ui_page():
+    """The interface as (bytes, the same gzipped, etag).
+
+    It is a third of a megabyte of text, which a phone waits for on every visit
+    and every refresh. Compressing it is slow enough to do once per edit rather
+    than once per request, and the etag lets a browser that already has this
+    version keep it.
+    """
+    path = ui_path()
+    stamp = (path, os.stat(path).st_mtime_ns)
+    page = _page.get(stamp)
+    if page is None:
+        with open(path, "rb") as f:
+            body = f.read()
+        page = (body, gzip.compress(body, 9), 'W/"%s"' % hashlib.md5(body).hexdigest())
+        _page.clear()
+        _page[stamp] = page
+    return page
 
 MCAST_GRP = "239.255.42.99"
 DISCOVERY_PORT = 8421
@@ -382,6 +406,7 @@ class GameState:
         self.seed_used = False
         self.locals = {}                # session id -> Player
         self.known_names = {}           # session id -> name, survives a disconnect
+        self.away = {}                  # session id -> Player whose browser went quiet
         self.lan_urls = []
         self.join_code = None           # required to get in when the game is
                                         # reachable beyond your own network
@@ -403,6 +428,15 @@ class GameState:
     def player(self, sid, create=True, at_console=False):
         """Look up (or seat) the player behind a browser session."""
         p = self.locals.get(sid)
+        if p is None and create and sid in self.away:
+            # A phone that was locked for a minute, or whose browser threw the
+            # tab away, is the same player with the same run - unless somebody
+            # has started racing under the name in the meantime.
+            p = self.locals[sid] = self.away.pop(sid)
+            if self.name_in_race(p.name, p, self.active_race()):
+                p.run = None
+            self.add_event(f"{p.name} joined", "join")
+            self.bump()
         if p is None and create:
             # Someone coming back after a dropped connection keeps the name
             # they chose, rather than reappearing as "Player 4".
@@ -513,6 +547,8 @@ class GameState:
         for sid in gone:
             p = self.locals.pop(sid)
             self.known_names[sid] = p.name
+            p.ready, p.peek_vote = False, None
+            self.away[sid] = p
             self.add_event(f"{p.name} left", "leave")
         if gone:
             self.bump()
@@ -1448,7 +1484,7 @@ body{margin:0;height:100vh;display:flex;align-items:center;justify-content:cente
 background:#0d1117;color:#e6edf3;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .b{background:#141b24;border:1px solid #26303d;border-radius:14px;padding:30px;max-width:340px;width:90%%;text-align:center}
 h1{font-size:22px;margin:0 0 6px}p{color:#9aa7b4;font-size:14px;margin:0 0 18px}
-input{font:inherit;width:100%%;padding:10px;border-radius:7px;border:1px solid #26303d;
+input{font:inherit;font-size:16px;width:100%%;padding:10px;border-radius:7px;border:1px solid #26303d;
 background:#0d1117;color:#e6edf3;text-align:center;letter-spacing:2px;margin-bottom:12px}
 input:focus{outline:none;border-color:#58a6ff}
 button{font:inherit;width:100%%;padding:10px;border-radius:7px;border:1px solid #2f7ff5;
@@ -1540,11 +1576,23 @@ def make_handler(state, net, hub):
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
-        def _send(self, code, body=b"", ctype="application/json", cookies=()):
+        def gzip_ok(self):
+            return "gzip" in (self.headers.get("Accept-Encoding") or "")
+
+        def _send(self, code, body=b"", ctype="application/json", cookies=(), headers=None):
+            headers = dict(headers or {})
+            # A packet's worth gains nothing from being squeezed.
+            if len(body) > 1400 and self.gzip_ok() and "Content-Encoding" not in headers:
+                body = gzip.compress(body, 5)
+                headers["Content-Encoding"] = "gzip"
             self.send_response(code)
             self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            if code != 304:             # which has no body, and so no length
+                self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", headers.pop("Cache-Control", "no-store"))
+            self.send_header("Vary", "Accept-Encoding")
+            for name, value in headers.items():
+                self.send_header(name, value)
             self._cors()
             for name, value in cookies:
                 self.send_header(
@@ -1592,8 +1640,7 @@ def make_handler(state, net, hub):
                 return
             if path in ("/", "/index.html"):
                 try:
-                    with open(ui_path(), "rb") as f:
-                        body = f.read()
+                    body, squeezed, etag = ui_page()
                 except OSError:
                     self._send(500, b"docs/index.html is missing next to wikirace.py",
                                "text/plain")
@@ -1606,7 +1653,16 @@ def make_handler(state, net, hub):
                     jar.append(("wr_sid", sid))
                 if state.join_code:
                     jar.append(("wr_code", state.join_code))
-                self._send(200, body, "text/html; charset=utf-8", cookies=jar)
+                # Kept, but asked about every time, so an edit still shows on
+                # the next refresh.
+                headers = {"Cache-Control": "no-cache", "ETag": etag}
+                if etag in (self.headers.get("If-None-Match") or ""):
+                    self._send(304, ctype="text/html; charset=utf-8", cookies=jar, headers=headers)
+                    return
+                if self.gzip_ok():
+                    body = squeezed
+                    headers["Content-Encoding"] = "gzip"
+                self._send(200, body, "text/html; charset=utf-8", cookies=jar, headers=headers)
             elif path == "/api/state":
                 # Seat the player here too - this and the event stream race to
                 # be first, and only one of them knowing the origin is enough
@@ -1778,6 +1834,13 @@ def make_handler(state, net, hub):
             net.send_hello()
             return {"ok": True, "name": name, "guest": guest}
 
+        @staticmethod
+        def for_another_race(body, race):
+            """A report that names a race is only good for that one. A phone that
+            lost its connection sends what it had when it gets back, and by then
+            the next race may be on."""
+            return bool(body.get("race_id")) and body["race_id"] != race["race_id"]
+
         def act_start_race(self, body, me):
             start = (body.get("start") or "").strip()
             target = (body.get("target") or "").strip()
@@ -1838,6 +1901,8 @@ def make_handler(state, net, hub):
                 race = state.active_race()
                 if not race:
                     return {"ok": False, "error": "no active race"}
+                if self.for_another_race(body, race):
+                    return {"ok": False, "error": "that race is over"}
                 run = me.run
                 if run is None or run.get("race_id") != race["race_id"]:
                     # Joining the race: only one player per name gets to.
@@ -1904,6 +1969,8 @@ def make_handler(state, net, hub):
                 race = state.active_race()
                 if not race:
                     return {"ok": False, "error": "no active race"}
+                if self.for_another_race(body, race):
+                    return {"ok": False, "error": "that race is over"}
                 # A win has to be earned here, not just claimed. The browser
                 # checks too, for a quicker message, but that check is only a
                 # courtesy - this one is the rule.
