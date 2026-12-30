@@ -265,6 +265,85 @@
     border-radius: var(--r-card); padding: var(--s-5);
   }
 
+  /* ---------- the room screen ----------
+     The game's own pieces on a page of 853 by 480, which fitRoom magnifies to
+     fill the screen. So nothing here has a size of its own; what differs is
+     --fg-faint, too weak to read across a room, and widths of columns. */
+  #room {
+    --fg-faint: var(--fg-dim);
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    width: 853px; height: 480px; box-sizing: border-box; padding: var(--s-6);
+    font-size: var(--t-sm); overflow: hidden;
+  }
+  #room > section { height: 100%; display: grid; gap: var(--s-5); }
+  #room .card { min-width: 0; min-height: 0; overflow: hidden; box-sizing: border-box; }
+  #room h3 {
+    margin: 0 0 var(--s-2); font-size: var(--t-xs); text-transform: uppercase;
+    letter-spacing: .08em; color: var(--fg-dim);
+  }
+  #room .swatch { width: 6px; height: 16px; }
+  #room .nm { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #room .figs { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  #room .ok { color: var(--good-fg); }
+  .room-col { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; min-height: 0; }
+  #room-lobby { grid-template-columns: 300px 1fr 1fr; }
+  #room-lobby .row { font-size: var(--t-lg); }
+  #room-lobby .row small { font-size: var(--t-sm); }
+  .room-join { text-align: center; }
+  .room-join h1 { margin: 0; font-size: var(--t-2xl); line-height: 1.2; }
+  /* A QR code is dark on white whatever the theme, or phones won't read it. */
+  .room-qr { background: #fff; border-radius: var(--r-box); line-height: 0; }
+  .room-addr { font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; margin-top: var(--s-2); font-size: var(--t-xs); text-align: center; }
+  .room-join .room-addr { font-size: var(--t-xl); }
+  .room-join .room-addr.long { font-size: var(--t-sm); }
+  #room-race { grid-template-columns: minmax(0, 1fr) 176px; }
+  .room-route { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-weight: 600; }
+  .room-route .pill { font-size: var(--t-lg); }
+  .room-route.long .pill, #room-over .room-route .pill { font-size: var(--t-sm); }
+  /* A long route gives up the ends of its start and stops, never the target's. */
+  .room-route.long .pill:not(.end) { display: block; max-width: 29%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-route .stop { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-fg); }
+  .room-route .end { background: var(--good-bg); border-color: var(--good-line); color: var(--good-fg); }
+  .room-rules { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .room-rules .pill { font-size: var(--t-xs); padding: 0 var(--s-3); }
+  .room-cards { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--s-3); }
+  .room-cards .card { padding: var(--s-3) var(--s-4); display: flex; flex-direction: column; justify-content: space-between; line-height: 1.35; }
+  .room-cards .card.home { border-color: var(--good-line); }
+  .room-cards .hstack { flex-wrap: nowrap; }
+  .room-cards .nm { font-size: var(--t-lg); }
+  .room-cards .at { color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-tally { text-align: center; }
+  .room-tally .figs { font-size: var(--t-3xl); font-weight: 700; line-height: 1; }
+  .room-tally b { font-size: var(--t-xl); }
+  #room-over { grid-template: minmax(0, 1fr) auto / 262px minmax(0, 1fr); }
+  #room-order .r { display: grid; grid-template-columns: 20px 1fr 50px 28px 32px; gap: var(--s-2); align-items: center; line-height: 1.3; padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); }
+  #room-order .r:last-child { border: 0; }
+  #room-order .r .nm { font-size: var(--t-md); }
+  #room-order .r .nm.won { font-size: var(--t-lg); color: var(--fg); }
+  #room-order .r small { font-size: var(--t-xs); }
+  #room-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-3); }
+  #room-foot .awards { flex: 1; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  #room-foot .award { padding: var(--s-3) var(--s-4); }
+  #room-foot .award .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #room-foot .room-qr { width: 62px; flex: none; }
+  #room-foot .room-addr { width: 80px; text-align: left; margin: 0; }
+  /* The game's own replay, without what only a hand could use. Its views and
+     its play button come back when somebody at the machine points at it. */
+  #room-replay { position: relative; padding: var(--s-3) var(--s-4); }
+  #room-replay .room-route { flex-wrap: nowrap; height: 28px; margin-bottom: var(--s-2); padding-right: 80px; }
+  #room-replay .room-route .pill { min-width: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #room-replay #replay-pane { padding: 0; margin: 0; max-width: none; }
+  #room-replay :is(.hub-h2, .race-name, .rp-places, .rp-note, .rm-caption, #rp-mode-note, .rm-tools, .rm-hint) { display: none; }
+  #room-replay .rm-screen { position: static; border: 0; border-radius: 0; overflow: visible; background: none; --dg-bg: var(--bg-2); }
+  #room-replay .rp-tl { padding: 0; }
+  #room-replay .rm-map { height: 300px; }
+  #room-replay .rp-ctl { left: auto; right: var(--s-4); top: var(--s-3); padding: 0; border: 0; background: none; backdrop-filter: none; }
+  #room-replay .rp-ctl .rp-pp { width: 28px; height: 28px; }
+  #room-replay .rp-clock { font-size: var(--t-xl); font-weight: 700; color: var(--fg); min-width: 0; }
+  #room-replay .rm-bar { position: absolute; z-index: 5; left: var(--s-4); bottom: var(--s-3); margin: 0; font-size: var(--t-xs); background: var(--bg-2); }
+  #room-replay :is(.rm-bar, .rp-pp) { opacity: 0; transition: opacity var(--m-base); }
+  #room-replay:is(:hover, :focus-within) :is(.rm-bar, .rp-pp) { opacity: 1; }
+
   /* Our own dropdown. A native <select> pops its list directly over the
      pointer, so the mouseup that ends the opening click can land on an option
      and choose it before you've seen the list. This one opens below the
@@ -627,6 +706,7 @@
   .racer.done .nm { color: var(--good); }
   .racer.gone .nm { color: var(--fg-faint); }
   .racer.near .nm { color: var(--bad); font-weight: 700; }
+  .racer .ask-out { display: block; margin-top: var(--s-1); padding: var(--s-1) var(--s-3); }
   .racer .pip.cp {
     margin-left: var(--s-2); font-size: var(--t-xs); font-weight: 700; letter-spacing: .04em;
     padding: 1px var(--s-2); border-radius: var(--r-pill); vertical-align: 1px;
@@ -1815,6 +1895,17 @@
 </head>
 <body data-stage="lobby">
 
+<!-- The room screen: /display, which plays no part in the game. -->
+<div id="room" hidden>
+  <section id="room-lobby"></section>
+  <section id="room-race" hidden></section>
+  <section id="room-over" hidden>
+    <div class="card" id="room-order"></div>
+    <div class="card" id="room-replay"><div class="room-route" id="room-route"></div></div>
+    <div id="room-foot"></div>
+  </section>
+</div>
+
 <div id="app">
   <div id="topbar">
     <div class="brand">
@@ -1944,6 +2035,7 @@
 
         <div class="lobby-actions">
           <button id="lobby-start" class="primary big">Set up a race</button>
+          <button id="lobby-display" class="ghost big" title="A screen for a TV or projector: how to join, how the race is going, and the results">Open the room screen</button>
         </div>
       </div>
     </div>
@@ -2128,6 +2220,8 @@ const $ = (id) => document.getElementById(id);
 
 /* The stylesheet's idea of a phone, word for word, for the few things a
    stylesheet can't do. */
+/* This page is also the room screen, which only watches. */
+const DISPLAY = location.pathname === "/display";
 const PHONE = matchMedia("(max-width: 760px), (pointer: coarse) and (max-height: 500px)");
 
 /* Snapshots arrive several times a second and mostly say the same thing.
@@ -3158,10 +3252,12 @@ function raceRules(race) {
   return groups;
 }
 
+const rulePills = race => [raceKind(race)].concat(...raceRules(race).map(g => g.items.flatMap(it => it.pills)));
+
 function renderRules(race) {
   const host = $("rules");
   if (!race) { setHTML(host, ""); return; }
-  const bits = [raceKind(race)].concat(...raceRules(race).map(g => g.items.flatMap(it => it.pills)));
+  const bits = rulePills(race);
   setHTML(host, bits.map(b => '<span class="pill rule">' + esc(b) + "</span>").join(""));
 }
 
@@ -3307,11 +3403,13 @@ function servePenalty(seconds) {
   });
 }
 
+// A little longer when find is off, so there's time to read the notice
+// and actually close the bar.
+const countFrom = race => race.allow_find === false ? 5 : 3;
+
 function countdown(race, startPage) {
   return new Promise(resolve => {
-    // A little longer when find is off, so there's time to read the notice
-    // and actually close the bar.
-    const from = race.allow_find === false ? 5 : 3;
+    const from = countFrom(race);
     const ov = document.createElement("div");
     ov.className = "overlay";
     ov.innerHTML =
@@ -3715,7 +3813,7 @@ const ink = (c) => (onLight() && LIGHT_INK[String(c).toLowerCase()]) || c;
 function colorFor(name) {
   const live = (S.snap?.peers || []).find(p => norm(p.name) === norm(name));
   if (live) return ink(live.color);
-  if (S.snap && norm(S.snap.me.name) === norm(name)) return ink(S.snap.me.color);
+  if (S.snap?.me && norm(S.snap.me.name) === norm(name)) return ink(S.snap.me.color);
   let h = 0;
   for (const ch of norm(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return ink(PALETTE[h % PALETTE.length]);
@@ -4013,12 +4111,13 @@ const replay = { lanes: [], maxT: 1, end: 1, t: 0, playing: false, linger: 0, pl
                  raceId: null, race: null, sig: null, ghost: null, stage: null, io: null, visible: false,
                  // Who's highlighted, and which view draws the race, and how -
                  // the view is remembered per browser.
-                 focus: null, mapType: "aligned", mapMode: "combined" };
+                 focus: null, mapType: DISPLAY ? "timeline" : "aligned", mapMode: "combined" };
+const REPLAY_KEY = DISPLAY ? "wr_routes_room" : "wr_routes";   // often the same browser as a player's
 const REPLAY_SECONDS = 18;   // the whole race, start to finish
 const REPLAY_LINGER = 1.6;   // how long a finished replay holds before settling
 const REPLAY_REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
 try {
-  const saved = JSON.parse(localStorage.getItem("wr_routes") || "{}");
+  const saved = JSON.parse(localStorage.getItem(REPLAY_KEY) || "{}");
   if (["timeline", "aligned", "metro", "spring", "collapsed"].includes(saved.type)) replay.mapType = saved.type;
   if (saved.mode === "separate") replay.mapMode = "separate";
 } catch (e) { /* first visit, or storage blocked */ }
@@ -4199,7 +4298,7 @@ function rebuildLanes(race) {
 }
 
 function rememberReplayView() {
-  try { localStorage.setItem("wr_routes", JSON.stringify({ type: replay.mapType, mode: replay.mapMode })); }
+  try { localStorage.setItem(REPLAY_KEY, JSON.stringify({ type: replay.mapType, mode: replay.mapMode })); }
   catch (e) { /* storage blocked - it just won't be remembered */ }
 }
 
@@ -4240,6 +4339,7 @@ function drawReplayView() {
                                       replay.mapMode, timeline);
   $("rp-mode-note").hidden = !timeline;
 
+  if (DISPLAY) host.style.zoom = timeline ? Math.min(1, 304 / (42 + replay.lanes.length * 38)) : 1;
   if (replay.stage) replay.stage.destroy();
   replay.stage = (timeline ? timelineStage(host) : RouteMap.render(host, race)) ||
                  { draw() {}, destroy() {} };
@@ -4522,6 +4622,13 @@ function drawTimeline(host, t, active) {
       svg += '<g transform="translate(' + x(Math.min(t, end)).toFixed(1) + " " + y + ')" pointer-events="none">' +
              '<circle r="11" fill="' + l.color + '" opacity=".2"/><circle r="6" fill="' + l.color + '" opacity=".6"/>' +
              '<circle r="3" fill="#fff"/></g>';
+      // Nobody can hover over a dot on a wall, so there each light says where it is.
+      const at = DISPLAY && t < end && l.steps.filter(s => s.t <= t).pop();
+      if (at) {
+        const left = x(t) > w * .65;
+        svg += '<text x="' + (x(t) + (left ? -13 : 13)).toFixed(1) + '" y="' + (y - 8) + '" text-anchor="' + (left ? "end" : "start") +
+               '" fill="var(--fg)" font-size="11" font-weight="600">' + esc(at.title.length > 32 ? at.title.slice(0, 31) + "…" : at.title) + "</text>";
+      }
     }
     svg += "</g>";
   });
@@ -5038,6 +5145,19 @@ async function playAgain(race) {
  * Lobby
  * ------------------------------------------------------------------ */
 
+function inviteLink(snap) {
+  // Whatever address this page was opened at is the one that works for
+  // everybody else too - unless you're at the machine itself, in which case
+  // hand out its network address instead of localhost.
+  const suffix = conn.code ? "?code=" + encodeURIComponent(conn.code) : "";
+  const here = location.origin + "/" + suffix;
+  const atTheMachine = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(location.origin);
+  // Carry the code in the link, or everyone you send it to has to be told it
+  // separately and type it in.
+  const lan = (snap.join_urls || [])[0];
+  return atTheMachine ? (lan ? lan + suffix : here) : here;
+}
+
 function renderLobby(snap) {
   if (!snap) return;
   const peers = snap.peers || [];
@@ -5065,16 +5185,7 @@ function renderLobby(snap) {
   setText(rdy, snap.ready ? "✓ You're ready" : "Mark me ready");
   rdy.classList.toggle("primary", !snap.ready);
 
-  // Whatever address this page was opened at is the one that works for
-  // everybody else too - unless you're at the machine itself, in which case
-  // hand out its network address instead of localhost.
-  const suffix = conn.code ? "?code=" + conn.code : "";
-  const here = location.origin + "/" + suffix;
-  const atTheMachine = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(location.origin);
-  // Carry the code in the link, or everyone you send it to has to be told it
-  // separately and type it in.
-  const lan = (snap.join_urls || [])[0];
-  const link = atTheMachine ? (lan ? lan + suffix : here) : here;
+  const link = inviteLink(snap);
   // Somewhere the address is arranged by other means - behind a proxy, or a
   // server everyone already has bookmarked - the card is just a wrong guess
   // taking up room, so it can be switched off.
@@ -7261,6 +7372,7 @@ function renderConfigReady(snap) {
  * ------------------------------------------------------------------ */
 
 function renderSnapshot(snap) {
+  if (snap.me.out && S.snap && !S.snap.me.out) toast("The others said you left — your next click puts you back in", 6000);
   S.snap = snap;
   S.showOpponents = snap.show_opponents;
 
@@ -7334,7 +7446,8 @@ function renderRacers(snap) {
     cp_done: raceCheckpoints(race).filter(
       c => S.path.some(t => norm(t) === norm(c))).length,
     me: true,
-    active: !!race,
+    active: !!race && !mine.late,
+    out: snap.me.out,
   });
 
   for (const p of snap.peers) {
@@ -7348,6 +7461,11 @@ function renderRacers(snap) {
       cp_done: p.cp_done || 0,
       me: false,
       active: p.in_this_race,
+      out: p.out,
+      // Only offered when it could matter: they have dropped off, or you are
+      // done and waiting. Mid-race it would be one more thing to read.
+      ask: p.local && p.in_this_race && !p.finished && !p.gave_up && (p.quiet || mine.done) ? p.id : "",
+      said: (p.out_votes || []).includes(snap.me.id),
     });
   }
 
@@ -7365,7 +7483,8 @@ function renderRacers(snap) {
 
   setHTML(host, rows.map(r => {
     let where;
-    if (!r.active) {
+    if (r.out) where = '<span class="at">not playing</span>';
+    else if (!r.active) {
       where = '<span class="at">' + (r.ready ? "ready ✓" : "in the lobby") + "</span>";
     }
     else if (r.finished) where = '<span class="at" style="color:var(--good)">finished 🏁</span>';
@@ -7389,12 +7508,22 @@ function renderRacers(snap) {
       '<div class="who"><div class="nm">' + esc(r.name) +
       (showCp ? '<span class="pip cp' + (r.cp_done >= stops ? " all" : "") + '">' +
                 r.cp_done + "/" + stops + "</span>" : "") +
-      (near ? '<span class="pip">1 away</span>' : "") + "</div>" + where + "</div>" +
+      (near ? '<span class="pip">1 away</span>' : "") + "</div>" + where +
+      (r.ask ? '<button class="ask-out tiny" data-id="' + esc(r.ask) + '" aria-pressed="' + r.said + '">' +
+               (r.said ? "You said they left — undo" : "Say they left") + "</button>" : "") + "</div>" +
       '<div class="n">' + (r.active ? r.clicks : "") + "</div></div>";
   }).join(""));
 
   renderMiniPlayers(rows, reveal, stops);
 }
+
+$("racers").addEventListener("click", async e => {
+  const b = e.target.closest(".ask-out");
+  if (!b) return;
+  const res = await post("/vote_out", { id: b.dataset.id });
+  if (!res || !res.ok) toast("They aren't racing any more");
+  else if (b.getAttribute("aria-pressed") !== "true") toast("Nobody waits for them once more than half of you agree");
+});
 
 /* The phone version of the racer list: everyone else on one thin line, so the
    article keeps the screen. Same rules as the sidebar - including never
@@ -8058,6 +8187,8 @@ $("article-wrap").addEventListener("scroll", () => {
   }, 140);
 });
 
+$("lobby-display").onclick = () => window.open("/display", "_blank");
+
 $("btn-back").onclick = async () => {
   if (!S.running || S.path.length < 2 || S.loading) return;
   S.path.pop(); S.stepTimes.pop();               // stepping back is free, as is traditional
@@ -8104,7 +8235,7 @@ function startLive() {
   conn.named = false;         // a different game won't know us yet
   let first = true;
   if (stream) { stream.close(); stream = null; }
-  const es = new EventSource(apiUrlFor("/stream"));
+  const es = new EventSource(apiUrlFor(DISPLAY ? "/display" : "/stream"));
   stream = es;
   es.onmessage = (ev) => {
     streamFails = 0;
@@ -8113,6 +8244,7 @@ function startLive() {
     if (off) off.remove();
     try {
       const snap = JSON.parse(ev.data);
+      if (DISPLAY) { room.at = performance.now(); renderRoom(snap); return; }
       // Whatever was reported while there was nobody to hear it.
       if (first && S.running && snap.race && snap.race.race_id === S.raceId) reportProgress();
       first = false;
@@ -8132,7 +8264,7 @@ function startLive() {
     } else if (streamFails >= 3) showLostBanner();
     streamRetry = setTimeout(startLive, Math.min(1200 * streamFails, 5000));
   };
-  fetch(apiUrlFor("/state")).then(r => r.json()).then(renderSnapshot).catch(() => {});
+  if (!DISPLAY) fetch(apiUrlFor("/state")).then(r => r.json()).then(renderSnapshot).catch(() => {});
 }
 
 /* A locked phone, or one that has been in another app, comes back holding a
@@ -8186,7 +8318,7 @@ function hideLostBanner() {
 
 async function probe() {
   try {
-    const r = await fetch(apiUrlFor("/state"), { cache: "no-store" });
+    const r = await fetch(apiUrlFor(DISPLAY ? "/races" : "/state"), { cache: "no-store" });   // asking for state takes a seat
     if (r.status === 403) return "code";
     if (!r.ok) return "down";
     await r.json();
@@ -8218,7 +8350,7 @@ function showOffline(reason) {
     '<div class="actions"><button class="primary" id="off-retry" style="flex:1">' +
     (needsCode ? "Enter a code" : "Try again") + "</button></div>" +
     "</div>";
-  $("stage").appendChild(ov);
+  $(DISPLAY ? "room" : "stage").appendChild(ov);
 
   ov.querySelector("#off-retry").onclick = async () => {
     if (needsCode) {
@@ -8241,8 +8373,160 @@ function showOffline(reason) {
   };
 }
 
+/* ------------------------------------------------------------------ *
+ * The room screen: /display, on a TV nobody touches
+ *
+ * It follows the game over a stream of its own that takes no seat, and the
+ * server decides what that carries: no route is in it while anyone races.
+ * ------------------------------------------------------------------ */
+
+const room = { at: 0 };          // when the last news came, to run the clock from
+
+function fitRoom() { $("room").style.zoom = Math.min(innerWidth / 853, innerHeight / 480); }
+
+function startRoom() {
+  $("app").hidden = true;
+  $("room").hidden = false;
+  document.title = "WikiRace — the room screen";
+  $("room-replay").append($("replay-pane"));
+  $("replay-pane").hidden = false;
+  addEventListener("resize", fitRoom);
+  fitRoom();
+  setInterval(() => { if (S.snap) renderRoom(S.snap); }, 1000);
+}
+
+/* A QR code for a short address: bytes, the lowest error correction, always
+   the first mask, which readers accept though it isn't always the prettiest.
+   shortcut: 106 characters, because longer needs interleaved blocks; past that
+   the address is shown without a code. */
+function qr(text) {
+  const data = [...new TextEncoder().encode(text)], v = [17, 32, 53, 78, 106].findIndex(c => data.length <= c) + 1;
+  if (!v) return "";
+  const nData = [19, 34, 55, 80, 108][v - 1], nEc = [7, 10, 15, 20, 26][v - 1], n = 17 + 4 * v;
+  // The error correction is arithmetic in GF(256).
+  const exp = [], log = [];
+  for (let i = 0, x = 1; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x > 255) x ^= 0x11d; }
+  const mul = (a, b) => a && b ? exp[(log[a] + log[b]) % 255] : 0;
+  const byte = b => b.toString(2).padStart(8, "0");
+  const words = ("0100" + byte(data.length) + data.map(byte).join("") + "0000").match(/.{8}/g).map(b => parseInt(b, 2));
+  for (let pad = 0xec; words.length < nData; pad ^= 0xfd) words.push(pad);     // 0xec and 0x11 by turns
+  let gen = [1];
+  for (let i = 0; i < nEc; i++) { const g = gen.concat(0); gen.forEach((c, j) => g[j + 1] ^= mul(c, exp[i])); gen = g; }
+  const rem = words.concat(Array(nEc).fill(0));
+  for (let i = 0; i < nData; i++) { const f = rem[i]; gen.forEach((c, j) => rem[i + j] ^= mul(c, f)); }
+  const all = words.concat(rem.slice(nData));
+
+  const grid = Array.from({ length: n }, () => Array(n).fill(null));
+  const set = (x, y, on) => { if (x >= 0 && y >= 0 && x < n && y < n) grid[y][x] = +on; };
+  const square = (cx, cy, r, gaps) => {
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) set(cx + i, cy + j, !gaps.includes(Math.max(Math.abs(i), Math.abs(j))));
+  };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  square(3, 3, 4, [2, 4]); square(n - 4, 3, 4, [2, 4]); square(3, n - 4, 4, [2, 4]);
+  if (v > 1) square(n - 7, n - 7, 2, [1]);
+  const bit = i => 0b111011111000100 >> i & 1;          // the format: lowest correction, first mask
+  for (let i = 0; i < 6; i++) set(8, i, bit(i));
+  set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+  for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i));
+  for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i));
+  set(8, n - 8, 1);
+  // Up and down in columns of two, around everything already there.
+  let k = 0;
+  for (let right = n - 1; right > 0; right -= 2) {
+    if (right === 6) right = 5;
+    for (let i = 0; i < n; i++) for (const x of [right, right - 1]) {
+      const y = right + 1 & 2 ? i : n - 1 - i;
+      if (grid[y][x] === null) { grid[y][x] = (all[k >> 3] >> (7 - k % 8) & 1) ^ (x + y) % 2 === 0; k++; }
+    }
+  }
+  return '<div class="room-qr"><svg viewBox="-4 -4 ' + (n + 8) + " " + (n + 8) + '" width="100%" shape-rendering="crispEdges" role="img" aria-label="QR code that opens the game"><path d="' +
+    grid.map((row, y) => row.map((on, x) => on ? "M" + x + " " + y + "h1v1h-1z" : "").join("")).join("") + '"/></svg></div>';
+}
+
+function renderRoom(snap) {
+  const race = snap.race, over = snap.over;
+  S.snap = snap;
+  setFlag($("room-lobby"), "hidden", !!race);
+  setFlag($("room-race"), "hidden", !race || over);
+  setFlag($("room-over"), "hidden", !over);
+
+  const link = inviteLink(snap), addr = link.replace(/^https?:\/\/|\/?(\?.*)?$/g, "");
+  const code = qr(link), where = '<div class="room-addr' + (addr.length > 18 ? " long" : "") + '">' + esc(addr).replace(":", "<wbr>:") + "</div>";
+  const swatch = name => '<span class="swatch" style="background:' + colorFor(name) + '"></span>';
+  // Made for eight; a bigger crowd is drawn smaller rather than cut off.
+  const list = (n, html) => '<div style="zoom:' + Math.min(1, 8 / n) + '">' + html + "</div>";
+
+  if (!race) {
+    const ready = snap.peers.filter(p => p.ready).length;
+    setHTML($("room-lobby"),
+      '<div class="room-join room-col"><h1>Scan to play</h1><div class="card">' + code + where +
+      (conn.code ? '<div>code <b>' + esc(conn.code) + "</b></div>" : "") + "</div></div>" +
+      '<div class="card"><h3>Here (' + snap.peers.length + ")" + (ready ? " · " + ready + " ready" : "") + "</h3>" +
+      (snap.peers.length ? list(snap.peers.length, snap.peers.map(p =>
+        '<div class="row in-card">' + swatch(p.name) + '<span class="nm">' + esc(p.name) + "</span>" +
+        (p.ready ? '<small class="ok">ready ✓</small>' : '<small class="muted">not ready</small>') + "</div>").join(""))
+        : '<div class="empty">Nobody here yet.</div>') + "</div>" +
+      '<div class="card"><h3>Standings</h3>' + (snap.leaderboard.slice(0, 8).map(e =>
+        '<div class="row in-card"><span class="figs muted">' + e.rank + '</span><span class="nm">' + esc(e.name) +
+        '</span><b class="figs">' + e.points + "</b></div>").join("") || '<div class="empty">No races finished yet.</div>') + "</div>");
+    return;
+  }
+
+  const stops = raceCheckpoints(race), fin = rankFinishers(race), medals = ["🥇", "🥈", "🥉"];
+  const pill = (text, cls) => '<span class="pill ' + (cls || "") + '">' + esc(text) + "</span>";
+  const ends = [race.lost ? "Everyone starts somewhere different" : race.start, race.target];
+  const long = ends.concat(stops).join("").length > 60;
+  const route = shown => [pill(ends[0]), ...shown, pill(ends[1], "end")].join("→");
+
+  if (!over) {
+    const secs = Math.max(0, snap.age + (performance.now() - room.at) / 1000 - countFrom(race));
+    const place = new Map(fin.map((r, i) => [norm(r.name), i]));
+    const rank = p => p.finished ? place.get(norm(p.name)) ?? 98 : p.gave_up || p.out ? 100 : 99;
+    const racers = snap.peers.filter(p => p.in_this_race || p.out).sort((a, b) => rank(a) - rank(b));
+    const going = racers.filter(p => rank(p) === 99).length;
+    const host = $("room-race");
+    setHTML(host,
+      '<div class="room-col"><div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
+      '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>" +
+      '<div class="room-cards" style="grid-template-columns:repeat(' + Math.max(2, Math.ceil(racers.length / 2)) + ',minmax(0,1fr))">' +
+      racers.map(p => {
+        const i = place.get(norm(p.name)), r = fin[i];
+        return '<div class="card' + (r ? " home" : "") + '"><div class="hstack">' + swatch(p.name) + '<span class="nm">' + esc(p.name) + "</span></div>" +
+          '<div class="figs">' + p.clicks + ' <span class="tiny muted">' + (p.clicks === 1 ? "click" : "clicks") + "</span>" +
+          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") + "</div>" +
+          (r ? '<div class="ok">' + (medals[i] || "") + " " + ordinal(i + 1) + ' <b class="figs">' + fmtTime(r.elapsed) + "</b></div>"
+             : '<div class="at">' + esc(p.out ? "not playing" : p.gave_up ? "gave up" : p.finished ? "finished" : p.article || "racing") + "</div>") + "</div>";
+      }).join("") + "</div></div>" +
+      '<div class="room-col"><div class="card room-tally"><h3>' + (race.time_limit ? "Time left" : "Time") + '</h3><div class="figs">' +
+      clockText(race.time_limit ? Math.max(0, race.time_limit - secs) : secs) + "</div></div>" +
+      '<div class="card room-tally"><b>' + going + '</b><div class="muted">still racing</div></div>' +
+      '<div class="card" style="margin-top:auto">' + code + where + "</div></div>");
+    return;
+  }
+
+  const colors = raceColors(race), paid = race.scoring.players;
+  const totals = new Map(snap.leaderboard.map(e => [norm(e.name), e.points]));
+  const line = (r, i) => '<div class="r"><span class="figs muted">' + (r.finished ? medals[i] || i + 1 : "—") + "</span>" +
+    '<span class="nm" style="color:' + colors.get(r.name) + '">' + esc(r.name) + "</span><small class=\"figs\">" +
+    (r.finished ? fmtTime(r.elapsed) + '<br><span class="muted">' + r.clicks + "c</span>" : '<span class="muted">gave up</span>') + "</small>" +
+    '<b class="figs">' + (paid[r.name] ? "+" + paid[r.name].points : r.guest ? "–" : 0) + '</b><span class="figs muted">' +
+    (totals.get(norm(r.name)) ?? "–") + "</span></div>";
+  const all = fin.concat(Object.values(race.results).filter(r => !r.finished));
+  setHTML($("room-order"), '<div class="r"><span></span><span class="nm won">' + (fin[0] ? esc(fin[0].name) + " won" : "Nobody made it") +
+    '</span><span></span><small class="muted">pts</small><small class="muted">total</small></div>' + list(all.length, all.map(line).join("")));
+  setHTML($("room-route"), route(!stops.length ? [] : long || stops.length > 2 ? [pill(stops.length + (stops.length > 1 ? " stops" : " stop"), "stop")]
+                                                                               : stops.map(c => pill(c, "stop"))));
+  setHTML($("room-foot"), '<div class="awards">' + computeAwards(race).slice(0, 4).map(a =>
+    '<div class="card award"><span class="ic">' + a.ic + '</span><div style="min-width:0"><div class="d">' + esc(a.t) +
+    '</div><div class="v">' + esc(a.v) + "</div></div></div>").join("") + "</div>" + code +
+    '<div class="tiny"><b>Join in</b>' + where + "</div>");
+  renderReplay(snap);
+}
+
 async function boot() {
   loadConn();
+  if (DISPLAY) { conn.sid = ""; startRoom(); }
   const status = await probe();
   if (status === "ok") { rememberConn(); startLive(); return; }
   showOffline(status);

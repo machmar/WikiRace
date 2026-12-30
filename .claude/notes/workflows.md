@@ -128,10 +128,20 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   find, holding a link, the phone's own Back, a finish the Wi-Fi dropped, waking
   up, sideways, and the server's half of it. Starts its own server and stubs
   Wikipedia, like `test_typeahead.py`.
+- `test_display.py` — the room screen, issue #61: it seats nobody, what it is
+  sent during a race, lobby to race to results without a touch, eight players
+  and the longest titles at 1920 by 1080, its QR code read back by a real
+  decoder, the vote that somebody has left, and arriving after the end. Starts
+  its own server and stubs Wikipedia. Needs `pip install zxing-cpp pillow` on
+  top of Playwright. Set `WIKIRACE_SHOTS` to a folder to keep pictures.
 - `test_picture_grids.py` — a box of several pictures in an article keeps them
   inside it and in their rows, while racing, while watching and on a phone,
   issue #60. It lays out Wikipedia's markup with the styles from `ui.html`, so
   it needs Playwright and neither a server nor the internet.
+
+The suites that need a server take its port as their argument (all but
+`test_cp_order.py`, which wants 8477), so the full set runs side by side, five
+at a time and a server each, in about a minute.
 
 They print PASS/FAIL per check and exit non-zero on failure.
 
