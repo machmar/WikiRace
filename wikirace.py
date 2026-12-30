@@ -105,6 +105,16 @@ TIGHT_TIME_LIMIT = 600
 ROUTE_STEPS = 250           # how much of a route is kept; twenty minutes against the clock passes 150
 LIVE_PATH_STEPS = 25        # recent trail sent live; the full path ships in the result
 HANDICAP_SECONDS = [10, 5]  # start delay for 1st and 2nd in the standings
+
+# Rabbit. A new rabbit starts on the page it made its catch on, so nobody can
+# catch it at first, and the player it caught has to wait longer still.
+RABBIT_SAFE = 15.0
+RABBIT_CATCH_BACK = 30.0
+RABBIT_SHOW_UP = 20.0       # how long a game waits for a player who hasn't loaded a page
+RABBIT_CHOOSE = 5.0         # how long the rabbit's browser has to pick a target
+RABBIT_CATCH_POINTS = 10
+RABBIT_ARTICLE_POINTS = 10  # at most this many a turn, so a catch is never worth less than running
+
 LOCAL_PLAYER_GRACE = 45.0   # how long a browser keeps its seat after disconnecting
 
 PALETTE = [
@@ -146,6 +156,46 @@ def scored(race, res):
     """Whether this finish counts for anything: running the clock down with
     nothing to show for it is neither paid nor a win."""
     return not no_target(race) or bool(res.get("score"))
+
+
+def rabbit_scores(race):
+    """What everyone has made of a rabbit game so far, by player id: a player
+    can change their name halfway through."""
+    out = {}
+
+    def row(pid):
+        return out.setdefault(pid, {"points": 0, "catches": 0, "articles": 0, "secs": 0.0, "home": False})
+
+    # The turn going on now counts too; it has no `how` yet.
+    for t in (race.get("turns") or []) + ([race["rabbit"]] if race.get("rabbit") else []):
+        me, articles = row(t["id"]), min(t["articles"], RABBIT_ARTICLE_POINTS)
+        me["articles"] += articles
+        me["points"] += articles
+        me["secs"] += t.get("secs", 0)
+        me["home"] = me["home"] or t.get("how") == "home"
+        if t.get("by"):
+            row(t["by"])["catches"] += 1
+            row(t["by"])["points"] += RABBIT_CATCH_POINTS
+    return out
+
+
+RABBIT_STATE = ("rv", "rabbit", "turns", "over")     # what changes as a rabbit game goes on
+
+
+def result_of(p):
+    """A player's run as the race's results keep it."""
+    run = p.run
+    return {"name": p.name, "peer_id": p.id, "finished": run["finished"], "clicks": run["clicks"],
+            "elapsed": run["elapsed"], "path": run.get("path", []), "times": run.get("times", []),
+            "at": now(), "guest": p.guest}
+
+
+def turn_line(turn):
+    """How a rabbit's turn ended, as the log says it."""
+    return {"caught": f"{turn['by_name']} caught {turn['name']}",
+            "home": f"{turn['name']} got home to {turn['target']}",
+            "time": f"{turn['name']} ran out of time",
+            "left": f"{turn['name']}'s turn was cut short"}[turn["how"]]
 
 
 def rank_finishers(race):
@@ -302,6 +352,11 @@ def rules_from(body):
     }
     if no_target(body):
         rules.update(checkpoints=[], checkpoint_slots=[], mode="time", allow_peek=True)
+    if body.get("kind") == "rabbit":
+        rules.update(show_positions=True, time_limit=max(0, rules["time_limit"]),
+                     turn_limit=max(60, min(900, int(body.get("turn_limit") or 300))),
+                     # Whether hunters are told where the rabbit is heading.
+                     show_target=bool(body.get("show_target")))
     return rules
 
 
@@ -373,12 +428,31 @@ def race_scoring(race):
     return {"hard": hard, "step": HARD_RULE_PERCENT, "multiplier": percent / 100, "players": players}
 
 
-def with_scoring(race):
+def without_secrets(race, pid=None):
+    """The race as this player may see it. Where a rabbit is heading is between
+    the rabbit and the game, unless the race's rules say otherwise."""
+    if not race or race.get("kind") != "rabbit":
+        return race
+    race = {k: v for k, v in race.items() if k != "targets"}
+    rabbit = race.get("rabbit")
+    if rabbit and rabbit["id"] != pid:
+        race["rabbit"] = {k: v for k, v in rabbit.items()
+                          if k != "choices" and (k != "target" or race.get("show_target"))}
+    return race
+
+
+def with_scoring(race, pid=None):
     """A copy of the race to hand a browser, with its points worked out.
 
     A copy, because the race itself is gossiped and stored, and the sums are
-    derived from it rather than part of it."""
-    return dict(race, scoring=race_scoring(race)) if race else race
+    derived from it rather than part of it. Every race a browser is sent goes
+    through here or `without_secrets`."""
+    if not race:
+        return race
+    out = dict(without_secrets(race, pid), scoring=race_scoring(race))
+    if race.get("kind") == "rabbit":
+        out["tally"] = rabbit_scores(race)
+    return out
 
 
 def race_line(race):
@@ -453,6 +527,14 @@ class GameState:
         self.active_race_id = None
         self.events = []            # short human-readable feed
         self.seq = 0
+
+        # The rabbit game going on. Clocks differ between machines, so what is
+        # sent is how long a turn has run, and each keeps its own start for it.
+        self.turn_at = None         # when the turn's clock started, None until the rabbit has a page
+        self.turn_set = 0.0         # when the rabbit was chosen
+        self.host_heard = 0.0       # last word from whoever decides the game
+        self.rabbit_page = None     # the page last counted for the rabbit
+        self.rabbit_seen = {}       # player id -> pages already scored with
 
     # -- local players ------------------------------------------------------
 
@@ -617,6 +699,120 @@ class GameState:
         for r in ordered[:len(self.races) - MAX_RACES_KEPT]:
             if r["race_id"] != self.active_race_id:
                 self.races.pop(r["race_id"], None)
+
+    # -- rabbit: decided by the machine that started the race ---------------
+
+    def hunting(self, race):
+        """Everyone still in a rabbit game, on any machine, and where they are:
+        player id -> (name, page, the target their browser picked)."""
+        runs = [(p.id, p.name, p.run or {}) for p in self.locals.values()]
+        runs += [(pid, q.get("name", "?"), q) for pid, q in self.peers.items()]
+        return {pid: (name, r["article"], r.get("goal")) for pid, name, r in runs
+                if r.get("race_id") == race["race_id"] and r.get("article")
+                and not r.get("gave_up") and not r.get("finished")}
+
+    def turn_secs(self):
+        return now() - self.turn_at if self.turn_at else 0.0
+
+    def new_turn(self, race, pid, name, page=None, prev=None):
+        seen = self.rabbit_seen.setdefault(pid, set()) | {norm_name(page)}
+        bag = race["targets"]
+        # Three, because only a browser can tell whether one is a click away.
+        choices = [t for t in bag if norm_name(t) not in seen][:3] or bag[:3]
+        # To the back of the line rather than gone, or a long game runs out.
+        race["targets"] = [t for t in bag if t not in choices] + choices
+        race["rabbit"] = {"turn": len(race["turns"]) + 1, "id": pid, "name": name, "choices": choices,
+                          "target": "", "prev_id": prev, "articles": 0}
+        race["rv"] += 1
+        self.rabbit_page = page
+        self.turn_set, self.turn_at = now(), (now() if page else None)
+
+    def end_turn(self, race, how, by=None, final=False):
+        """Close the turn, and either start the next one or end the game."""
+        r, field = race["rabbit"], self.hunting(race)
+        race["turns"].append({
+            "id": r["id"], "name": r["name"], "target": r["target"], "articles": r["articles"],
+            "secs": round(self.turn_secs(), 1), "how": how, "page": self.rabbit_page or "",
+            "by": by, "by_name": field[by][0] if by else ""})
+        self.add_event(turn_line(race["turns"][-1]), "race")
+        rest = [pid for pid in field if pid != r["id"]]
+        if final or how in ("home", "time") or not by and len(rest) < 2:
+            race["rabbit"], race["over"] = None, True
+            race["rv"] += 1
+        else:
+            nxt = by or random.choice(rest)
+            self.new_turn(race, nxt, field[nxt][0], field[nxt][1], prev=r["id"] if by else None)
+        self.bump()
+
+    def rabbit_tick(self, race):
+        """Look at where everyone is and settle whatever that decides. The order
+        is the rule: a catch beats getting home, and both beat the clock.
+        Call with the lock held."""
+        r, field, limit = race["rabbit"], self.hunting(race), race.get("time_limit")
+        late = now() - self.turn_set > RABBIT_SHOW_UP
+        # Somebody whose copy lost touch has ended the game for themselves, and
+        # a finished game stays finished.
+        if any(x.get("finished") for x in race["results"].values()):
+            self.end_turn(race, "left", final=True)
+            return
+        if r["id"] not in field:
+            if self.turn_at or late:
+                self.end_turn(race, "left")
+            return
+        if len(field) < 2 and now() - race["created"] > RABBIT_SHOW_UP:
+            self.end_turn(race, "left")
+            return
+        _, page, goal = field[r["id"]]
+        if self.turn_at is None:
+            self.turn_at, self.rabbit_page = now(), page
+        secs = self.turn_secs()
+        if not r["target"]:
+            if goal and goal.get("turn") == r["turn"] and goal.get("title") in r["choices"]:
+                r["target"] = goal["title"]
+            elif secs > RABBIT_CHOOSE:
+                r["target"] = r["choices"][0]
+            race["rv"] += bool(r["target"])
+        key, seen = norm_name(page), self.rabbit_seen.setdefault(r["id"], set())
+        if key != norm_name(self.rabbit_page):
+            self.rabbit_page = page
+            if key not in seen:
+                seen.add(key)
+                r["articles"] += 1
+                race["rv"] += 1
+        caught = [pid for pid, (_, at, _) in field.items() if pid != r["id"] and norm_name(at) == key
+                  and secs > (RABBIT_CATCH_BACK if pid == r["prev_id"] else RABBIT_SAFE)]
+        if caught:
+            self.end_turn(race, "caught", random.choice(caught))
+        elif r["target"] and key == norm_name(r["target"]):
+            self.end_turn(race, "home")
+        elif secs >= race["turn_limit"] or limit and sum(t["secs"] for t in race["turns"]) + secs >= limit:
+            self.end_turn(race, "time")
+
+    def merge_rabbit(self, race, incoming):
+        """Take a newer account of a rabbit game. The end only goes one way, like
+        the reveal: no late packet can start a finished game again."""
+        if incoming.get("rv", 0) <= race.get("rv", 0) or race.get("over") and not incoming.get("over"):
+            return False
+        for t in incoming["turns"][len(race["turns"]):]:
+            self.add_event(turn_line(t), "race")
+        race.update({k: incoming.get(k) for k in RABBIT_STATE})
+        return True
+
+    def file_rabbit_results(self, race):
+        """When the game is over, each machine files for the players it hosts."""
+        scores, out = rabbit_scores(race), []
+        for p in [*self.locals.values(), *self.away.values()]:
+            run = p.run
+            if not run or run.get("race_id") != race["race_id"] or run.get("done"):
+                continue
+            s = scores.get(p.id) or {"points": 0, "catches": 0, "articles": 0, "secs": 0.0, "home": False}
+            run.update(finished=True, done=True, elapsed=round(sum(t["secs"] for t in race["turns"]), 1))
+            out.append(dict(result_of(p), score=s["points"], catches=s["catches"], articles=s["articles"],
+                            order=[0 if s["home"] else 1, -s["points"], -s["catches"], -s["secs"]]))
+            race["results"][result_key(out[-1])] = out[-1]
+        if out:
+            self.bump()
+        return out
 
     # -- derived data -------------------------------------------------------
 
@@ -805,7 +1001,9 @@ class GameState:
                 "me": {"id": me.id, "name": me.name, "color": me.color,
                        "guest": me.guest, "named": me.named},
                 "peers": live,
-                "race": with_scoring(race),
+                "race": with_scoring(race, me.id),
+                # How long the rabbit's turn has run, None until it has begun.
+                "turn_secs": self.turn_secs() if self.turn_at and (race or {}).get("rabbit") else None,
                 "my_run": me.run,
                 "leaderboard": self.leaderboard(),
                 "events": self.events[-14:],
@@ -1028,11 +1226,11 @@ class PeerNet:
                 # would keep showing where that player was in the last race.
                 if msg.get("race_id") != peer.get("race_id"):
                     for k in ("article", "clicks", "finished", "gave_up", "elapsed",
-                              "path", "times", "path_len", "scroll", "cp_done"):
+                              "path", "times", "path_len", "scroll", "cp_done", "goal"):
                         peer.pop(k, None)
                 for k in ("article", "clicks", "finished", "elapsed", "race_id",
                           "gave_up", "path_len", "ready", "scroll", "path", "times",
-                          "cp_done", "peek_vote", "guest"):
+                          "cp_done", "peek_vote", "guest", "goal"):
                     if k in msg:
                         peer[k] = msg[k]
                 changed = True
@@ -1047,6 +1245,7 @@ class PeerNet:
                 race = st.races.get(msg["race"]["race_id"])
                 if race and self._should_adopt(race):
                     st.active_race_id = race["race_id"]
+                    st.turn_at, st.host_heard = None, now()
                     for p in st.locals.values():
                         p.run = None
                         p.ready = False       # readiness is per-race, not sticky
@@ -1073,6 +1272,14 @@ class PeerNet:
                             detail = f" in {res['clicks']} clicks / {res['elapsed']:.1f}s"
                         st.add_event(f"{res.get('name')} {verb}{detail}", "finish")
                         changed = True
+
+            elif kind == "rabbit":
+                race = st.races.get(msg.get("race_id"))
+                if race and race["race_id"] == st.active_race_id and "rv" in race:
+                    st.host_heard = now()
+                    changed = st.merge_rabbit(race, msg)
+                    if msg["rv"] == race["rv"]:         # not a late packet about an earlier turn
+                        st.turn_at = None if msg.get("secs") is None else now() - msg["secs"]
 
             elif kind == "digest":
                 if msg.get("digest") != st.history_digest():
@@ -1152,10 +1359,14 @@ class PeerNet:
                 "peek": bool(incoming.get("peek", False)),
                 "handicaps": dict(incoming.get("handicaps", {})),
             }
+            if race["kind"] == "rabbit":
+                race.update({k: incoming.get(k) for k in
+                             ("host", "turn_limit", "show_target", "targets") + RABBIT_STATE})
+                race["turns"] = race["turns"] or []
             st.races[rid] = race
             st.trim_races()
             return True
-        touched = False
+        touched = "rv" in incoming and st.merge_rabbit(existing, incoming)
         # The reveal only ever goes one way. Merging it as an OR means a peer
         # that was asleep for the vote still learns the target is open, and no
         # ordering of packets can close it again.
@@ -1188,6 +1399,7 @@ class PeerNet:
                         "gave_up": p.run.get("gave_up", False),
                         "elapsed": p.run.get("elapsed"),
                         "path_len": len(p.run.get("path", [])),
+                        "goal": p.run.get("goal"),
                     })
                 msgs.append(m)
         for m in msgs:
@@ -1211,6 +1423,7 @@ class PeerNet:
                     "gave_up": run.get("gave_up", False),
                     "elapsed": run.get("elapsed"), "path_len": len(run.get("path", [])),
                     "ready": p.ready, "peek_vote": p.peek_vote, "guest": p.guest,
+                    "goal": run.get("goal"),
                     # How far down the article they are, 0..1, so spectators can
                     # mirror their view rather than just naming the page.
                     "scroll": run.get("scroll", 0),
@@ -1244,12 +1457,44 @@ class PeerNet:
 
     # -- periodic -----------------------------------------------------------
 
+    def rabbit_step(self):
+        """Move a rabbit game on: decide it if it's ours, or notice that whoever
+        does has gone. Says whether one is still going.
+
+        What the host knows is sent whole every time, and goes on being sent
+        after the end, so a lost packet is made good by the next one."""
+        st, msg = self.state, None
+        with st.lock:
+            race = st.active_race()
+            if not race or race.get("kind") != "rabbit":
+                return False
+            if race["host"] == self.process_id:
+                if not race["over"]:
+                    st.rabbit_tick(race)
+                msg = {"type": "rabbit", "from": self.process_id, "race_id": race["race_id"],
+                       "secs": st.turn_secs() if st.turn_at else None, **{k: race[k] for k in RABBIT_STATE}}
+            elif not race["over"] and now() - st.host_heard > PEER_TIMEOUT:
+                # Scored as it stood.
+                st.end_turn(race, "left", final=True)
+            live = not race["over"]
+            filed = [] if live else st.file_rabbit_results(race)
+        if msg:
+            self.send(msg)
+        for res in filed:
+            self.send({"type": "result", "race_id": race["race_id"], "result": res,
+                       "race": {k: v for k, v in race.items() if k != "results"},
+                       "from": res["peer_id"], "name": res["name"]})
+        if filed:
+            save_history(st)
+        return live
+
     def beacon_loop(self):
         last_digest = 0.0
         while self.running:
             st = self.state
+            hunt = self.rabbit_step()
             with st.lock:
-                racing = any(p.run and not p.run.get("done") for p in st.locals.values())
+                racing = hunt or any(p.run and not p.run.get("done") for p in st.locals.values())
             # Push to our own browsers on every tick, not just when a
             # remote packet happens to arrive. Everyone sharing this process
             # is a local player, so without this their positions and scrolling
@@ -1288,8 +1533,9 @@ class PeerNet:
         """The beacon's job minus the network: keep the browsers fed."""
         while self.running:
             st = self.state
+            hunt = self.rabbit_step()
             with st.lock:
-                racing = any(p.run and not p.run.get("done") for p in st.locals.values())
+                racing = hunt or any(p.run and not p.run.get("done") for p in st.locals.values())
                 st.prune_locals()
             self.on_change()
             time.sleep(RACE_TICK_INTERVAL if racing else HEARTBEAT_INTERVAL)
@@ -1751,7 +1997,7 @@ def make_handler(state, net, hub):
                 self._json({"races": page, "total": len(rows)})
             elif path == "/api/history":
                 # Every race ever played, for backups and for drawing old races elsewhere.
-                self._json({"races": STORE.everything() if STORE is not None else []})
+                self._json({"races": [without_secrets(r) for r in STORE.everything()] if STORE is not None else []})
             elif path == "/api/stream":
                 self.stream()
             else:
@@ -1913,6 +2159,9 @@ def make_handler(state, net, hub):
                 raise ValueError("need a start article")
             elif not target and not no_target(body):
                 raise ValueError("need both a start and a target article")
+            targets = [t.strip()[:200] for t in body.get("targets") or [] if isinstance(t, str) and t.strip()][:40]
+            if body.get("kind") == "rabbit" and len(targets) < 3:
+                raise ValueError("a rabbit needs somewhere to go")
             race = {
                 "race_id": uuid.uuid4().hex[:12],
                 "start": start,
@@ -1934,7 +2183,16 @@ def make_handler(state, net, hub):
                 "handicaps": {},
             }
             with state.lock:
-                if body.get("handicap"):
+                if race["kind"] == "rabbit":
+                    here = [(p.id, p.name) for p in state.locals.values()]
+                    here += [(pid, p.get("name", "?")) for pid, p in state.peers.items()]
+                    if len(here) < 2:
+                        return {"ok": False, "error": "A rabbit needs somebody to run from"}
+                    random.shuffle(targets)
+                    race.update(host=net.process_id, targets=targets, turns=[], over=False, rv=0)
+                    state.rabbit_seen = {}
+                    state.new_turn(race, *random.choice(here))
+                elif body.get("handicap"):
                     race["handicaps"] = state.compute_handicaps()
                 state.races[race["race_id"]] = race
                 state.active_race_id = race["race_id"]
@@ -1946,7 +2204,7 @@ def make_handler(state, net, hub):
                 state.bump()
             net.send({"type": "race_start", "race": race,
                       "from": me.id, "name": me.name, "color": me.color})
-            return {"ok": True, "race": race}
+            return {"ok": True, "race": without_secrets(race, me.id)}
 
         def act_progress(self, body, me):
             """Browser reports where it is; we relay it to the LAN."""
@@ -1956,6 +2214,8 @@ def make_handler(state, net, hub):
                     return {"ok": False, "error": "no active race"}
                 if self.for_another_race(body, race):
                     return {"ok": False, "error": "that race is over"}
+                if race.get("over"):
+                    return {"ok": False, "error": "that game is over"}
                 run = me.run
                 if run is None or run.get("race_id") != race["race_id"]:
                     # Joining the race: only one player per name gets to.
@@ -1977,8 +2237,11 @@ def make_handler(state, net, hub):
                 if isinstance(times, list):
                     run["times"] = [round(float(t or 0), 1) for t in times][-ROUTE_STEPS:]
                 run["elapsed"] = float(body.get("elapsed") or 0.0)
+                goal = body.get("goal")
+                run["goal"] = goal if isinstance(goal, dict) else None
                 state.bump()
             net.send_state()
+            net.rabbit_step()       # a catch shouldn't wait for the next tick
 
         def act_start_page(self, body, me):
             """Where this player begins. In a lost race that's a page of their
@@ -2027,6 +2290,8 @@ def make_handler(state, net, hub):
                 # A win has to be earned here, not just claimed. The browser
                 # checks too, for a quicker message, but that check is only a
                 # courtesy - this one is the rule.
+                if race.get("over"):
+                    return {"ok": False, "error": "that game is over"}
                 if finished and no_target(race):
                     # With no target an empty route would pass for reaching it.
                     return {"ok": False, "error": "this game ends when the time does"}
@@ -2064,17 +2329,7 @@ def make_handler(state, net, hub):
                     run["times"] = [round(float(t or 0), 1) for t in body["times"]][-ROUTE_STEPS:]
                 me.run = run
 
-                result = {
-                    "name": me.name,
-                    "peer_id": me.id,
-                    "finished": finished,
-                    "clicks": run["clicks"],
-                    "elapsed": run["elapsed"],
-                    "path": run.get("path", []),
-                    "times": run.get("times", []),
-                    "at": now(),
-                    "guest": me.guest,
-                }
+                result = result_of(me)
                 race.setdefault("results", {})[result_key(result)] = result
                 verb = "finished" if finished else "gave up"
                 extra = f" in {result['clicks']} clicks / {result['elapsed']:.1f}s" if finished else ""
@@ -2088,6 +2343,7 @@ def make_handler(state, net, hub):
                       "result": result, "race": {k: v for k, v in race.items() if k != "results"},
                       "from": me.id, "name": me.name})
             net.send_state()
+            net.rabbit_step()
             save_history(state)
             return {"ok": True, "result": result}
 
