@@ -714,6 +714,11 @@ class GameState:
     def turn_secs(self):
         return now() - self.turn_at if self.turn_at else 0.0
 
+    def catch_wait(self, race, pid):
+        """Seconds until this player may catch the rabbit."""
+        r = race["rabbit"]
+        return (RABBIT_CATCH_BACK if pid == r["prev_id"] else RABBIT_SAFE) - self.turn_secs()
+
     def new_turn(self, race, pid, name, page=None, prev=None):
         seen = self.rabbit_seen.setdefault(pid, set()) | {norm_name(page)}
         bag = race["targets"]
@@ -780,7 +785,7 @@ class GameState:
                 r["articles"] += 1
                 race["rv"] += 1
         caught = [pid for pid, (_, at, _) in field.items() if pid != r["id"] and norm_name(at) == key
-                  and secs > (RABBIT_CATCH_BACK if pid == r["prev_id"] else RABBIT_SAFE)]
+                  and self.catch_wait(race, pid) < 0]
         if caught:
             self.end_turn(race, "caught", random.choice(caught))
         elif r["target"] and key == norm_name(r["target"]):
@@ -1004,6 +1009,7 @@ class GameState:
                 "race": with_scoring(race, me.id),
                 # How long the rabbit's turn has run, None until it has begun.
                 "turn_secs": self.turn_secs() if self.turn_at and (race or {}).get("rabbit") else None,
+                "safe_secs": max(0, self.catch_wait(race, me.id)) if (race or {}).get("rabbit") else 0,
                 "my_run": me.run,
                 "leaderboard": self.leaderboard(),
                 "events": self.events[-14:],
