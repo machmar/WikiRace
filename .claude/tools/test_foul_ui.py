@@ -484,7 +484,7 @@ try:
         for pg in (ada, fona):
             pg.wait_for_function("S.snap.peers.length === 3 && S.snap.peers.every(p => p.article && p.view)")
         ids.update(ada.evaluate("Object.fromEntries(S.snap.peers.map(p => [p.name, p.id]))"))
-        check("cards and coins are on show when the race says so", "coins" in ada.inner_text(box(ada, "Leo")) and "coins" in tv.inner_text("#room-race"))
+        check("cards and coins are on show when the race says so", "coins" in ada.inner_text(box(ada, "Leo")) and tv.locator("#room-race .co").count() == 4)
         shot(tv, "tv-state"), shot(ada, "list-state")
         play(ada, "bluff")
         ben.wait_for_selector(box(ben, "Ada") + ".near .pip")

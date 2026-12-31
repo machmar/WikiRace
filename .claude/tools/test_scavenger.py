@@ -166,7 +166,7 @@ try:
 
         pg = page(viewport={"width": 1440, "height": 900})
         pg.evaluate("setStage('lobby'); openModePicker()")
-        check("the picker counts the games", pg.inner_text("#mode-overlay .lede").startswith("Five games"))
+        check("the picker counts the games", pg.inner_text("#mode-overlay .lede").startswith("Six games"))
         shot("picker")
         pg.click('[data-mode="scavenger"]')
         pg.wait_for_selector("#c-list button")

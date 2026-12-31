@@ -343,6 +343,24 @@ the screen. At 1920 by 1080 that is 2.25 times, so the text tokens come out at
 - **A QR code is black on white in every theme**, the one literal colour, or a
   phone won't read it.
 
+## What Foul play does to a player's box
+
+A card shows on its victim, in the racers list and on the room screen alike, for
+as long as it lasts. Both are drawn by one function (`foulBox`), so a card can't
+look one way here and another way there.
+
+- **In a race with cards, a racer is a boxed Row**, not a line in the list. There
+  has to be something to turn upside down.
+- **Each card has a property or a layer of its own**, because any of them can be
+  on together: a class for the text, a filter for the blur, an overlay for the
+  light. Two cards never write to the same one.
+- **The player's colour always shows.** It is how you tell who is under all that.
+- **Secrets show nothing**: a trap being set, a bluff, a question asked.
+- **How a card arrives is part of the card.** A tomato lands, a light goes out, a
+  box turns over, and anything else knocks the box in for a moment. There is no
+  one entrance for all of them.
+- **With reduced motion everything has a still version** that says the same.
+
 ## Words
 
 Anything a player can see is plain English. These are transcribed from lines
@@ -391,6 +409,11 @@ shrunken picture of that mode's setup screen, faded to a fifth of its strength.
 Its four-pixel bars and nine-pixel labels are drawn at picture scale; snapping
 them to the type scale would make the miniature less of a miniature. The same
 goes for any picture of the game drawn inside the game.
+
+**What the cards of Foul play do.** Splats, bars, glass, a banner stuck across a
+name: they are pictures and pranks, drawn at whatever size the joke needs, and a
+tomato is tomato red in every theme. The hand, the shop, the settings and every
+message about them do follow this file.
 
 **The countdown.** The number before a race is deliberately loud: the pulsing
 number and the goal line over it are drawn at their own sizes, and are not

@@ -1785,11 +1785,13 @@
   .fp-cap { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 42px; height: 42px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 1px; background: var(--bg); border: 1px solid var(--line-strong); font-size: 9px; line-height: 13px; text-align: center; }
   .fp-cap span { background: var(--bg-3); }
   .fp-has { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-  .fp-has span { font-size: var(--t-xs); line-height: 1.4; padding: 0 var(--s-2); border-radius: 4px; border: 1px solid var(--line); color: var(--fg-dim); background: var(--bg-2); white-space: nowrap; }
+  .fp-has span { font-size: var(--t-xs); line-height: 1.4; padding: 0 var(--s-2); border-radius: var(--r-pill); border: 1px solid var(--line); color: var(--fg-dim); background: var(--bg-2); white-space: nowrap; }
   .fp-has .co { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-fg); }
   .fp-has .ro { background: var(--good-bg); border-color: var(--good-line); color: var(--good-fg); }
   .racer .pip.fp-pip { margin-left: var(--s-2); font-size: var(--t-xs); font-weight: 400; padding: 1px var(--s-2); border-radius: var(--r-pill); background: var(--info-bg); border: 1px solid var(--info-line); color: var(--fg); }
-  .room-cards .fp .pip.near { font-size: var(--t-xs); padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--bad-bg); border: 1px solid var(--bad); color: var(--bad-fg); }
+  .room-cards .fp :is(.at, .figs) { flex: none; }
+  .room-cards .hstack .fp-has { margin: 0 0 0 auto; }
+  .room-cards .fp-has span { line-height: 1.2; }     /* a full hand is five or six lines of these */
   #room-news { font-size: var(--t-xs); line-height: 1.4; padding: var(--s-4); flex: 1; min-height: 0; }
   #room-news div { padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); color: var(--fg-dim); }
   #room-news div:first-child { color: var(--fg); }
@@ -3711,7 +3713,6 @@ async function enterRace(race, myRun) {
   S.trail = S.path.slice();
   S.stepTimes = [round1(elapsed())];
   renderCrumbs();
-  foulPage(S.current || startPage);
   reportProgress();
   updateHud();
   renderGoalBar(race);
@@ -3886,6 +3887,7 @@ const foul = {
   worded: null,            // the article whose words have been counted
   tomato: "", cover: "",   // what is drawn over the article now
   bodies: new Map(),       // box -> the cards already seen on it, so each lands once
+  frozen: 0,               // until when the boxes stay as they are, while one of them is being dragged about
   held: new Map(),         // "player|card" -> until when, while it is still in the air
   claimed: new Set(), extras: "", x: .5, ui: null, stepping: false,
 };
@@ -3900,9 +3902,12 @@ function foulEnter(race, mine) {
   S.backs = (mine && mine.backs) || 0;
   S.pulled = (mine && mine.pulled) || 0;
   S.jumps = ((mine && mine.jumps) || []).slice();
-  if (!isFoul(race)) return;
-  // Only a race with cards in it needs these, and they are most of a megabyte
-  // of nothing to anybody else.
+  if (isFoul(race)) fetchFonts();
+}
+
+/* Only a race with cards in it needs these, and they are a quarter of a
+   megabyte of nothing to anybody else. */
+function fetchFonts() {
   if (!$("fp-fonts")) document.head.insertAdjacentHTML("beforeend", '<link id="fp-fonts" rel="stylesheet" href="/foul-fonts.css">');
 }
 
@@ -3992,7 +3997,6 @@ function foulClear() {
    waiting to be told. */
 function foulOnwards() {
   for (const h of (S.snap && S.snap.foul && S.snap.foul.hits) || []) if (FX.includes(h.card)) foul.shed.add(h.id);
-  S.note = "";
 }
 
 /* Every word gets its font, its size and its place under a bar. Done the first
@@ -4237,7 +4241,7 @@ function foulBox(p) {
       (!cover ? "" : cover.card === "ransom" ? '<div class="fp-bars"><b>3 coins</b></div>'
         : cover.card === "cookie" ? '<div class="fp-cookie">' + "<i></i>".repeat(6) + "</div>"
         : '<div class="fp-cap">' + ["⛵", "🦆", "🍎", "🎸", "⚽", "🎩", "🚤", "🍌", "🎺"].map(e => "<span>" + e + "</span>").join("") + "</div>"),
-    has: p.coins == null ? "" : '<div class="fp-has"><span class="co">' + coins(p.coins) + "</span>" +
+    has: p.coins == null ? "" : '<div class="fp-has">' + (DISPLAY ? "" : '<span class="co">' + coins(p.coins) + "</span>") +
       (p.hand || []).map(c => '<span class="' + (c === "robin" ? "ro" : "") + '">' + cardName(c) + "</span>").join("") + "</div>",
   };
 }
@@ -4319,6 +4323,9 @@ function yank(host, id, by) {
   if (!el || !to) return;
   const a = el.getBoundingClientRect(), b = to.getBoundingClientRect(), z = DISPLAY ? parseFloat($("room").style.zoom) || 1 : 1;
   const x = (b.left - a.left) / z, y = (b.top - a.top) / z;
+  // Everybody's page changes at this very moment, and drawing that would put
+  // the box back where it came from.
+  foul.frozen = performance.now() + 900;
   el.style.zIndex = 4;
   el.animate([{ transform: "none" }, { transform: "translate(" + x * .85 + "px," + y * .85 + "px) rotate(-6deg)", offset: .4 },
               { transform: "translate(" + -x * .08 + "px," + -y * .08 + "px)", offset: .8 }, { transform: "none" }], { duration: 900, easing: "ease-out" });
@@ -4342,7 +4349,7 @@ function flights(host, plays) {
       const ms = v.how === "hit" ? 490 : 980;
       if (v.how === "hit") hold(v.id, p.card, ms); else if (on) hold(on, p.card, ms);
       longest = Math.max(longest, ms);
-      if (p.card === "pull" && v.how === "hit") { yank(host, v.id, p.by); continue; }
+      if (p.card === "pull" && v.how === "hit") { yank(host, v.id, p.by); longest = Math.max(longest, 900); continue; }
       if (back) glass(host, v.id);
       flyOne(host, p.by, v.id, name, "", () => {
         if (on) flyOne(host, v.id, on, name, back ? "back" : "");
@@ -4433,7 +4440,7 @@ function popQuiz(title) {
   const lines = [...$("article").querySelectorAll(".wiki p")].filter(p => !p.closest("table") && p.getClientRects().length).flatMap(p => {
     const c = p.cloneNode(true);
     c.querySelectorAll("sup, style, script").forEach(x => x.remove());
-    return c.textContent.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+/g) || [];
+    return c.textContent.replace(/\s+/g, " ").match(/.+?[.!?](?=\s|$)/g) || [];
   }).map(t => t.trim()).filter(t => t.length > 45 && t.length < 190 && (t.match(/\b(1\d{3}|20[0-2]\d)\b/g) || []).length === 1);
   if (!lines.length) return;
   const line = lines[pageSeed(title, "line") % lines.length], year = +line.match(/\b(1\d{3}|20[0-2]\d)\b/)[0], now = new Date().getFullYear();
@@ -4458,7 +4465,6 @@ function popQuiz(title) {
 
 /* ---------- playing a card ---------- */
 
-const groupName = { easy: "easy", fancy: "fancy", defence: "defence", powerful: "powerful" };
 const handPills = (f) => f.hand.map(h => '<span class="pill">' + cardName(h.card) + "</span>").join("") +
   f.bounties.map(b => '<span class="pill fp-coins">Bounty: ' + esc(b.hint) + "</span>").join("");
 
@@ -4497,7 +4503,7 @@ function drawCards() {
     html = "<h2>Your cards" + purse + "</h2>" +
       (f.trap ? '<p class="note info">Your ' + cardName(f.trap) + " is set until you click on.</p>" : "") +
       (f.cloak ? '<p class="note info">Nobody can see you for another ' + Math.ceil(f.cloak) + " seconds.</p>" : "") +
-      '<div class="fp-cards">' + f.hand.map(x => card(x.card, 'data-id="' + esc(x.id) + '"', x.table ? "stolen, for the whole table" : x.stolen ? "stolen" : groupName[x.group],
+      '<div class="fp-cards">' + f.hand.map(x => card(x.card, 'data-id="' + esc(x.id) + '"', x.table ? "stolen, for the whole table" : x.stolen ? "stolen" : x.group,
         x.card === "robin" ? " robin" : "")).join("") + "</div>" + (f.hand.length ? "" : '<div class="empty">You have played them all.</div>') +
       "<h3>To buy</h3>" + '<div class="fp-cards">' + f.shop.map(x => card(x.card, 'data-buy="' + x.card + '"' + (x.no || x.price > f.coins ? " disabled" : ""),
         coins(x.price) + (x.no ? " · " + x.no : ""))).join("") + "</div>" +
@@ -8949,6 +8955,7 @@ function renderSnapshot(snap) {
 }
 
 function renderRacers(snap) {
+  if (performance.now() < foul.frozen) return;
   const host = $("racers");
   const race = snap.race;
   const rows = [];
@@ -10010,7 +10017,7 @@ function qr(text) {
 function renderRoom(snap) {
   const race = snap.race, over = snap.over;
   S.snap = snap;
-  if (race && race.race_id !== room.race) { room.race = race.race_id; foul.told = null; foul.bodies.clear(); }
+  if (race && race.race_id !== room.race) { room.race = race.race_id; foul.told = null; foul.bodies.clear(); if (isFoul(race)) fetchFonts(); }
   if (isFoul(race) && !over) flights($("room-race"), newPlays(snap.plays || []));
   setFlag($("room-lobby"), "hidden", !!race);
   setFlag($("room-race"), "hidden", !race || over);
@@ -10054,6 +10061,7 @@ function renderRoom(snap) {
     const racers = snap.peers.filter(p => p.in_this_race || p.out).sort((a, b) => rank(a) - rank(b));
     const going = racers.filter(p => rank(p) === 99).length;
     const host = $("room-race");
+    if (performance.now() < foul.frozen) return;
     setHTML(host,
       '<div class="room-col"><div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
       '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>" +
@@ -10061,11 +10069,14 @@ function renderRoom(snap) {
       racers.map(p => {
         const i = place.get(norm(p.name)), r = fin[i], fx = isFoul(race) && !r && !p.gave_up && !p.out ? foulBox(p) : null;
         return '<div data-p="' + esc(p.id) + '" class="card' + (r ? " home" : "") + (fx ? fx.cls : "") + '"><div class="hstack">' + swatch(p.name) +
-          '<span class="nm">' + (fx ? fx.text(p.name, nameBar) : esc(p.name)) + "</span></div>" +
-          '<div class="figs">' + p.clicks + ' <span class="tiny muted">' + (p.clicks === 1 ? "click" : "clicks") + "</span>" +
-          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") + "</div>" +
+          '<span class="nm">' + (fx ? fx.text(p.name, nameBar) : esc(p.name)) + "</span>" +
+          (p.coins != null && fx ? '<span class="fp-has"><span class="co">' + coins(p.coins) + "</span></span>" : "") + "</div>" +
+          // A hand on show needs the room, so the clicks go on the line below.
+          (p.coins != null && fx ? "" : '<div class="figs">' + p.clicks + ' <span class="tiny muted">' + (p.clicks === 1 ? "click" : "clicks") + "</span>" +
+          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") + "</div>") +
           (r ? '<div class="ok">' + (medals[i] || "") + " " + ordinal(i + 1) + ' <b class="figs">' + got(r) + "</b></div>"
-             : '<div class="at">' + (fx ? fx.text(p.article || "racing", pageBar) : esc(p.out ? "not playing" : p.gave_up ? "gave up" : p.finished ? "finished" : p.article || "racing")) + "</div>") +
+             : '<div class="at">' + (p.coins != null && fx ? p.clicks + "c · " + (stops.length ? p.cp_done + "/" + stops.length + " · " : "") : "") +
+                (fx ? fx.text(p.article || "racing", pageBar) : esc(p.out ? "not playing" : p.gave_up ? "gave up" : p.finished ? "finished" : p.article || "racing")) + "</div>") +
           (fx ? fx.has + fx.top : "") + "</div>";
       }).join("") + "</div></div>" +
       '<div class="room-col"><div class="card room-tally"><h3>' + (race.time_limit ? "Time left" : "Time") + '</h3><div class="figs" id="room-clock"></div></div>' +
