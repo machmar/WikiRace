@@ -163,7 +163,7 @@ DISPLAY_RACE = ("race_id", "start", "target", "lost", "kind", "lang", "mode", "c
                 "turn_limit", "show_target",     # the rule, not the target itself
                 "stop", "card_limit", "see_state")
 DISPLAY_RESULT = ("name", "guest", "finished", "clicks", "elapsed", "score", "order")
-DISPLAY_PLAYER = ("name", "color", "ready", "clicks", "finished", "gave_up", "cp_done", "in_this_race", "out",
+DISPLAY_PLAYER = ("id", "name", "color", "ready", "clicks", "finished", "gave_up", "cp_done", "in_this_race", "out",
                   "hits", "view", "coins", "hand")     # the last two only when the race shows them
 
 
@@ -231,7 +231,9 @@ def result_of(p):
     run = p.run
     return {"name": p.name, "peer_id": p.id, "finished": run["finished"], "clicks": run["clicks"],
             "elapsed": run["elapsed"], "path": run.get("path", []), "times": run.get("times", []),
-            "at": now(), "guest": p.guest}
+            "at": now(), "guest": p.guest,
+            # The steps that were somebody else's card, not a link.
+            **({"jumps": run["jumps"]} if run.get("jumps") else {})}
 
 
 def turn_line(turn):
@@ -654,8 +656,9 @@ class Foul:
                 f["hits"] = [h for h in f["hits"] if h["card"] not in FOUL_ON_PAGE]
                 f["trap"] = f["bluff"] = None
             f["clicks"] = r.get("clicks", 0)
-            page = norm_name(r["article"])
-            if page not in f["seen"]:
+            for page in dict.fromkeys((r.get("seen") or []) + [norm_name(r["article"])]):
+                if page in f["seen"]:
+                    continue
                 f["seen"].append(page)
                 stop = self.race.get("stop")
                 if stop and stop["by"] != pid and norm_name(stop["page"]) == page:
@@ -2670,6 +2673,10 @@ def make_handler(state, net, hub):
                     body = squeezed
                     headers["Content-Encoding"] = "gzip"
                 self._send(200, body, "text/html; charset=utf-8", cookies=jar, headers=headers)
+            elif path == "/foul-fonts.css":
+                # Fetched only for a race with cards in it, and kept.
+                with open(os.path.join(HERE, "foul-fonts.css"), "rb") as f:
+                    self._send(200, f.read(), "text/css; charset=utf-8", headers={"Cache-Control": "max-age=604800"})
             elif path == "/api/state":
                 # Seat the player here too - this and the event stream race to
                 # be first, and only one of them knowing the origin is enough
@@ -2978,11 +2985,10 @@ def make_handler(state, net, hub):
                 goal = body.get("goal")
                 run["goal"] = goal if isinstance(goal, dict) else None
                 if race.get("kind") == "foul":
-                    # Apart from the route, which Back takes pages out of: a
-                    # stop somebody has been to stays made.
-                    run["seen"] = list(dict.fromkeys((run.get("seen") or []) + [norm_name(run["article"])]))
+                    self.note_seen(run, body)
                     for k in ("backs", "pulled"):       # so that a reload picks up where it was
                         run[k] = max(run.get(k) or 0, int(body.get(k) or 0))
+                    run["jumps"] = [i for i in body.get("jumps") or [] if isinstance(i, int)][:ROUTE_STEPS]
                 if race.get("list"):
                     # Apart from the route, which Back takes pages out of, and
                     # added to, so one lost report can't lose a find.
@@ -2991,6 +2997,14 @@ def make_handler(state, net, hub):
             net.send_state()
             net.rabbit_step()       # a catch shouldn't wait for the next tick
             net.foul_step()
+
+        @staticmethod
+        def note_seen(run, body):
+            """Every page somebody has been to, apart from the route, which Back
+            takes pages out of: an Extra stop stays made. All of it is sent each
+            time, so a lost report loses nothing."""
+            told = [norm_name(t) for t in body.get("seen") or [] if isinstance(t, str)]
+            run["seen"] = list(dict.fromkeys((run.get("seen") or []) + told + [norm_name(run.get("article"))]))[:ROUTE_STEPS * 2]
 
         def act_start_page(self, body, me):
             """Where this player begins. In a lost race that's a page of their
@@ -3055,6 +3069,8 @@ def make_handler(state, net, hub):
                         ((me.run or {}).get("path") or [])
                     skipped = missing_checkpoints(race, route)
                     stop = race.get("stop")
+                    if stop and me.run:
+                        self.note_seen(me.run, body)
                     if stop and stop["by"] != me.id and norm_name(stop["page"]) not in \
                             {norm_name(t) for t in route} | set((me.run or {}).get("seen") or []):
                         skipped.append(stop["page"])
