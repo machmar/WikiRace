@@ -63,13 +63,13 @@ st.races["r1"] = {"race_id": "r1", "start": "A", "target": "B", "results": {}, "
 st.active_race_id = "r1"
 p1 = st.player("sleepy")
 p1.name, p1.run = "Kody", {"race_id": "r1", "path": ["A", "C"], "clicks": 1, "done": False}
-p1.last_seen -= wikirace.LOCAL_PLAYER_GRACE + 1
+p1.last_seen -= wikirace.QUIET_RACER + 1
 st.prune_locals()
-check("a phone locked for a minute has left the table", "sleepy" in st.locals, False)
+check("a racer gone past the wait has left the table", "sleepy" in st.locals, False)
 back = st.player("sleepy")
 check("it comes back as the same player", back.id == p1.id and back.name, "Kody")
 check("with the run it was on", (back.run or {}).get("path"), ["A", "C"])
-back.last_seen -= wikirace.LOCAL_PLAYER_GRACE + 1
+back.last_seen -= wikirace.QUIET_RACER + 1
 st.prune_locals()
 other = st.player("other")
 other.name, other.run = "Kody", {"race_id": "r1", "path": ["A"], "clicks": 0, "done": False}

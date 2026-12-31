@@ -95,6 +95,12 @@ own.
 The lobby then shows who's here and who's ready, the standings, the races played
 before, and the invite link.
 
+**Got a TV or a projector?** Press **Open the room screen** in the lobby, or type
+`/display` after the game's address, such as `192.168.1.42:8420/display`. It takes
+no seat and needs no touching: a QR code to join with, then how the race is going,
+then the results with the replay playing. While anyone is still racing it never
+shows a route, and it shows which page people are on only if the race does.
+
 <br clear="all">
 
 <p align="center">
@@ -731,8 +737,9 @@ anything with `sudo`. Pass `-y` to skip the prompt for unattended installs.
   is gossiped under its own id, so the two arrangements are indistinguishable
   from the outside, which is why both modes mix freely in one game.
 - Browsers are told apart by a cookie, so one person is one player no matter how
-  many tabs they open. A dropped connection keeps its seat for 45 seconds, and
-  the name comes back with it.
+  many tabs they open. A dropped connection keeps its seat for 45 seconds, or
+  in the middle of a race for two minutes and on a phone five, and the name comes
+  back with it.
 - Discovery and state sync: UDP on port **8421**, sent to multicast
   `239.255.42.99` *and* subnet broadcast, deduplicated on arrival. Known peers
   also get unicast copies, which keeps things working on switches that drop

@@ -915,3 +915,44 @@ Each is something a desktop player has for free, so each was a handicap.
 - **Turned down: a strip of section names under the trail.** It keeps Contents in
   sight, but sixty sections in a sideways strip is slower than a list, and with
   every rule on the article would lose another line it needs.
+
+## The room screen watches, and is told only what it may show
+
+Issue #61. One screen on the wall for everybody, at `/display`.
+
+- **It has no seat.** Opening the game makes you a player, and a player who
+  never votes blocks the reveal for good. So it has a stream of its own.
+- **The server lists what the wall gets**, rather than removing what it
+  mustn't. A field added by a later mode stays off the wall until somebody
+  decides it belongs there.
+- **Where people are is shown when the race shows it.** The issue said never.
+  But everybody has it in their racers list already, so the race's own rule
+  decides here too. Where they have been, and "1 away", are never sent.
+- **Routes wait for the last player**, and "last" needed work. The server gave a
+  quiet browser 45 seconds, so a phone locked mid-race would have put the way
+  to the target on the wall while its owner was still playing. Mid-race it is
+  now five minutes for a phone and two for anything else.
+- **So the others can say somebody left.** More than half of them, and nobody
+  waits any longer, for the results or for the reveal. It takes nothing away:
+  the next click puts the player back in, and the routes come down again. A
+  rabbit voted out is replaced, or everyone would wait on a locked phone. The
+  button only shows once they have dropped off or you are done yourself.
+- **Arriving after the end lands on the results.** It used to start you in a
+  race everybody else had finished, and the QR code on the results screen did
+  that to whoever scanned it.
+- **The game magnified, not a second set of sizes.** Laid out small with the
+  ordinary tokens and scaled up, so it fits any screen and follows the standard.
+- **Cards during a race**, chosen over rows though rows line up better, because
+  they look better. **A total beside each result** rather than the standings
+  taking turns with it, so nothing on the wall moves but the replay.
+- **The replay is the timeline until somebody picks another**, and names each
+  player's page beside their light, since nobody can hover over a wall.
+- **There is no room to pick.** One server is one game. If it has a join code,
+  `/display` asks for that.
+- **The invite address is the one this machine reaches the world from.** The
+  list came out of a set, so the first could be a virtual machine's network,
+  which no phone can open.
+- **Known limits.** The clock is the wall's own: each player's leaves out page
+  loading, so they differ by a few seconds, and the finishing times are the ones
+  that count. The vote only reaches players on the same server. A copy of the
+  game elsewhere on the network that goes quiet is gone after 12 seconds.

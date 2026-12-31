@@ -116,11 +116,24 @@ RABBIT_CATCH_POINTS = 10
 RABBIT_ARTICLE_POINTS = 10  # at most this many a turn, so a catch is never worth less than running
 
 LOCAL_PLAYER_GRACE = 45.0   # how long a browser keeps its seat after disconnecting
+QUIET_RACER = 120.0         # and mid-race, when leaving would open the results to the room
+QUIET_PHONE = 300.0         # and mid-race on a phone, which drops off whenever it locks
 
 PALETTE = [
     "#f97583", "#79c0ff", "#7ee787", "#ffa657", "#d2a8ff",
     "#56d4dd", "#f2cc60", "#ff9bce", "#a5d6ff", "#b4f1b4",
 ]
+
+
+# What the room screen is sent of a race that is still on, and of each player.
+# Everybody can see that screen, so these name what may go on it: a field added
+# to the game later stays off the wall until it is added here on purpose.
+DISPLAY_RACE = ("race_id", "start", "target", "lost", "kind", "lang", "mode", "checkpoints",
+                "checkpoint_slots", "toc", "time_limit", "ban_hubs", "allow_back", "allow_find",
+                "allow_peek", "allow_tables", "show_positions", "handicaps", "peek",
+                "turn_limit", "show_target")     # the rule, not the target itself
+DISPLAY_RESULT = ("name", "guest", "finished", "clicks", "elapsed", "score", "order")
+DISPLAY_PLAYER = ("name", "color", "ready", "clicks", "finished", "gave_up", "cp_done", "in_this_race", "out")
 
 
 def log(*a):
@@ -527,11 +540,17 @@ class Player:
         self.streams = 0            # open browser connections
         self.guest = False          # playing without saving: in results, never in the standings
         self.named = False          # chose a name, rather than being handed "Player 3"
+        self.phone = False
+        self.out = False            # the others agreed this one isn't playing any more
+        self.out_votes = set()      # ids of the players who said so
 
     def alive(self):
         # A browser that closed keeps its seat briefly, so a refresh mid-race
         # doesn't drop the player out of the game.
-        return self.streams > 0 or (now() - self.last_seen) < LOCAL_PLAYER_GRACE
+        grace = LOCAL_PLAYER_GRACE
+        if self.run and not self.run.get("done") and not self.out:
+            grace = QUIET_PHONE if self.phone else QUIET_RACER
+        return self.streams > 0 or (now() - self.last_seen) < grace
 
 
 class GameState:
@@ -574,6 +593,9 @@ class GameState:
     def player(self, sid, create=True, at_console=False):
         """Look up (or seat) the player behind a browser session."""
         p = self.locals.get(sid)
+        # Asked before they sit down: somebody who has just arrived would count
+        # as about to start.
+        late = p is None and create and self.race_over(self.active_race())
         if p is None and create and sid in self.away:
             # A phone that was locked for a minute, or whose browser threw the
             # tab away, is the same player with the same run - unless somebody
@@ -598,6 +620,11 @@ class GameState:
             self.locals[sid] = p
             self.add_event(f"{name} joined", "join")
             self.bump()
+        if late and (p.run or {}).get("race_id") != self.active_race_id:
+            # Everybody else is done, so there is nothing left to join: a run
+            # that is already over sends their browser to the results.
+            p.run = {"race_id": self.active_race_id, "late": True, "done": True,
+                     "clicks": 0, "path": [], "times": []}
         if p:
             p.last_seen = now()
         return p
@@ -679,10 +706,21 @@ class GameState:
         if not race:
             return False
         rid = race["race_id"]
-        if any((p.run or {}).get("race_id") == rid and not p.run.get("done") for p in self.locals.values()):
+        if any((p.run or {}).get("race_id") == rid and not p.run.get("done") and not p.out
+               for p in self.locals.values()):
             return True
         return any(q.get("race_id") == rid and q.get("article") and not q.get("finished") and not q.get("gave_up")
                    for q in self.peers.values())
+
+    def race_over(self, race):
+        """Whether the last player is done, so the routes can be shown to a room.
+
+        Stricter than race_live: somebody still in the countdown has no run yet
+        and is about to start. A second browser under a racer's name has none
+        either, and never will."""
+        return bool(race and race.get("results")) and not self.race_live(race) and not any(
+            p.run is None and not p.out and p.alive() and not self.name_in_race(p.name, p, race)
+            for p in self.locals.values())
 
     def standings_key(self, res):
         """Whose standings a result counts towards - the name, or None for a guest."""
@@ -738,7 +776,7 @@ class GameState:
     def hunting(self, race):
         """Everyone still in a rabbit game, on any machine, and where they are:
         player id -> (name, page, the target their browser picked)."""
-        runs = [(p.id, p.name, p.run or {}) for p in self.locals.values()]
+        runs = [(p.id, p.name, p.run or {}) for p in self.locals.values() if not p.out]
         runs += [(pid, q.get("name", "?"), q) for pid, q in self.peers.items()]
         return {pid: (name, r["article"], r.get("goal")) for pid, name, r in runs
                 if r.get("race_id") == race["race_id"] and r.get("article")
@@ -946,14 +984,14 @@ class GameState:
         rid = race["race_id"]
         out = []
         for p in self.locals.values():
-            if not p.alive():
+            if not p.alive() or p.out:
                 continue
             run = p.run or {}
             # No run yet means they have only just joined the race, same as the
             # racer list reckons it - not that they are sitting it out.
             if run and run.get("race_id") != rid:
                 continue
-            if run.get("finished") or run.get("gave_up"):
+            if run.get("done"):
                 continue
             out.append((p.id, p.name, p.peek_vote))
         for pid, q in self.peers.items():
@@ -981,65 +1019,69 @@ class GameState:
         self.add_event("Everyone agreed - the target page is open to study", "race")
         return True
 
-    def snapshot(self, sid):
-        """Everything one browser needs, in one JSON-able blob.
+    def everyone(self, race, but=None):
+        """Every player but the one asking, local or not, in one shape.
 
         Other people sharing this process look exactly like remote peers, so
         the whole UI is indifferent to how anyone happens to be connected.
         """
+        live = []
+
+        for sid, q in self.locals.items():
+            if sid == but:
+                continue
+            run = q.run or {}
+            live.append({
+                "id": q.id, "name": q.name, "color": q.color,
+                "article": run.get("article"), "clicks": run.get("clicks", 0),
+                "finished": run.get("finished", False), "elapsed": run.get("elapsed"),
+                "gave_up": run.get("gave_up", False), "ready": q.ready,
+                "scroll": run.get("scroll", 0),
+                "path": (run.get("path") or [])[-LIVE_PATH_STEPS:],
+                "times": (run.get("times") or [])[-LIVE_PATH_STEPS:],
+                "peek_vote": q.peek_vote,
+                # Counted against the whole route, not the trimmed trail.
+                "found_n": len(run.get("found") or []),
+                "cp_done": (len(race_checkpoints(race)) -
+                            len(missing_checkpoints(race, run.get("path") or []))
+                            ) if race else 0,
+                "race_id": run.get("race_id") or self.active_race_id,
+                "path_len": len(run.get("path", [])),
+                "in_this_race": bool(race) and not q.out and not run.get("late") and (
+                    run.get("race_id") == race["race_id"] or not run),
+                "out": q.out, "quiet": q.streams == 0, "out_votes": sorted(q.out_votes),
+                "local": True,
+                "guest": q.guest,
+            })
+
+        for pid, p in self.peers.items():
+            live.append({
+                "id": pid, "name": p.get("name", "?"), "color": p.get("color", "#888"),
+                "guest": bool(p.get("guest")),
+                "article": p.get("article"), "clicks": p.get("clicks", 0),
+                "finished": p.get("finished", False), "elapsed": p.get("elapsed"),
+                "gave_up": p.get("gave_up", False), "ready": p.get("ready", False),
+                "scroll": p.get("scroll", 0),
+                "path": p.get("path", []), "times": p.get("times", []),
+                "cp_done": p.get("cp_done", 0), "found_n": p.get("found_n", 0),
+                "peek_vote": p.get("peek_vote"),
+                "race_id": p.get("race_id"), "path_len": p.get("path_len", 0),
+                "in_this_race": bool(race) and p.get("race_id") == race["race_id"],
+            })
+        live.sort(key=lambda x: x["name"].lower())
+        return live
+
+    def snapshot(self, sid):
+        """Everything one browser needs, in one JSON-able blob."""
         with self.lock:
             me = self.player(sid)
             race = self.active_race()
-            live = []
-
-            for other_sid, q in self.locals.items():
-                if other_sid == sid:
-                    continue
-                run = q.run or {}
-                live.append({
-                    "id": q.id, "name": q.name, "color": q.color,
-                    "article": run.get("article"), "clicks": run.get("clicks", 0),
-                    "finished": run.get("finished", False), "elapsed": run.get("elapsed"),
-                    "gave_up": run.get("gave_up", False), "ready": q.ready,
-                    "scroll": run.get("scroll", 0),
-                    "path": (run.get("path") or [])[-LIVE_PATH_STEPS:],
-                    "times": (run.get("times") or [])[-LIVE_PATH_STEPS:],
-                    "peek_vote": q.peek_vote,
-                    # Counted against the whole route, not the trimmed trail.
-                    "found_n": len(run.get("found") or []),
-                    "cp_done": (len(race_checkpoints(race)) -
-                                len(missing_checkpoints(race, run.get("path") or []))
-                                ) if race else 0,
-                    "race_id": run.get("race_id") or self.active_race_id,
-                    "path_len": len(run.get("path", [])),
-                    "in_this_race": bool(race) and (
-                        run.get("race_id") == race["race_id"] or not run),
-                    "local": True,
-                    "guest": q.guest,
-                })
-
-            for pid, p in self.peers.items():
-                live.append({
-                    "id": pid, "name": p.get("name", "?"), "color": p.get("color", "#888"),
-                    "guest": bool(p.get("guest")),
-                    "article": p.get("article"), "clicks": p.get("clicks", 0),
-                    "finished": p.get("finished", False), "elapsed": p.get("elapsed"),
-                    "gave_up": p.get("gave_up", False), "ready": p.get("ready", False),
-                    "scroll": p.get("scroll", 0),
-                    "path": p.get("path", []), "times": p.get("times", []),
-                    "cp_done": p.get("cp_done", 0), "found_n": p.get("found_n", 0),
-                    "peek_vote": p.get("peek_vote"),
-                    "race_id": p.get("race_id"), "path_len": p.get("path_len", 0),
-                    "in_this_race": bool(race) and p.get("race_id") == race["race_id"],
-                })
-            live.sort(key=lambda x: x["name"].lower())
-
             return {
                 "version": self.version,
                 "room": self.room,
                 "me": {"id": me.id, "name": me.name, "color": me.color,
-                       "guest": me.guest, "named": me.named},
-                "peers": live,
+                       "guest": me.guest, "named": me.named, "out": me.out},
+                "peers": self.everyone(race, but=sid),
                 "race": with_scoring(race, me.id),
                 # How long the rabbit's turn has run, None until it has begun.
                 "turn_secs": self.turn_secs() if self.turn_at and (race or {}).get("rabbit") else None,
@@ -1069,6 +1111,30 @@ class GameState:
                     for r in sorted(self.races.values(),
                                     key=lambda x: x.get("created", 0), reverse=True)[:20]
                 ],
+            }
+
+    def display_snapshot(self):
+        """What the room screen shows. It has no seat, and sees no route until
+        nobody is left to be helped by one."""
+        with self.lock:
+            race = self.active_race()
+            over = self.race_over(race)
+            fields = DISPLAY_PLAYER
+            if race and race.get("show_positions", True):
+                fields += ("article",)
+            shown = with_scoring(race)
+            if race and not over:
+                shown = {k: race[k] for k in DISPLAY_RACE if k in race}
+                shown["scoring"] = race_scoring(race)
+                shown["results"] = {key: {k: r.get(k) for k in DISPLAY_RESULT}
+                                    for key, r in race["results"].items()}
+            return {
+                "race": shown, "over": over,
+                # Seconds, not a time of day: a TV's clock is rarely right.
+                "age": now() - race["created"] if race else 0,
+                "peers": [{k: p.get(k) for k in fields} for p in self.everyone(race)],
+                "leaderboard": self.leaderboard(),
+                "join_urls": self.lan_urls,
             }
 
 
@@ -1137,17 +1203,20 @@ class PeerNet:
         return s
 
     def _local_ips(self):
-        ips = set()
-        try:
-            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-                ips.add(info[4][0])
-        except OSError:
-            pass
+        # The first one is what the invite link and the QR code hand out, so it
+        # is the address this machine reaches the world from: the others can be
+        # a virtual machine's, which no phone can open. A dict keeps the order.
+        ips = {}
         try:
             probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             probe.connect(("8.8.8.8", 80))
-            ips.add(probe.getsockname()[0])
+            ips[probe.getsockname()[0]] = True
             probe.close()
+        except OSError:
+            pass
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                ips[info[4][0]] = True
         except OSError:
             pass
         return [ip for ip in ips if not ip.startswith("127.")]
@@ -1290,6 +1359,7 @@ class PeerNet:
                         p.run = None
                         p.ready = False       # readiness is per-race, not sticky
                         p.peek_vote = None
+                        p.out, p.out_votes = False, set()
                     st.add_event(
                         f"{msg.get('name')} started {race_line(race)}", "race",
                     )
@@ -1828,7 +1898,7 @@ background:#1f6feb;color:#fff;font-weight:600;cursor:pointer}
 <div style="font-size:38px">&#127937;</div><h1>WikiRace</h1>
 <p>Enter the code you were given.</p>
 %(error)s
-<form method="get" action="/">
+<form method="get">
 <input name="code" autofocus autocomplete="off" placeholder="code" aria-label="join code">
 <button type="submit">Join</button></form>
 </div></body></html>"""
@@ -1967,12 +2037,14 @@ def make_handler(state, net, hub):
                 self._send(200, body)
                 return
             if not self.code_ok():
-                if path in ("/", "/index.html"):
+                if path in ("/", "/index.html", "/display"):
                     self.send_gate(tried="code=" in self.path)
                 else:
                     self._send(403, b"join code required", "text/plain")
                 return
-            if path in ("/", "/index.html"):
+            # The room screen is the same page: it reads its own address and
+            # listens to /api/display instead of taking a seat.
+            if path in ("/", "/index.html", "/display"):
                 try:
                     body, squeezed, etag = ui_page()
                 except OSError:
@@ -1983,7 +2055,7 @@ def make_handler(state, net, hub):
                 # the join code so the link only has to carry it once.
                 jar = []
                 sid = self.new_session_cookie()
-                if sid:
+                if sid and path != "/display":
                     jar.append(("wr_sid", sid))
                 if state.join_code:
                     jar.append(("wr_code", state.join_code))
@@ -2039,6 +2111,8 @@ def make_handler(state, net, hub):
                 self._json({"races": [without_secrets(r) for r in STORE.everything()] if STORE is not None else []})
             elif path == "/api/stream":
                 self.stream()
+            elif path == "/api/display":
+                self.stream(seated=False)
             else:
                 self._send(404, b"not found", "text/plain")
 
@@ -2066,6 +2140,7 @@ def make_handler(state, net, hub):
                 "/api/toggle_opponents": self.act_toggle,
                 "/api/ready": self.act_ready,
                 "/api/peek_vote": self.act_peek_vote,
+                "/api/vote_out": self.act_vote_out,
                 "/api/scroll": self.act_scroll,
                 "/api/clock": self.act_clock,
                 "/api/reset_scores": self.act_reset,
@@ -2090,7 +2165,7 @@ def make_handler(state, net, hub):
                 hub.publish()
             self._json(result)
 
-        def stream(self):
+        def stream(self, seated=True):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-store")
@@ -2105,13 +2180,16 @@ def make_handler(state, net, hub):
             self.send_header("X-Accel-Buffering", "no")
             self._cors()
             self.end_headers()
-            sid = self.session_id()
+            sid = self.session_id() if seated else None
+            snap = (lambda: state.snapshot(sid)) if seated else state.display_snapshot
             sub = hub.subscribe(sid)
-            with state.lock:
-                me = state.player(sid, at_console=self.at_console())
-                me.streams += 1
+            if seated:
+                with state.lock:
+                    me = state.player(sid, at_console=self.at_console())
+                    me.streams += 1
+                    me.phone = "Mobi" in (self.headers.get("User-Agent") or "")
             try:
-                self._emit(state.snapshot(sid))
+                self._emit(snap())
                 while True:
                     changed = sub.wait_for_change(timeout=10.0)
                     with state.lock:
@@ -2119,7 +2197,7 @@ def make_handler(state, net, hub):
                         if p:
                             p.last_seen = now()
                     if changed:
-                        self._emit(state.snapshot(sid))
+                        self._emit(snap())
                     else:
                         self._chunk(b": ping\n\n")          # keep the socket warm
             except (BrokenPipeError, ConnectionResetError, OSError):
@@ -2170,11 +2248,13 @@ def make_handler(state, net, hub):
             return {"ok": True, "name": name, "guest": guest}
 
         @staticmethod
-        def for_another_race(body, race):
+        def for_another_race(body, race, me):
             """A report that names a race is only good for that one. A phone that
             lost its connection sends what it had when it gets back, and by then
-            the next race may be on."""
-            return bool(body.get("race_id")) and body["race_id"] != race["race_id"]
+            the next race may be on. Nor can anyone report who arrived when this
+            one was over."""
+            return bool(body.get("race_id")) and body["race_id"] != race["race_id"] or \
+                bool((me.run or {}).get("late"))
 
         def act_start_race(self, body, me):
             start = (body.get("start") or "").strip()
@@ -2239,6 +2319,7 @@ def make_handler(state, net, hub):
                     p.run = None
                     p.ready = False
                     p.peek_vote = None
+                    p.out, p.out_votes = False, set()
                 state.add_event(f"{me.name} started {race_line(race)}", "race")
                 state.bump()
             net.send({"type": "race_start", "race": race,
@@ -2251,7 +2332,7 @@ def make_handler(state, net, hub):
                 race = state.active_race()
                 if not race:
                     return {"ok": False, "error": "no active race"}
-                if self.for_another_race(body, race):
+                if self.for_another_race(body, race, me):
                     return {"ok": False, "error": "that race is over"}
                 if race.get("over"):
                     return {"ok": False, "error": "that game is over"}
@@ -2265,6 +2346,7 @@ def make_handler(state, net, hub):
                            "times": [], "started_at": now(), "finished": False,
                            "gave_up": False, "done": False, "elapsed": None}
                     me.run = run
+                me.out, me.out_votes = False, set()     # a click says they are still here
                 run["article"] = body.get("article")
                 run["clicks"] = int(body.get("clicks") or 0)
                 path = body.get("path")
@@ -2328,7 +2410,7 @@ def make_handler(state, net, hub):
                 race = state.active_race()
                 if not race:
                     return {"ok": False, "error": "no active race"}
-                if self.for_another_race(body, race):
+                if self.for_another_race(body, race, me):
                     return {"ok": False, "error": "that race is over"}
                 mine = me.run if me.run and me.run.get("race_id") == race["race_id"] else {}
                 found = found_on_list(race, mine.get("found", []) + (body.get("found") or []))
@@ -2426,6 +2508,27 @@ def make_handler(state, net, hub):
                 me.ready = bool(body.get("value"))
                 state.bump()
             net.send_hello()      # tell the lobby straight away, don't wait a tick
+
+        def act_vote_out(self, body, me):
+            """Say that somebody has left, or take it back. Once more than half
+            of the others agree, nobody waits for them; their next click puts
+            them straight back in, so it cannot take a race off anyone.
+
+            shortcut: only players on this server, gossip the votes when several
+            copies of the game share a race again."""
+            with state.lock:
+                race = state.active_race()
+                p = next((q for q in state.locals.values() if q.id == body.get("id")), None)
+                if not race or p is None or p is me or p.out or (p.run or {}).get("done"):
+                    return {"ok": False, "error": "not racing"}
+                p.out_votes ^= {me.id}
+                others = [q for q in state.locals.values() if q is not p and not q.out and q.alive()]
+                if len(p.out_votes) * 2 > len(others):
+                    p.out = True
+                    state.add_event(f"{p.name} is not playing any more", "leave")
+                    state.check_peek(race)      # one fewer to wait for there too
+                state.bump()
+            return {"ok": True}
 
         def act_peek_vote(self, body, me):
             """Cast, change or withdraw a vote on revealing the target.

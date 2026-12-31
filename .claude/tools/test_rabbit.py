@@ -189,6 +189,13 @@ check("a rabbit who gives up is replaced", (g.rabbit in ("Ben", "Kim"), g.last("
 g.quit(g.rabbit)
 check("with one player left the game ends", (g.race["over"], g.race["rabbit"]), (True, None))
 g = Game()
+g.go("Ada", "Italy")
+wall = g.net.state.display_snapshot()
+check("the room screen gets the rules and not the targets", (wall["race"]["turn_limit"], '"T1"' in json.dumps(wall)), (300, False))
+g.p["Ada"][1].out = True
+g.step(1)
+check("a rabbit the others voted out is replaced", (g.rabbit in ("Ben", "Kim"), g.last("how")), (True, ("left",)))
+g = Game()
 g.p["Ada"][1].run = None
 g.net.state.turn_at = None
 g.step(SHOW + 1)
@@ -214,6 +221,7 @@ g.go("Ben", "Italy")
 check("live points count the turn going on", g.points(), {"Ada": 4, "Ben": 11})
 g.quit("Ben")
 g.quit("Kim")
+g.step(SHOW)       # a game of one is only called off once latecomers have had their chance
 paid = wikirace.with_scoring(g.race)["scoring"]["players"]
 check("no points in the game, none in the standings", [r["name"] for r in wikirace.rank_finishers(g.race)] == ["Ada"] and paid["Ada"]["points"] > 0)
 g = Game()

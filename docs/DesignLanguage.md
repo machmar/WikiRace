@@ -324,6 +324,25 @@ for it (`PHONE`), and there is one block for it, last in the sheet.
   stays at the bottom of it, in reach, however long it is.
 - `.wide-only` and `.ph-only` are for the few words that differ between the two.
 
+## On the room screen
+
+`/display` is read from across a room, where the sizes above are far too small.
+It has no sizes of its own: it is laid out with the same tokens and the same
+seven pieces on a page of 853 by 480, and `fitRoom` magnifies that page to fill
+the screen. At 1920 by 1080 that is 2.25 times, so the text tokens come out at
+25, 29, 34 and 38 pixels and the display ones at 50, 68 and 104.
+
+- **`--t-xs` is the smallest thing on it**, and only for what is said elsewhere
+  too. A name is `--t-md` or more.
+- **`--fg-faint` is `--fg-dim` there.** A projector washes the faint grey out.
+- **It never scrolls**, because nobody is there to scroll it. It is made for
+  eight players; a longer list is drawn smaller rather than cut.
+- **Nothing on it needs a pointer.** What a player hovers for is written out.
+  The replay's own controls are there for whoever points at them, and hidden
+  otherwise.
+- **A QR code is black on white in every theme**, the one literal colour, or a
+  phone won't read it.
+
 ## Words
 
 Anything a player can see is plain English. These are transcribed from lines

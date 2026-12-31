@@ -214,6 +214,27 @@ The maps don't assume one start page: `m.startKeys` is a set, so lost races
 fan out from several. Colours come from `raceColors` so the timeline, the maps
 and the boxes agree, and `ink()` swaps in darker twins on the light themes.
 
+### The room screen
+
+`/display` is `ui.html` again: `DISPLAY` is true, `startRoom` hides `#app` and
+shows `#room`, and `startLive` listens to `/api/display` instead of
+`/api/stream`. Nothing on that path may call `/api/state`, `/api/stream` or any
+POST, because each of them seats whoever asks.
+
+| Thing | Anchor |
+|---|---|
+| What the wall is sent, and what may be in it | `def display_snapshot`, `DISPLAY_RACE` |
+| When the routes may be shown | `def race_over` |
+| How long somebody quiet still counts as racing | `def alive`, `QUIET_RACER`, `QUIET_PHONE` |
+| Saying somebody has left | `def act_vote_out`, `.ask-out` |
+| Arriving after the end | `"late": True` in `def player` |
+| The three screens | `function renderRoom` |
+| The QR code | `function qr` |
+
+The replay on it is the hub's own `#replay-pane`, moved in once at the start.
+Its view is remembered apart from the player's (`REPLAY_KEY`), since the two are
+often tabs of one browser.
+
 ### Past races
 
 Every race anyone has a result in is reachable from the lobby (issue #12).
