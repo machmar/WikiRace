@@ -748,6 +748,9 @@
   }
   .pv-grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px; background: var(--line); }
   .pv-cell { background: var(--bg-2); padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .pv-list { gap: 9px; }
+  .pv-list .pv-t { font-size: 11px; }
+  .pv-list .hit { color: var(--good-fg); }
   .pv-t { font: 700 9.5px/1.1 system-ui, sans-serif; color: var(--fg); white-space: nowrap; }
   @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
     .modes { grid-template-columns: 1fr; }
@@ -1255,6 +1258,15 @@
   .cp { color: var(--fg-dim); }
   .cp .mark { font-size: var(--t-xs); }
   .cp.hit { border-color: var(--good-line); background: var(--good-bg); color: var(--good-fg); }
+  /* Scavenger's list: what is still to find is what you read it for, so that
+     is the bright part. */
+  .hunt-list { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .hunt-list .cp:not(.hit) { color: var(--fg); }
+  #hunt-n { float: right; font-family: var(--mono); letter-spacing: 0; color: var(--good-fg); }
+  .hunt-swap { min-height: 0; }
+  .hunt-who { columns: 2; column-gap: var(--s-7); }
+  .hunt-who .row { break-inside: avoid; justify-content: space-between; }
+  .hunt-who .who { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--s-3); font-size: var(--t-xs); font-weight: 600; }
   .cp.goal { border-style: dashed; }
   .cp.goal.hit { border-style: solid; }
 
@@ -1549,7 +1561,7 @@
      press away here, and the button that opens it is there whenever the rule is.
 
      Last in the sheet, so that it wins over the rules it changes. */
-  .ph-only, #btn-menu, #btn-toc, #btn-find, #findbar, #miniplayers, #scrim { display: none; }
+  .ph-only, #btn-menu, #btn-list, #btn-toc, #btn-find, #findbar, #miniplayers, #scrim { display: none; }
 
   @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
     /* Every text size is a step up: the same words, held at arm's length. The
@@ -1621,6 +1633,11 @@
       font-size: var(--t-md); font-weight: 600; line-height: 1.3;
     }
     #goal > .chip.target::before { content: "→ "; font-weight: 400; }
+    #goal > .chip.hunt-goal::before { content: none; }
+    .hunt-who { columns: 1; }
+    #rl-kind { overflow-x: auto; }          /* more games than fit across */
+    #rl-kind button { flex: 1 0 auto; }
+    .hunt-swap { min-height: 36px; border-radius: var(--r-pill); }   /* the one Pill height there is to press */
     #goal > .cps {
       grid-area: 2 / 2 / auto / -1; align-items: center; gap: var(--s-2); min-width: 0;
       overscroll-behavior-x: contain;
@@ -1670,14 +1687,15 @@
     #side > .side-sec:nth-child(n + 3):not(#theme-sec) { order: 2; }
     /* A list that scrolls inside a drawer that scrolls catches the thumb. */
     #rules, #ticker, #feed { max-height: none; }
-    #toc-panel {
+    #toc-panel, #hunt {
       position: fixed; left: 0; right: var(--dock-w); bottom: var(--dock-h); z-index: 80;
       width: auto; max-height: 70%; padding: var(--s-5) 0; overscroll-behavior: contain;
       border-right: 0; border-top: 1px solid var(--line); border-radius: var(--r-panel) var(--r-panel) 0 0;
       transform: translateY(110%); visibility: hidden;
       transition: transform var(--m-base) var(--e-out), visibility var(--m-base);
     }
-    #toc-panel.open { transform: none; visibility: visible; box-shadow: var(--el-float); }
+    #hunt { padding: var(--s-5); background: var(--bg-2); }
+    :is(#toc-panel, #hunt).open { transform: none; visibility: visible; box-shadow: var(--el-float); }
     #toc-panel a { padding-top: var(--s-4); padding-bottom: var(--s-4); font-size: var(--t-md); }
     #toc-panel a.lv4 { font-size: var(--t-sm); }
 
@@ -1801,7 +1819,7 @@
     #goal > .cpcount { grid-area: 1 / 2; }
     #goal > .cps { grid-area: 1 / 3; }
     #hud { grid-area: 1 / 4; }
-    #toc-panel { left: auto; top: 0; width: min(360px, 60vw); max-height: none; border-radius: 0; }
+    #toc-panel, #hunt { left: auto; top: 0; width: min(360px, 60vw); max-height: none; border-radius: 0; }
     .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #countdown { font-size: 72px; }      /* the big moment, at the height there is */
     .cd-rules { margin-top: var(--s-4); }
@@ -1842,6 +1860,7 @@
       <button id="btn-back" disabled><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12"/></svg><span><span class="wide-only">← </span>Back</span></button>
       <button id="btn-toc" aria-expanded="false" aria-controls="toc-panel" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h.01M5 3.5h9M2 8h.01M5 8h9M2 12.500h.01M5 12.500h9"/></svg>Contents</button>
       <button id="btn-find" aria-expanded="false" aria-controls="findbar" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.500 7a4.500 4.500 0 1 1-9 0 4.500 4.500 0 0 1 9 0zM10.300 10.300 14 14"/></svg>Find</button>
+      <button id="btn-list" aria-expanded="false" aria-controls="hunt" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4l1.500 1.500L6 3M8 4.500h6M2 10.500l1.500 1.500L6 9.500M8 11h6"/></svg><span></span></button>
       <button id="btn-peek" hidden>Reveal target?</button>
       <button id="btn-giveup" class="danger" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14.500v-13M3 2.500h9.500l-2 3 2 3H3"/></svg>Give up</button>
       <button id="btn-new" class="primary">Set up race</button>
@@ -2008,7 +2027,7 @@
           <p class="hub-sub" id="rl-sub"></p>
           <div class="rl-filters">
             <div class="seg" id="rl-kind">
-              <button data-k="" class="on">Every game</button><button data-k="classic">Classic</button><button data-k="advanced">Advanced</button><button data-k="lost">Lost</button>
+              <button data-k="" class="on">Every game</button><button data-k="classic">Classic</button><button data-k="advanced">Advanced</button><button data-k="lost">Lost</button><button data-k="scavenger">Scavenger</button>
             </div>
             <div class="rl-who" id="rl-who"></div>
             <input type="text" id="rl-find" autocomplete="off" placeholder="Find a page: start, target or stop">
@@ -2043,6 +2062,8 @@
   <button type="button" id="reveal-tip" class="tip" hidden></button>
 
   <div id="side">
+    <!-- What there is to find in Scavenger. A phone has it as a sheet. -->
+    <div class="side-sec" id="hunt" hidden><h3>To find <span id="hunt-n"></span></h3><div class="hunt-list"></div></div>
     <div class="side-sec">
       <h3>You</h3>
       <div class="hstack">
@@ -2109,9 +2130,11 @@ const S = {
   targetCanon: null,       // canonical target title, lowercased
   current: null,           // canonical title we're on
   path: [],                // trail of canonical titles
+  found: [],               // what's found off Scavenger's list: { title, t }
   stepTimes: [],           // when each step happened, on the fair clock
   clicks: 0,
   startedAt: null,         // performance.now() at go
+  loadStart: 0,            // when the page now loading was asked for
   loadMs: 0,               // time spent waiting on Wikipedia, excluded from the clock
   finalElapsed: null,      // frozen clock once we're done
   running: false,
@@ -2159,6 +2182,9 @@ function fmtTime(sec) {
   const m = Math.floor(sec / 60), s = sec % 60;
   return m + ":" + s.toFixed(1).padStart(4, "0");
 }
+
+/* The same without the tenths, for a moment rather than a result. */
+const clockAt = (sec) => fmtTime(Math.floor(sec)).slice(0, -2);
 
 function toast(msg, ms = 2000) {
   const t = $("toast");
@@ -2428,6 +2454,30 @@ async function lostStarts(lang, target, stops, banHubs) {
   return out.slice(0, 12);
 }
 
+/* Well-known articles for a game that hands out a list: `n` of them from the
+   same pool, under the titles this edition really uses, because a redirect is
+   a page nobody can be on. Fewer than `n` if a small edition runs out. */
+async function huntList(lang, start, banHubs, n) {
+  const banned = banHubs ? await bannedSet(lang) : new Set();
+  const bag = pickFromPool(POOL.length), out = new Map();
+  while (out.size < n && bag.length) {
+    let titles = bag.splice(0, 50);          // the most one request may ask about
+    if (lang !== "en") {
+      const d = await wiki({ action: "query", titles: titles.join("|"), redirects: "1",
+                             prop: "langlinks", lllang: lang, lllimit: "500" }, "en");
+      titles = Object.values(d?.query?.pages || {}).flatMap(p => (p.langlinks || []).map(l => l["*"]));
+      if (!titles.length) continue;
+    }
+    const d = await wiki({ action: "query", titles: titles.join("|"), redirects: "1" }, lang);
+    // Answers come oldest page first, so shuffled, or the same ones would always make the cut.
+    for (const p of Object.values(d?.query?.pages || {}).sort(() => Math.random() - 0.5)) {
+      const key = norm(p.title);
+      if (p.missing === undefined && key !== norm(start) && !banned.has(key)) out.set(key, p.title);
+    }
+  }
+  return [...out.values()].slice(0, n);
+}
+
 /* Where this player starts: the race's start, or in a lost race a page of
    their own, handed out by the server so a reload lands on the same one. */
 async function myStartPage(race) {
@@ -2579,7 +2629,7 @@ $("article").addEventListener("click", (ev) => {
 async function navigate(title, countsAsClick) {
   if (S.loading) return;
   S.loading = true;
-  const loadStart = performance.now();
+  S.loadStart = performance.now();
   $("article").innerHTML = '<div class="spinner"></div>';
   try {
     const { title: canon, html } = await cachedPage(title, S.lang);
@@ -2591,6 +2641,11 @@ async function navigate(title, countsAsClick) {
       S.path.push(canon);
       if (newStop) celebrateCheckpoint(canon, stops);
       S.stepTimes.push(round1(elapsed()));   // when, on the fair clock
+      if (hunted(S.race).some(t => norm(t) === norm(canon)) && !isFound(canon)) {
+        S.found.push({ title: canon, t: round1(elapsed()) });
+        // The last one gets the splash instead.
+        if (S.found.length < hunted(S.race).length) toast(S.found.length + " of " + hunted(S.race).length + ": " + canon);
+      }
     }
     showArticle(canon, html);
     renderCrumbs();
@@ -2598,7 +2653,7 @@ async function navigate(title, countsAsClick) {
     renderToc();
     renderCompany(S.snap);
     reportProgress();
-    if (norm(canon) === S.targetCanon) win();
+    if (norm(canon) === S.targetCanon || (S.found.length && S.found.length === hunted(S.race).length)) win();
   } catch (e) {
     $("article").innerHTML =
       '<div style="text-align:center;padding:60px;color:var(--fg-dim)">' +
@@ -2611,7 +2666,7 @@ async function navigate(title, countsAsClick) {
     toast("Load failed — check your connection");
   } finally {
     S.loading = false;
-    S.loadMs += performance.now() - loadStart;   // the clock ignores loading
+    S.loadMs += performance.now() - S.loadStart;   // the clock ignores loading
     updateHud();
   }
 }
@@ -2698,7 +2753,8 @@ function renderCrumbs() {
 function elapsed() {
   if (S.done && S.finalElapsed != null) return S.finalElapsed;
   if (S.startedAt == null) return 0;
-  return Math.max(0, performance.now() - S.startedAt - S.loadMs) / 1000;
+  // Stopped at the click while a page loads, or a slow one could run the time out.
+  return Math.max(0, (S.loading ? S.loadStart : performance.now()) - S.startedAt - S.loadMs) / 1000;
 }
 
 function timeLimit() {
@@ -2846,8 +2902,15 @@ setInterval(() => {
   if (!S.running) return;
   updateHud();
   const lim = timeLimit();
-  if (lim && elapsed() >= lim) outOfTime();
+  // A rabbit game's clock is kept by whoever started it, and ends for everyone at once.
+  if (lim && S.race.kind !== "rabbit" && elapsed() >= lim) outOfTime();
 }, 100);
+
+/* The game only hears the time when a page changes, so a reload would hand back
+   everything spent on this one. */
+setInterval(() => {
+  if (S.running) post("/clock", { race_id: S.raceId, elapsed: elapsed() });
+}, 5000);
 
 let reportTimer = null;
 function reportProgress() {
@@ -2855,7 +2918,7 @@ function reportProgress() {
   reportTimer = setTimeout(async () => {
     const res = await post("/progress", {
       race_id: S.raceId, article: S.current, clicks: S.clicks, path: S.path,
-      times: S.stepTimes, elapsed: elapsed(),
+      times: S.stepTimes, elapsed: elapsed(), found: S.found,
     });
     // Somebody is already racing under this name - on another device, or
     // another person entirely. One name, one runner, so pick another to join.
@@ -2882,8 +2945,8 @@ async function showGoal(race) {
   S.nearSet = new Set();
 
   // Resolve the target through redirects so "USA" and "United States" match.
-  S.targetCanon = norm(race.target);
-  try {
+  S.targetCanon = noTarget(race) ? null : norm(race.target);
+  if (S.targetCanon) try {
     const canon = await canonicalTitle(race.target, S.lang);
     if (canon) S.targetCanon = norm(canon);
   } catch (e) { /* fall back to the literal title */ }
@@ -2917,6 +2980,7 @@ async function bannedSet(lang) {
    yes is checked against the page as this race actually draws it. A page we
    couldn't read is one we say nothing about, rather than shouting on a guess. */
 async function isOneAway(article, target, lang) {
+  if (!target) return false;
   const key = norm(article);
   if (S.proximity && S.proximity.has(key)) return S.proximity.get(key);
   const job = (async () => {
@@ -2964,6 +3028,7 @@ async function linkIsOnScreen(article, target, lang) {
 /* The whole route lives on one line: where you started, every stop you owe,
    and where you're going. Checkpoints tick over in place as you reach them. */
 function renderGoalBar(race) {
+  renderHunt(race);
   const bar = $("goal");
   if (!race) {
     bar.innerHTML = '<span class="muted tiny" id="goal-idle">' +
@@ -2991,8 +3056,10 @@ function renderGoalBar(race) {
       done + "/" + stops.length + "</span>";
   }
 
-  html += '<span class="arrow">→</span>' +
+  if (!noTarget(race)) html += '<span class="arrow">→</span>' +
           '<span class="pill chip target">' + esc(race.target) + "</span>";
+  if (hunted(race).length) html += '<span class="pill chip target hunt-goal">' +
+    S.found.length + " of " + hunted(race).length + " found</span>";
   bar.innerHTML = html;
   // On a phone the stops scroll in a strip, so bring the next one owed into it.
   const next = PHONE.matches && bar.querySelector(".cp:not(.hit)");
@@ -3077,6 +3144,33 @@ function raceCheckpoints(race) {
   return race.checkpoint ? [race.checkpoint] : [];
 }
 
+/* Games against the clock, where everyone shares a start and nobody has a target. */
+const noTarget = (race) => !!race && ["scavenger", "rabbit"].includes(race.kind);
+
+/* The articles to find in Scavenger; empty in any other game. */
+const hunted = (race) => (race && race.list) || [];
+const isFound = (title) => S.found.some(f => norm(f.title) === norm(title));
+const articles = (n) => n + (n === 1 ? " article" : " articles");
+
+/* Scavenger's list, ticked off as you go. Nothing to press, and the links in the
+   article are not pointed out: spotting them is the game. */
+function renderHunt(race) {
+  const list = hunted(race), off = !list.length || stageMode !== "race";
+  setFlag($("hunt"), "hidden", off);
+  setFlag($("btn-list"), "hidden", off);
+  if (off) { setList(false); return; }
+  const n = S.found.length + "/" + list.length;
+  setText($("hunt-n"), n);
+  setText($("btn-list").lastElementChild, "List " + n);
+  setHTML($("hunt").querySelector(".hunt-list"), list.map(t =>
+    '<span class="pill cp' + (isFound(t) ? " hit" : "") + '"><span class="mark" aria-label="' +
+    (isFound(t) ? 'found">✓' : 'to find">○') + "</span>" + esc(t) + "</span>").join(""));
+}
+
+/* What decides a race. A mode with its own idea of winning says so in MODES. */
+const winsBy = (race) => (MODES.find(m => m.id === race.kind) || {}).wins ||
+  (raceMode(race) === "clicks" ? "fewest clicks" : "fastest time");
+
 function raceMode(race) {
   return race && race.mode === "clicks" ? "clicks" : "time";
 }
@@ -3104,12 +3198,11 @@ function raceRules(race) {
     if (n) item.hard = "+" + n * scoring.step + "%";
   };
 
-  const clicks = raceMode(race) === "clicks";
-  add("Who wins", clicks ? "Fewest clicks wins" : "Fastest time wins",
-      clicks ? "fewest clicks wins" : "fastest time wins");
+  const wins = winsBy(race) + " wins";
+  add("Who wins", wins.charAt(0).toUpperCase() + wins.slice(1), wins);
   if (race.time_limit) {
     const min = Math.round(race.time_limit / 60);
-    hard(add("Who wins", min + (min === 1 ? " minute" : " minutes") + " to finish", min + " min limit"), "time_limit");
+    hard(add("Who wins", min + (min === 1 ? " minute" : " minutes") + (noTarget(race) ? "" : " to finish"), min + " min limit"), "time_limit");
   }
 
   const lang = (LANGS.find(l => l[0] === race.lang) || ["", race.lang || "en"])[1];
@@ -3123,6 +3216,7 @@ function raceRules(race) {
     const order = orderPhrase(stops, slots);
     if (order) hard(add("Route", order.charAt(0).toUpperCase() + order.slice(1)), "order");
   }
+  if (hunted(race).length) add("Route", articles(hunted(race).length) + " to find, in any order", hunted(race).length + " to find");
   if (race.ban_hubs) hard(add("Route", "Hub pages off-limits", "no hub pages"), "no_hubs");
 
   const hidden = race.show_positions === false, noBack = race.allow_back === false;
@@ -3130,7 +3224,8 @@ function raceRules(race) {
   hard(add("Allowed", noBack ? "No going back" : "Back button allowed", noBack ? "no going back" : "back allowed"), "no_back");
   hard(add("Allowed", race.allow_find === false ? "No find on page" : "Find on page allowed",
       race.allow_find === false && "no find on page"), "no_find");
-  if (race.peek) add("Allowed", "Target opened by a vote", "target revealed");
+  if (noTarget(race)) { /* nothing to reveal */ }
+  else if (race.peek) add("Allowed", "Target opened by a vote", "target revealed");
   else if (race.allow_peek === false) hard(add("Allowed", "Target hidden the whole race", "target stays hidden"), "no_reveal");
   else add("Allowed", "Target could be opened by a vote");
   hard(add("Allowed", allowTables(race) ? "Tables of links shown" : "Tables of links hidden",
@@ -3168,7 +3263,7 @@ function renderRules(race) {
 /* A race's name, the way a player would say it: the mode, then the route.
    A lost race had no shared start to name, so it is just where everyone
    was going. */
-const raceRoute = (race) => race.lost ? "→ " + race.target : race.start + " → " + race.target;
+const raceRoute = (race) => noTarget(race) ? "from " + race.start : race.lost ? "→ " + race.target : race.start + " → " + race.target;
 const raceTitle = (race) => raceKind(race) + " · " + raceRoute(race);
 
 /* Which race name has its rules open, by where it is drawn. Results is
@@ -3216,6 +3311,7 @@ function setRaceRulesOpen(where) {
    already finished. Only the fresh one gets a countdown and a zeroed clock. */
 async function enterRace(race, myRun) {
   const mine = myRun && myRun.race_id === race.race_id ? myRun : null;
+  S.found = ((mine && mine.found) || []).slice();
   await showGoal(race);
 
   if (mine && mine.done) {
@@ -3237,6 +3333,7 @@ async function enterRace(race, myRun) {
     // so refreshing the page isn't a way to reset your time.
     S.clicks = mine.clicks || 0;
     S.path = (mine.path || []).slice();
+    S.stepTimes = (mine.times || []).slice();
     S.done = false; S.finalElapsed = null; S.running = true;
     // Resume from the reported race clock, not wall time: with loading excluded
     // the two differ, and the race clock is the one that counts.
@@ -3316,7 +3413,10 @@ function countdown(race, startPage) {
     ov.className = "overlay";
     ov.innerHTML =
       '<div class="cd-wrap">' +
-      '<div class="goal-big">' + esc(startLabel(race, startPage)) + ' &nbsp;→&nbsp; <b>' + esc(race.target) + "</b></div>" +
+      '<div class="goal-big">' + (noTarget(race) ? "<b>" + esc(race.start) + "</b></div>" +
+        '<div class="cd-lost">' + esc(hunted(race).length ? articles(hunted(race).length) + " to find, in any order"
+          : (MODES.find(m => m.id === race.kind) || { blurb: "" }).blurb) + "</div>"
+        : esc(startLabel(race, startPage)) + ' &nbsp;→&nbsp; <b>' + esc(race.target) + "</b></div>") +
       (race.lost ? '<div class="cd-lost">You\'re lost — everyone starts somewhere different</div>' : "") +
       '<div id="countdown">' + from + "</div>" +
       '<div class="muted tiny">only in-article links count</div>' +
@@ -3370,7 +3470,7 @@ async function win() {
   updateHud();
   const race = S.raceId;
   const res = await postSurely("/finish", { elapsed: secs, clicks: S.clicks,
-                                            path: S.path, times: S.stepTimes });
+                                            path: S.path, times: S.stepTimes, found: S.found });
   if (S.raceId !== race) return;          // a new race began before the game answered
   if (res && res.ok === false) {
     // The game refused the win, so put the player back in the race rather
@@ -3400,12 +3500,15 @@ async function outOfTime() {
   S.finalElapsed = timeLimit();
   updateHud();
   const race = S.raceId;
-  await postSurely("/give_up", { elapsed: S.finalElapsed, clicks: S.clicks,
-                                 path: S.path, times: S.stepTimes });
+  // Running out of time is how Scavenger is meant to end.
+  const hunt = hunted(S.race).length;
+  await postSurely(hunt ? "/finish" : "/give_up", { elapsed: S.finalElapsed, clicks: S.clicks,
+                                                    path: S.path, times: S.stepTimes, found: S.found });
   if (S.raceId !== race) return;
   $("btn-giveup").hidden = true;
-  toast("Time's up");
   openHub("results");
+  if (S.found.length) celebrateFinish(S.finalElapsed);
+  else toast("Time's up");
 }
 
 async function giveUp() {
@@ -3682,6 +3785,15 @@ function celebrateFinish(secs) {
   const before = race ? Object.values(race.results || {}).filter(r => r.finished && !isMine(r)).length : 0;
   const place = before + 1;
   const stat = (value, label, cls) => '<div class="card ff-stat' + (cls || "") + '"><b>' + value + "</b> " + label + "</div>";
+  const list = hunted(S.race).length, n = S.found.length;
+  if (list) {
+    celebrate("finish", '<div class="ff-line">' + (n === list ? "Every one of them" : "Time\'s up") + "</div>" +
+      splashPage(n + " of " + list) + '<div class="ff-stats">' +
+      stat(clockAt(S.found[n - 1].t), "last one found") + stat(S.clicks, S.clicks === 1 ? "click" : "clicks") +
+      stat(clockAt(S.found[n - 1].t / n), "per article") + "</div>" +
+      '<span class="pill">Tap anywhere to see the results</span>', 4600);
+    return;
+  }
   celebrate("finish", splashRoute() + splashPage(S.race.target) + '<div class="ff-stats">' +
     stat(ordinal(place), "to arrive", place === 1 ? " first" : "") +
     stat(fmtTime(secs), "time") +
@@ -3723,10 +3835,15 @@ function colorFor(name) {
 
 /* Superlatives computed from the finished results - cheap, and they give the
    people who didn't win something to have done. */
+/* Mirrors scored() on the server: a finish with nothing to show for it wins nothing. */
+const scored = (race, res) => !!res && (!noTarget(race) || !!res.score);
+
 /* Mirrors rank_finishers() on the server so the screen and the scoreboard
    never disagree about who won. */
 function rankFinishers(race) {
   const fin = Object.values(race.results || {}).filter(r => r.finished);
+  if (noTarget(race)) return fin.sort((a, b) =>
+    (a.order || [0]).map((x, i) => x - (b.order || [0])[i]).find(Boolean) || 0);
   return raceMode(race) === "clicks"
     ? fin.sort((a, b) => (a.clicks - b.clicks) || (a.elapsed - b.elapsed))
     : fin.sort((a, b) => (a.elapsed - b.elapsed) || (a.clicks - b.clicks));
@@ -3737,6 +3854,17 @@ function computeAwards(race) {
   const fin = rankFinishers(race);
   if (!fin.length) return [];
   const out = [];
+
+  if (hunted(race).length) {
+    if (scored(race, fin[0])) out.push({ ic: "🏆", t: "Winner", v: fin[0].name, d: articles(fin[0].score) });
+    const finders = t => fin.filter(r => r.found.some(f => f.title === t)).length;
+    const alone = fin.map(r => ({ name: r.name, n: r.found.filter(f => finders(f.title) === 1).length }))
+      .sort((a, b) => b.n - a.n)[0];
+    if (fin.length > 1 && alone.n) {
+      out.push({ ic: "🔎", t: "Only one to find it", v: alone.name, d: articles(alone.n) + " nobody else reached" });
+    }
+    return out;
+  }
 
   const byClicks = raceMode(race) === "clicks";
   out.push({ ic: "🏆", t: "Winner", v: fin[0].name,
@@ -3844,7 +3972,8 @@ function renderResults(snap) {
   const mine = all.find(r => isMine(r, snap));
 
   let head;
-  if (mine && mine.finished) head = fin[0] === mine ? "🎉 You won" : "You made it";
+  if (mine && mine.finished) head = fin[0] === mine && scored(race, mine) ? "🎉 You won"
+    : mine.found ? "You found " + mine.score + " of " + hunted(race).length : "You made it";
   else if (mine) head = "Race over";
   else head = "Results";
 
@@ -3863,22 +3992,23 @@ function renderResults(snap) {
     const p = scoring.players[r.name];
     if (!p) return { pts: "–", why: "A guest takes the place, not the points" };
     return { pts: String(p.points),
-             why: p.place_points + " for " + ordinal(p.place) + (p.beaten ? " (beat " + p.beaten + ")" : "") +
+             why: !scored(race, r) ? "No score, no points" : p.place_points + " for " + ordinal(p.place) + (p.beaten ? " (beat " + p.beaten + ")" : "") +
                   (p.bonus ? " + " + p.bonus + " for " + bonusFor : "") + (mult > 1 ? ", ×" + mult : "") };
   };
 
   html += '<div class="hub-sec"><h4>Finishing order — ' +
-    (raceMode(race) === "clicks" ? "fewest clicks wins" : "fastest time wins") +
+    winsBy(race) + " wins" +
     (mult > 1 ? '<span class="muted"> · points ×' + mult + " for " + steps +
                 (steps === 1 ? " thing that" : " things that") + " made it harder</span>" : "") + "</h4>";
   html += fin.map((r, i) => {
     const pay = paid(r);
     return '<div class="row in-card result-row"><span class="medal">' + (medals[i] || (i + 1) + ".") + "</span>" +
       '<span class="rn" style="color:' + colorFor(r.name) + '">' + esc(r.name) + "</span>" +
-      '<span class="rs">' + fmtTime(r.elapsed) + " · " + r.clicks + "c</span>" +
+      '<span class="rs">' + (r.found ? articles(r.score) + (r.score ? ", last at " + clockAt(r.found[r.score - 1].t) : "")
+                                     : fmtTime(r.elapsed) + " · " + r.clicks + "c") + "</span>" +
       (scoring ? '<span class="pts">' + pay.pts + "</span>" : "") + "</div>" +
       (pay.why ? '<div class="score-line">' + esc(pay.why) + "</div>" : "") +
-      ((r.path || []).length ? '<div class="path-line">' + r.path.map(esc).join(" › ") + "</div>" : "");
+      (!r.found && (r.path || []).length ? '<div class="path-line">' + r.path.map(esc).join(" › ") + "</div>" : "");
   }).join("");
   html += out.map(r =>
     '<div class="row in-card result-row"><span class="medal">—</span>' +
@@ -3896,6 +4026,16 @@ function renderResults(snap) {
         '<div class="d">' + esc(a.d) + "</div></div></div>").join("") +
       "</div></div>";
   }
+
+  if (hunted(race).length && all.length) {
+    html += '<div class="hub-sec"><h4>The list</h4><div class="card hunt-who">' + hunted(race).map(t => {
+      const who = fin.filter(r => r.found.some(f => f.title === t));
+      return '<div class="row in-card"><span>' + esc(t) + '</span><span class="who">' +
+        (who.map(r => '<span style="color:' + colorFor(r.name) + '">' + esc(r.name) + "</span>").join("") ||
+         '<span class="muted">nobody</span>') + "</span></div>";
+    }).join("") + "</div></div>";
+  }
+  if (noTarget(race)) { host.innerHTML = html; return; }
 
   html += '<div class="hub-sec"><h4>The best route</h4>' +
     '<div class="card fact" id="shortest-fact">Working out the shortest possible route…</div></div>';
@@ -4073,9 +4213,9 @@ function laneData(race, ghost) {
 async function findGhost(snap) {
   // Your best previous attempt at this exact pairing, drawn as a shadow.
   const race = snap.race;
-  if (!race || !snap.races_list) return null;
+  if (!race || noTarget(race) || !snap.races_list) return null;
   const prior = snap.races_list
-    .filter(r => r.race_id !== race.race_id && !race.lost && !r.lost &&
+    .filter(r => r.race_id !== race.race_id && !race.lost && !r.lost && !noTarget(r) &&
                  norm(r.start) === norm(race.start) &&
                  norm(r.target) === norm(race.target))
     .sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -4203,13 +4343,15 @@ function rememberReplayView() {
   catch (e) { /* storage blocked - it just won't be remembered */ }
 }
 
-function replayTypes() {
+function replayTypes(race) {
   return {
     timeline: { label: "Timeline", name: "Timeline",
       caption: "Each player gets a lane, left to right in race time. Dotted links join the pages more than one " +
-        "player visited — hover one to pick out everyone who reached that page. An amber ring is a checkpoint and " +
-        "a green one the target; hover a dot to see the page." },
-    ...ROUTE_TYPES,
+        "player visited — hover one to pick out everyone who reached that page. " +
+        (noTarget(race) ? "Hover" : "An amber ring is a checkpoint and a green one the target; hover") +
+        " a dot to see the page." },
+    // The maps are laid out around a target.
+    ...(race.kind === "scavenger" ? {} : ROUTE_TYPES),
   };
 }
 
@@ -4231,8 +4373,8 @@ function dropReplayStage() {
 function drawReplayView() {
   const host = $("rp-stage"), race = replay.race;
   if (!host || !race) return;
-  const types = replayTypes();
-  if (!types[replay.mapType]) replay.mapType = "aligned";
+  const types = replayTypes(race);
+  if (!types[replay.mapType]) replay.mapType = types.aligned ? "aligned" : "timeline";
   const timeline = replay.mapType === "timeline";
   $("rp-type").innerHTML = segButtons(Object.entries(types).map(([v, t]) => [v, t.label, t.name]), replay.mapType);
   $("rp-mode").innerHTML = segButtons([["combined", "Combined", "Everyone on one map"],
@@ -4616,6 +4758,7 @@ function setStage(mode) {
   $("crumbs").hidden = mode !== "race";
   if (mode !== "race") $("cpwarn").hidden = true;
   renderToc();
+  renderHunt(S.race);
   $("readrow").hidden = mode !== "race";
   $("hub").hidden = mode !== "hub";
   $("racelist").hidden = mode !== "racelist";
@@ -4718,7 +4861,7 @@ function byEvening(list) {
 }
 
 function raceMeta(s) {
-  const bits = [raceKind(s), raceMode(s) === "clicks" ? "fewest clicks" : "fastest time"];
+  const bits = [raceKind(s), winsBy(s)];
   if (raceCheckpoints(s).length) bits.push("via " + raceCheckpoints(s).join(", "));
   bits.push(s.players.length + (s.players.length === 1 ? " player" : " players"));
   return bits;
@@ -4759,8 +4902,8 @@ function lobbyRow(s) {
     (live ? ' <span class="past-new">· just now</span>' : "") + "</div>" +
     '<div class="past-meta">' + esc(raceMeta(s).concat(whenPlayed(s.created)).join(" · ")) + "</div></div>" +
     (w ? '<div class="past-win"><span style="color:' + colorFor(w.name) + ';font-weight:600">🥇 ' + esc(w.name) + "</span>" +
-         '<span class="past-time">' + (raceMode(s) === "clicks" ? w.clicks + " clicks" : fmtTime(w.elapsed)) + "</span></div>"
-       : '<div class="past-none">nobody finished</div>') + "</div>";
+         '<span class="past-time">' + (s.kind === "scavenger" ? articles(w.score) : raceMode(s) === "clicks" ? w.clicks + " clicks" : fmtTime(w.elapsed)) + "</span></div>"
+       : '<div class="past-none">' + (noTarget(s) ? "no winner" : "nobody finished") + "</div>") + "</div>";
 }
 
 function drawPast() {
@@ -4874,7 +5017,7 @@ function raceListRow(s, me) {
     '<span style="color:' + colorFor(n) + '">' + medals[i] + " " + esc(n) + "</span>").join("");
   const place = me ? (s.order || []).findIndex(n => norm(n) === norm(me)) : -1;
   const quit = !!me && (s.quit || []).some(n => norm(n) === norm(me));
-  const you = place === 0 ? "you won" : place > 0 ? "you came " + ordinal(place + 1) : quit ? "you gave up" : "";
+  const you = place === 0 && s.winner ? "you won" : place > 0 ? "you came " + ordinal(place + 1) : quit ? "you gave up" : "";
   return '<div class="row in-card past-row" role="button" tabindex="0" data-race="' + s.race_id + '">' +
     '<span class="rl-time">' + clockOf(s.created) + "</span>" +
     '<div class="past-main"><div class="past-pair">' + esc(raceRoute(s)) + "</div>" +
@@ -5015,7 +5158,7 @@ function rulesOf(race) {
     show_positions: race.show_positions !== false, allow_back: race.allow_back !== false,
     allow_find: race.allow_find !== false, allow_peek: race.allow_peek !== false,
     ban_hubs: !!race.ban_hubs, allow_tables: allowTables(race),
-    time_limit: race.time_limit || 0, toc: raceToc(race),
+    [race.kind === "scavenger" ? "hunt_limit" : "time_limit"]: race.time_limit || 0, toc: raceToc(race),
     handicap: !!Object.keys(race.handicaps || {}).length,
   };
 }
@@ -5027,7 +5170,7 @@ async function playAgain(race) {
   if (!race) return;
   Object.assign(cfg, rulesOf(race));
   document.querySelectorAll(".overlay").forEach(o => o.remove());
-  openConfigurator(kindOf(race));
+  openConfigurator(kindOf(race), hunted(race).slice());
   if ($("c-start") && !race.lost) $("c-start").value = race.start || "";
   if ($("c-target")) $("c-target").value = race.target || "";
   toast(race.lost ? "Same target — everyone gets a new place to start"
@@ -6529,6 +6672,7 @@ const cfg = {
   allow_find: true,
   allow_peek: true,
   allow_tables: false,
+  hunt_limit: 600,          // Scavenger's own, so it can't follow you into the next Classic race
 };
 
 /* A dropdown that behaves itself.
@@ -6841,6 +6985,8 @@ const MODES = [
     blurb: "Checkpoints, banned hubs, no back button, fewest clicks — every rule the game has." },
   { id: "lost", name: "Lost",
     blurb: "No start to pick — everyone wakes up somewhere different and races to the same target." },
+  { id: "scavenger", name: "Scavenger", wins: "most articles",
+    blurb: "Twenty articles, ten minutes. Visit as many as you can, in any order." },
 ];
 
 /* A glimpse of each mode, drawn rather than described: the article you race
@@ -6851,6 +6997,9 @@ function modePreview(id) {
     '<span class="pv-box"></span>' + lines(5) + "</div>";
   if (id === "classic") return '<div class="mv">' + article + "</div>";
   if (id === "advanced") return '<div class="mv">' + article + '<span class="pv-cp">CHECKPOINT 2 OF 3</span></div>';
+  if (id === "scavenger") return '<div class="mv"><div class="pv pv-list">' +
+    ["✓ Chess", "○ Silk Road", "✓ Volcano", "○ Penguin"].map(t =>
+      '<span class="pv-t' + (t[0] === "✓" ? " hit" : "") + '">' + t + "</span>").join("") + "</div></div>";
   return '<div class="mv"><div class="pv-grid">' +
     ["Coffee", "Vikings", "Physics", "Dolphin"].map(t =>
       '<div class="pv-cell"><span class="pv-t">' + t + "</span>" + lines(3) + "</div>").join("") +
@@ -6867,7 +7016,7 @@ function openModePicker() {
   ov.id = "mode-overlay";
   ov.innerHTML =
     '<div class="panel wide"><h2>New race</h2>' +
-    '<p class="lede">Three games, and the setup that goes with each.</p>' +
+    '<p class="lede">' + ["Three", "Four", "Five", "Six"][MODES.length - 3] + ' games, and the setup that goes with each.</p>' +
     '<div class="modes">' + MODES.map(m =>
       '<button class="mode" data-mode="' + m.id + '">' + modePreview(m.id) +
       '<span class="mtx"><span class="mt">' + esc(m.name) + '</span><p class="md">' + esc(m.blurb) +
@@ -6884,13 +7033,17 @@ function openModePicker() {
   setTimeout(() => ov.querySelector(".mode").focus(), 40);
 }
 
-function openConfigurator(kind) {
+const HUNT_SIZE = 20, HUNT_LEAST = 10;
+
+function openConfigurator(kind, again) {
   if ($("config-overlay")) return;
   const mode = MODES.some(m => m.id === kind) ? kind : "advanced";
   const advanced = mode === "advanced";
   // Classic is the plain race: no stops on the way, and the clock decides.
   if (mode === "classic") { cfg.checkpoints = []; cfg.checkpoint_slots = []; cfg.mode = "time"; }
+  cfg.kind = mode;
   cfg.lost = mode === "lost";
+  const hunt = mode === "scavenger", limitKey = hunt ? "hunt_limit" : "time_limit";
   const ov = document.createElement("div");
   ov.className = "overlay";
   ov.id = "config-overlay";
@@ -6908,15 +7061,19 @@ function openConfigurator(kind) {
 
     '<div class="two">' +
       '<div class="field" id="c-start-field"><label>Start article</label>' +
-      '<div class="ta"><input type="text" id="c-start" autocomplete="off" placeholder="type to search…">' +
-      '<div class="ta-list" id="c-start-list" hidden></div></div></div>' +
+      '<div class="hstack"><div class="ta" style="flex:1"><input type="text" id="c-start" autocomplete="off" placeholder="type to search…">' +
+      '<div class="ta-list" id="c-start-list" hidden></div></div></div></div>' +
 
-      '<div class="field"><label>Target article</label>' +
+      '<div class="field" id="c-target-field"><label>Target article</label>' +
       '<div class="ta"><input type="text" id="c-target" autocomplete="off" placeholder="type to search…">' +
       '<div class="ta-list" id="c-target-list" hidden></div></div></div>' +
     "</div>" +
 
-    '<div class="hstack" style="margin-bottom:var(--s-4)">' +
+    (hunt ? '<div class="field"><label>Articles to find <span class="muted tiny">(press one to swap it for another)</span></label>' +
+      '<div class="hunt-list" id="c-list"></div>' +
+      '<div class="hstack" style="margin-top:var(--s-4)"><button id="c-newlist">🎲 New list</button></div></div>' : "") +
+
+    '<div class="hstack" id="c-rolls" style="margin-bottom:var(--s-4)">' +
       '<button id="c-easy" style="flex:2">🎲 ' + (mode === "lost" ? "Random target" : "Random pair") + "</button>" +
       '<button id="c-hard" style="flex:1" title="Anything at all — often brutal">🌪️ Obscure</button>' +
       '<button id="c-swap" title="Swap start and target">⇄</button>' +
@@ -6972,7 +7129,7 @@ function openConfigurator(kind) {
       '<div class="two" style="margin-top:var(--s-5)">' +
         '<div><label class="sub-label" title="A real help — and arguably a cheat">Table of contents <span class="c-pct" data-rule="no_contents"></span></label>' +
         '<div id="c-toc"></div></div>' +
-        '<div><label class="sub-label" for="c-limit">Time limit <span class="c-pct" data-rule="time_limit"></span></label>' +
+        '<div id="c-limit-field"><label class="sub-label" for="c-limit">Time limit <span class="c-pct" data-rule="time_limit"></span></label>' +
         '<div class="num"><input type="number" id="c-limit" min="0" max="180" step="1" ' +
         'inputmode="numeric" placeholder="none">' +
         '<span class="spin"><button type="button" data-step="1" aria-label="A minute more">▲</button>' +
@@ -6995,6 +7152,18 @@ function openConfigurator(kind) {
   // the race itself is. Classic has no stops and no argument about winning.
   if (mode === "classic") ov.querySelectorAll(".race").forEach(el => { el.style.display = "none"; });
   if (mode === "lost") q("#c-start-field").style.display = "none";
+  // Scavenger has a start, a time limit and a list. The limit is the game
+  // rather than a setting, so it stands where the target would.
+  if (hunt) {
+    ov.querySelectorAll(".race, #c-target-field, #c-rolls, #c-peek").forEach(el => { el.style.display = "none"; });
+    q("#c-target-field").after(q("#c-limit-field"));
+    q("#c-limit-field").className = "field";
+    q("#c-limit-field label").className = "";
+    const dice = q("#c-easy");
+    q("#c-start-field .hstack").append(dice);
+    dice.style.flex = "none"; dice.textContent = "🎲"; dice.title = "Random start";
+    dice.setAttribute("aria-label", "Random start");
+  }
   const close = () => ov.remove();
   q("#c-cancel").onclick = close;
   q("#c-back-mode").onclick = () => { close(); openModePicker(); };
@@ -7013,6 +7182,7 @@ function openConfigurator(kind) {
       startIn.value = ""; targetIn.value = ""; q("#c-check").value = "";
       cfg.checkpoints = [];
       renderCheckpointChips(ov);
+      if (hunt) rollList();
       toast("Switched to " + (LANGS.find(l => l[0] === v) || [, v])[1]);
     });
 
@@ -7022,14 +7192,15 @@ function openConfigurator(kind) {
   // Minutes, and blank for no limit at all.
   const limitIn = q("#c-limit");
   const setLimit = (mins) => {
-    cfg.time_limit = Math.max(0, Math.min(180, mins)) * 60;
+    cfg[limitKey] = Math.max(hunt ? 1 : 0, Math.min(hunt ? 60 : 180, mins)) * 60;
     syncSettings();
   };
-  limitIn.oninput = () => setLimit(parseInt(limitIn.value, 10) || 0);
+  limitIn.oninput = () => setLimit(parseInt(limitIn.value, 10) || (hunt ? 10 : 0));
+  limitIn.onchange = () => syncSettings();
   ov.querySelectorAll(".num .spin button").forEach(b => {
     b.onclick = () => {
       setLimit((parseInt(limitIn.value, 10) || 0) + (+b.dataset.step));
-      limitIn.value = cfg.time_limit ? String(cfg.time_limit / 60) : "";
+      limitIn.value = cfg[limitKey] ? String(cfg[limitKey] / 60) : "";
     };
   });
   renderCheckpointChips(ov);
@@ -7068,9 +7239,12 @@ function openConfigurator(kind) {
       q(id).classList.toggle("on", !!cfg[key]);
     }
     tocDD.value = cfg.toc || 0;
-    // Leave what's being typed alone; only correct it when it disagrees.
-    const mins = cfg.time_limit ? String(Math.round(cfg.time_limit / 60)) : "";
-    if (limitIn.value !== mins && String(parseInt(limitIn.value, 10) || 0) !== mins) limitIn.value = mins;
+    // Leave what's being typed alone; only correct it when it disagrees. A
+    // game that must have a limit waits until you've left the box, or clearing
+    // it to type another number would fill it in again.
+    const mins = cfg[limitKey] ? String(Math.round(cfg[limitKey] / 60)) : "";
+    if (!(hunt && document.activeElement === limitIn) &&
+        limitIn.value !== mins && String(parseInt(limitIn.value, 10) || 0) !== mins) limitIn.value = mins;
     let named = null;
     ov.querySelectorAll("#c-preset button").forEach(b => {
       const [id, label, want] = PRESETS.find(p => p[0] === b.dataset.preset) || [, , {}];
@@ -7083,12 +7257,12 @@ function openConfigurator(kind) {
     if (cfg.show_positions === false) notes.push("positions hidden");
     if (cfg.allow_back === false) notes.push("no back");
     if (cfg.allow_find === false) notes.push("no find");
-    if (cfg.allow_peek === false) notes.push("no reveal vote");
+    if (cfg.allow_peek === false && !hunt) notes.push("no reveal vote");
     if (cfg.ban_hubs) notes.push("no hubs");
     if (cfg.allow_tables) notes.push("link tables");
     if (cfg.handicap) notes.push("handicaps");
     if (cfg.toc) notes.push(TOC_LABELS[cfg.toc].toLowerCase());
-    if (cfg.time_limit) notes.push(Math.round(cfg.time_limit / 60) + " min");
+    if (cfg.time_limit && !hunt) notes.push(Math.round(cfg.time_limit / 60) + " min");
     q("#c-settings-sum").textContent = named ? named + (notes.length ? " · " + notes.join(", ") : "")
                                              : notes.length ? notes.join(", ") : "everything allowed";
     markSetupPoints(ov);
@@ -7162,21 +7336,53 @@ function openConfigurator(kind) {
   q("#c-easy").onclick = (e) => roll(e.currentTarget, false, "🎲 Random pair");
   q("#c-hard").onclick = (e) => roll(e.currentTarget, true, "🌪️ Obscure");
 
+  // -- Scavenger's list ---------------------------------------------------
+  // Twice what is shown, so a swap has something waiting and never has to ask.
+  let list = again || [], spare = [], asked = 0;
+  const drawList = (waiting) => {
+    q("#c-list").innerHTML = list.map((t, i) => '<button type="button" class="pill hunt-swap" data-i="' + i +
+      '" title="Swap for another">' + esc(t) + "</button>").join("") ||
+      '<span class="muted tiny">' + (waiting ? "Picking articles…" : "No articles yet") + "</span>";
+  };
+  const rollList = async (keep) => {
+    const mine = ++asked;
+    if (!keep) list = [];
+    drawList(true);
+    let got = null;
+    try { got = await huntList(cfg.lang, startIn.value, cfg.ban_hubs, 2 * HUNT_SIZE); } catch (e) { /* said below */ }
+    if (mine !== asked || !ov.isConnected) return;
+    if (keep) spare = (got || []).filter(t => !list.includes(t));
+    else if (got && got.length >= HUNT_LEAST) { list = got.slice(0, HUNT_SIZE); spare = got.slice(HUNT_SIZE); }
+    else toast(got ? "Couldn't find enough articles in that language — try again" : "Couldn't reach Wikipedia — try again");
+    drawList();
+  };
+  if (hunt) {
+    q("#c-newlist").onclick = () => rollList();
+    q("#c-list").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      spare.push(list[b.dataset.i]);
+      b.textContent = list[b.dataset.i] = spare.shift();
+    };
+    rollList(list.length > 0);
+  }
+
   // -- launching --------------------------------------------------------
   const launch = async () => {
     const lost = cfg.lost;
-    const start = lost ? "" : startIn.value.trim(), target = targetIn.value.trim();
+    const start = lost ? "" : startIn.value.trim(), target = hunt ? "" : targetIn.value.trim();
+    if (hunt && !start) { toast("Pick a start"); return; }
     if (lost && !target) { toast("Pick a target"); return; }
-    if (!lost && (!start || !target)) { toast("Pick both a start and a target"); return; }
+    if (!lost && !hunt && (!start || !target)) { toast("Pick both a start and a target"); return; }
     const go = q("#c-go");
     go.disabled = true; go.textContent = "Checking…";
     try {
       const lang = getLang();
       const [cs, ct] = await Promise.all([
-        lost ? "" : canonicalTitle(start, lang), canonicalTitle(target, lang),
+        lost ? "" : canonicalTitle(start, lang), hunt ? "" : canonicalTitle(target, lang),
       ]);
-      if ((!lost && !cs) || !ct) {
-        toast('No article called "' + (ct ? start : target) + '"');
+      if ((!lost && !cs) || (!hunt && !ct)) {
+        toast('No article called "' + (!lost && !cs ? start : target) + '"');
         go.disabled = false; go.textContent = "Start race"; return;
       }
       if (!lost && norm(cs) === norm(ct)) {
@@ -7203,14 +7409,21 @@ function openConfigurator(kind) {
           go.disabled = false; go.textContent = "Start race"; return;
         }
       }
+      // The start or the hub rule may have changed since the list was rolled.
+      const banned = hunt && cfg.ban_hubs ? await bannedSet(lang) : new Set();
+      const final = [...list, ...spare].filter(t => norm(t) !== norm(cs) && !banned.has(norm(t))).slice(0, list.length);
+      if (hunt && final.length < HUNT_LEAST) {
+        toast("Too few articles on the list — roll a new one");
+        go.disabled = false; go.textContent = "Start race"; return;
+      }
       close();
       await post("/start_race", {
-        start: cs, target: ct, lang: lang, lost, starts, kind: mode,
+        start: cs, target: ct, lang: lang, lost, starts, kind: mode, list: final,
         show_positions: cfg.show_positions,
         allow_back: cfg.allow_back,
         allow_find: cfg.allow_find,
         allow_peek: cfg.allow_peek,
-        time_limit: cfg.time_limit,
+        time_limit: cfg[limitKey],
         ban_hubs: cfg.ban_hubs,
         allow_tables: cfg.allow_tables,
         handicap: cfg.handicap,
@@ -7331,7 +7544,7 @@ function renderRacers(snap) {
     gave_up: !!mine.gave_up,
     ready: !!snap.ready,
     // Our own progress is known exactly, no need to wait for a broadcast.
-    cp_done: raceCheckpoints(race).filter(
+    cp_done: hunted(race).length ? S.found.length : raceCheckpoints(race).filter(
       c => S.path.some(t => norm(t) === norm(c))).length,
     me: true,
     active: !!race,
@@ -7345,7 +7558,7 @@ function renderRacers(snap) {
       finished: p.in_this_race && p.finished,
       gave_up: p.in_this_race && p.gave_up,
       ready: !!p.ready,
-      cp_done: p.cp_done || 0,
+      cp_done: (hunted(race).length ? p.found_n : p.cp_done) || 0,
       me: false,
       active: p.in_this_race,
     });
@@ -7358,7 +7571,7 @@ function renderRacers(snap) {
     return;
   }
 
-  const stops = raceCheckpoints(race).length;
+  const stops = raceCheckpoints(race).length || hunted(race).length;
 
   // Visibility is a race rule, set once for everyone in the setup screen.
   const reveal = !(snap.race && snap.race.show_positions === false);
@@ -7594,7 +7807,7 @@ function raceNow() {
 }
 
 function peekAllowed(race) {
-  return !!race && race.allow_peek !== false;
+  return !!race && !noTarget(race) && race.allow_peek !== false;
 }
 
 function myVote(snap) {
@@ -7903,29 +8116,35 @@ applyTheme((() => {
 })() || "dark");
 
 // -- the sidebar is a drawer on a phone, and always on screen on a desktop --
-//    Contents is the same thing from below, and only one of the two is open.
+//    Contents is the same thing from below, and so is Scavenger's list; only one of the three is open.
 function slide(panel, button, open) {
   $(panel).classList.toggle("open", open);
   $(button).setAttribute("aria-expanded", String(open));
-  setFlag($("scrim"), "hidden", !$("side").classList.contains("open") && !$("toc-panel").classList.contains("open"));
+  setFlag($("scrim"), "hidden", !["side", "toc-panel", "hunt"].some(id => $(id).classList.contains("open")));
 }
 function setDrawer(open) {
-  if (open) setToc(false);
+  if (open) shutPanels();
   slide("side", "btn-menu", open);
 }
 function setToc(open) {
-  if (open) setDrawer(false);
+  if (open) shutPanels();
   slide("toc-panel", "btn-toc", open);
 }
+function setList(open) {
+  if (open) shutPanels();
+  slide("hunt", "btn-list", open);
+}
+function shutPanels() { setDrawer(false); setToc(false); setList(false); }
+$("btn-list").onclick = () => setList(!$("hunt").classList.contains("open"));
 $("btn-menu").onclick = () => setDrawer(!$("side").classList.contains("open"));
 $("btn-toc").onclick = () => setToc(!$("toc-panel").classList.contains("open"));
-$("scrim").onclick = () => { setDrawer(false); setToc(false); };
+$("scrim").onclick = shutPanels;
 
 // One theme switch, wherever there is room for it. Crossing the breakpoint
 // also puts the sidebar back for good.
 function placeForScreen() {
-  if (PHONE.matches) $("theme-sec").append($("theme"));
-  else { $("dock").prepend($("theme")); setDrawer(false); setToc(false); }
+  if (PHONE.matches) { $("theme-sec").append($("theme")); $("readrow").append($("hunt")); }
+  else { $("dock").prepend($("theme")); $("side").prepend($("hunt")); shutPanels(); }
 }
 PHONE.addEventListener("change", placeForScreen);
 placeForScreen();
@@ -7943,7 +8162,7 @@ window.addEventListener("popstate", () => {
   holdBack();
   if (!$("peek-scrim").hidden) closePeek();
   else if (!$("vote-scrim").hidden) closeVote();
-  else if (!$("scrim").hidden) { setDrawer(false); setToc(false); }
+  else if (!$("scrim").hidden) shutPanels();
   else if (!$("findbar").hidden) closeFind();
   else if ($("btn-back").hidden) toast("No going back in this race");
   else if (!$("btn-back").disabled) $("btn-back").click();
