@@ -14,7 +14,7 @@ ENV PYTHONUNBUFFERED=1 \
     WIKIRACE_PORT=8420
 
 WORKDIR /app
-COPY wikirace.py ui.html ./
+COPY wikirace.py ui.html foul-fonts.css ./
 
 # The standings live here; mount a volume over it or they go when the
 # container does.

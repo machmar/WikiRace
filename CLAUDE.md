@@ -8,6 +8,9 @@ Two files do all the work, and there is no build step.
 - `ui.html` — the whole browser app in one file. No framework, no bundler; open
   it and it runs.
 
+`foul-fonts.css` beside them is only fonts, for one card of Foul play, made by
+`.claude/tools/make_foul_fonts.py`.
+
 Push to `main` and GitHub Actions builds the ghcr.io image the NAS runs.
 
 Notes for working on it live in `.claude/notes/`:
@@ -53,13 +56,13 @@ The short version, which is not a substitute for reading it:
   literal `rgba` — a literal is the dark theme's colour, and on the light
   themes it goes muddy or turns the screen near-black.
 
-Four things the standard deliberately does **not** cover, so don't "fix" them
+Five things the standard deliberately does **not** cover, so don't "fix" them
 to match: the Wikipedia article itself, which keeps Wikipedia's own colours and
 type because the reading is meant to look like the real thing; the route maps
 and timeline, which are data drawings whose spacing is computed for legibility
 of the race, not for visual rhythm; illustrations, such as the miniature setup
-screens behind the mode picker's cards, which are drawn at picture scale; and
-the countdown before a race, which is loud on purpose. The interface around any of them, and any message shown
+screens behind the mode picker's cards, which are drawn at picture scale; what
+the cards of Foul play do to a page or a player's box; and the countdown before a race, which is loud on purpose. The interface around any of them, and any message shown
 with them, does follow the standard.
 
 ## House style

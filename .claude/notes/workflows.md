@@ -61,6 +61,9 @@ something real to draw:
   which the replay has to draw).
 - `drive_lost.py [port]` — a lost race; also checks the server hands out a
   different start per player and keeps it across asks.
+- `drive_foul.py [port] [seconds between turns]` â€” three made-up players for Foul
+  play who stay in the lobby, wander about when a race starts and throw cards at
+  each other and at you, so that one person can try it.
 - `drive_tangle.py [port]` — six players, six starts, a checkpoint, long
   detours and doubling back. The messiest picture for the maps.
 
@@ -146,6 +149,15 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   and hunting it, a catch, a reload, a phone, both endings, and every replay view
   for every turn. Starts its own server, with the waits shortened, and stubs
   Wikipedia. Set `WIKIRACE_SHOTS` to a folder to keep pictures.
+- `test_foul.py` — Foul play's rules, issue #3: the deal, every card and every
+  refusal, prices, traps, coins, Robin Hood, two machines and a lost packet, and
+  what other players are told. Turns the clock by hand like `test_rabbit.py`, so
+  it takes two seconds; the last part starts its own server.
+- `test_foul_ui.py` — the same game in three browsers, a room screen and a
+  phone: setup, every card on the page and on both lists, coins, reloads, the top
+  bar at six widths, the results. Its server has one thing added, a `give` that
+  deals the cards a check is about. Starts its own server and stubs Wikipedia.
+  Set `WIKIRACE_SHOTS` to a folder to keep pictures.
 - `test_display.py` — the room screen, issue #61: it seats nobody, what it is
   sent during a race, lobby to race to results without a touch, eight players
   and the longest titles at 1920 by 1080, a Rabbit game with its catches, a
@@ -171,6 +183,11 @@ They print PASS/FAIL per check and exit non-zero on failure.
   is `py -3.13`, so say it every time: `py -3.13 wikirace.py ...`,
   `py -3.13 -m pip install playwright`, `py -3.13 -m playwright install
   chromium` (about 300 MB), `py -3.13 .claude/tools/test_side_panel.py`.
+- `py -0p` says which Pythons there are. If 3.13 isn't one of them, any other
+  will do, with Playwright in a virtual environment outside the repo.
+- Animations are switched off in Windows on this machine, so a browser here
+  asks for reduced motion and shows the still version of everything. Playwright's
+  own browser doesn't, so film something there before deciding it doesn't move.
 - A binary pipe in PowerShell corrupts it, so `git archive HEAD ... | tar -x`
   fails with "Unrecognized archive format". Write the tar file and unpack it:
   `git archive main wikirace.py ui.html -o before.tar; tar -xf before.tar`.
@@ -179,6 +196,10 @@ They print PASS/FAIL per check and exit non-zero on failure.
   screenshot script that had left two seats named like its own, and passed on
   every run after a clean restart. When a UI suite fails for no reason you can
   see, restart the throwaway server on a fresh data folder before debugging.
+- Those suites aim at 8477 unless given another port, whoever is playing there.
+  Run against the owner's game once, they put two dozen made-up races in its
+  history and replaced the one that was on. Start a server on a port of your own
+  and pass it: `test_topbar.py 8611`. `test_cp_order.py` can't be told yet (#72).
 
 The ones that start their own server find `wikirace.py` from where the script
 sits, so they run from any checkout and any folder. Each run gets a fresh temp
