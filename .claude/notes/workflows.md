@@ -128,10 +128,38 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   find, holding a link, the phone's own Back, a finish the Wi-Fi dropped, waking
   up, sideways, and the server's half of it. Starts its own server and stubs
   Wikipedia, like `test_typeahead.py`.
+- `test_no_target.py` — what Scavenger and Rabbit share, issues #62 and #63:
+  ranking by `order`, a score of 0, forced rules, long routes, history messages
+  filled by size, the clock across a slow page and a reload, and `huntList`.
+  Starts its own server and stubs Wikipedia, like `test_typeahead.py`.
+- `test_scavenger.py` — Scavenger, issue #62: what counts as found, when a
+  finish is taken, the ranking, and a game set up, played, reloaded, finished,
+  found under Every race and played again, on a desktop and a phone. Starts its
+  own server and stubs Wikipedia, like `test_typeahead.py`. Set `WIKIRACE_SHOTS`
+  to a folder to keep pictures.
+- `test_rabbit.py` — Rabbit's rules, issue #63: catches, the two waits, getting
+  home, both clocks, leaving, points, a second machine, and that no reply to a
+  hunter has the target in it. It turns the clock by hand and joins two games
+  with a pretend network, so it takes a second. Only the replies need a server,
+  and it starts its own.
+- `test_rabbit_ui.py` — the same game in three browsers: setup, being the rabbit
+  and hunting it, a catch, a reload, a phone, both endings, and every replay view
+  for every turn. Starts its own server, with the waits shortened, and stubs
+  Wikipedia. Set `WIKIRACE_SHOTS` to a folder to keep pictures.
+- `test_display.py` — the room screen, issue #61: it seats nobody, what it is
+  sent during a race, lobby to race to results without a touch, eight players
+  and the longest titles at 1920 by 1080, its QR code read back by a real
+  decoder, the vote that somebody has left, and arriving after the end. Starts
+  its own server and stubs Wikipedia. Needs `pip install zxing-cpp pillow` on
+  top of Playwright. Set `WIKIRACE_SHOTS` to a folder to keep pictures.
 - `test_picture_grids.py` — a box of several pictures in an article keeps them
   inside it and in their rows, while racing, while watching and on a phone,
   issue #60. It lays out Wikipedia's markup with the styles from `ui.html`, so
   it needs Playwright and neither a server nor the internet.
+
+The suites that need a server take its port as their argument (all but
+`test_cp_order.py`, which wants 8477), so the full set runs side by side, five
+at a time and a server each, in about a minute.
 
 They print PASS/FAIL per check and exit non-zero on failure.
 

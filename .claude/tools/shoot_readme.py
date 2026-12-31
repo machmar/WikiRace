@@ -461,7 +461,7 @@ def main():
             pg.evaluate("() => post('/ready', { value: true })")
             settle(pg, 800)
 
-            # ---- 3. the three games, and the setup for one of them
+            # ---- 3. the games, and the setup for one of them
             log("3. modes and setup")
             fetch_ahead(pg)
             pg.click("#btn-new")

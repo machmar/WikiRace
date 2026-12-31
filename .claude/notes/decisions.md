@@ -36,6 +36,29 @@ shared by all three, with Easy/Normal/Hard presets, folded away by default.
 Rejected: a list of preset buttons on one setup screen. It left everyone
 scrolling past nine settings to start a two-click race.
 
+## Scavenger is played against the clock and nothing else
+
+Twenty articles, ten minutes, most visited wins (issue #62). It came out of the
+Sprint idea in #14 and answers "we only have ten minutes".
+
+- **What was found is reported, not read off the route.** Checkpoints are
+  counted from the route, but Back takes pages out of it, and a report the
+  Wi-Fi dropped would have lost a find for good. The route is the browser's word
+  as well, so this trusts it no further than before.
+- **The list is Pills, not Rows.** Twenty Rows filled the side panel and pushed
+  everyone's scores off it, and did not fit a phone's sheet.
+- **Results says who found what once,** in a card with the whole list. Listing
+  every player's articles under their name as well said it twice.
+- **Running out of time gets the finish splash,** because that is how nearly
+  every game of it ends. Only a player who found nothing goes straight to
+  Results.
+
+Rejected: a limit on clicks, which would have rewarded stopping early; using an
+article up when somebody reaches it, which would have made it about speed;
+"closest to the target when time runs out", because the game only knows whether
+a page links straight to the target, so most games would have been ties; and
+pointing out the links to listed articles, because spotting them is the game.
+
 ## Lost mode hands out starts from the server
 
 The browser setting the race up rolls a dozen well-linked pages; the server
@@ -45,6 +68,34 @@ where everyone started.
 
 Rejected: each browser rolling its own start. Two players would sometimes get
 the same page, and a refresh would move you somewhere new.
+
+## Rabbit is decided by one machine, and a catch beats getting home
+
+Issue #63. A catch depends on two players at once, so the machine that started
+the race decides and the others show what it says.
+
+- **A hunter standing on the target catches the rabbit there.** The issue had
+  the rabbit winning. The owner turned it round: walking onto any page a hunter
+  is on is being caught, and the target is no exception. Nobody is warned; it
+  can be seen in the racers list.
+- **Hunters see the page the rabbit is on and no more.** A trail of the last few
+  pages was drawn and turned down, because it would make the rabbit too easy to
+  follow. The play-by-play leaves the rabbit's moves out for the same reason.
+- **Where the rabbit is heading is a rule, off by default** (`show_target`).
+- **15 seconds of safety, 30 for whoever was just caught.** The issue said 45.
+- **Twenty minutes for the whole game**, unless it is cleared. A game could go
+  on for as long as people keep catching each other.
+- **The note floats over the page.** In the page, it pushed the text down and
+  let it up again six seconds later, in the middle of a sentence.
+- **A finished game stays finished.** A host that drops off the network for a
+  while comes back to find the others have ended it, and ends it too.
+- **Three ways of scoring were simulated.** 10 a catch and up to 10 articles a
+  turn let the best hunter win far more often than articles alone, and a fast
+  clicker no more than their share.
+- **Turned down: a rabbit with nowhere to go.** Clicking any link is quicker than
+  finding a particular one, so nobody would be caught.
+- **Known limit:** a rabbit who has clicked can still be caught on the old page
+  until the next has loaded. Anything else would let people hide by clicking.
 
 ## One click away means a link you could click
 
@@ -77,6 +128,16 @@ Wikipedia's random endpoint mostly returns stubs, and a page nothing links to
 is a page nobody can reach. The pool (`const POOL`) is hand-picked for heavy
 cross-linking, and other editions are reached through language links. The
 Obscure button exists for when you want the chaos anyway.
+
+## The clock stops while a page loads
+
+Time spent loading was always given back, but only once the page had arrived,
+so a slow page near a time limit could end the race before it opened. Now the
+clock stands still from the click until the page is there, in every mode. And
+a reload used to give back all the time spent on the current page, because the
+game only heard the clock when a page changed; it hears it every five seconds
+now. Both were small in a race and would have decided a game played against
+the clock (issue #62).
 
 ## Checkpoints: the list is the order
 
@@ -854,3 +915,44 @@ Each is something a desktop player has for free, so each was a handicap.
 - **Turned down: a strip of section names under the trail.** It keeps Contents in
   sight, but sixty sections in a sideways strip is slower than a list, and with
   every rule on the article would lose another line it needs.
+
+## The room screen watches, and is told only what it may show
+
+Issue #61. One screen on the wall for everybody, at `/display`.
+
+- **It has no seat.** Opening the game makes you a player, and a player who
+  never votes blocks the reveal for good. So it has a stream of its own.
+- **The server lists what the wall gets**, rather than removing what it
+  mustn't. A field added by a later mode stays off the wall until somebody
+  decides it belongs there.
+- **Where people are is shown when the race shows it.** The issue said never.
+  But everybody has it in their racers list already, so the race's own rule
+  decides here too. Where they have been, and "1 away", are never sent.
+- **Routes wait for the last player**, and "last" needed work. The server gave a
+  quiet browser 45 seconds, so a phone locked mid-race would have put the way
+  to the target on the wall while its owner was still playing. Mid-race it is
+  now five minutes for a phone and two for anything else.
+- **So the others can say somebody left.** More than half of them, and nobody
+  waits any longer, for the results or for the reveal. It takes nothing away:
+  the next click puts the player back in, and the routes come down again. A
+  rabbit voted out is replaced, or everyone would wait on a locked phone. The
+  button only shows once they have dropped off or you are done yourself.
+- **Arriving after the end lands on the results.** It used to start you in a
+  race everybody else had finished, and the QR code on the results screen did
+  that to whoever scanned it.
+- **The game magnified, not a second set of sizes.** Laid out small with the
+  ordinary tokens and scaled up, so it fits any screen and follows the standard.
+- **Cards during a race**, chosen over rows though rows line up better, because
+  they look better. **A total beside each result** rather than the standings
+  taking turns with it, so nothing on the wall moves but the replay.
+- **The replay is the timeline until somebody picks another**, and names each
+  player's page beside their light, since nobody can hover over a wall.
+- **There is no room to pick.** One server is one game. If it has a join code,
+  `/display` asks for that.
+- **The invite address is the one this machine reaches the world from.** The
+  list came out of a set, so the first could be a virtual machine's network,
+  which no phone can open.
+- **Known limits.** The clock is the wall's own: each player's leaves out page
+  loading, so they differ by a few seconds, and the finishing times are the ones
+  that count. The vote only reaches players on the same server. A copy of the
+  game elsewhere on the network that goes quiet is gone after 12 seconds.

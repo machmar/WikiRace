@@ -69,6 +69,13 @@ with them, does follow the standard.
   different", not "lost mode enabled".
 - Rules travel with the race, so every player plays the same game; the server
   enforces them, and the browser only repeats the check for a faster message.
+- **A new game mode has to think about the room screen** (`/display`, the TV
+  everyone in the room can see). Ask what the mode could show there that the
+  others can't, so the wall is part of the game rather than a scoreboard beside
+  it: Rabbit's chase, say, could be a good deal livelier than eight cards. And
+  ask what it must keep off: a new field stays off the wall until it is added to
+  `DISPLAY_RACE`, `DISPLAY_RESULT` or `DISPLAY_PLAYER` in `wikirace.py`, and a
+  target only one player may know has to be taken out by hand.
 - `ui.html` is one long file: edit it with anchored patch scripts that assert
   the anchor appears exactly once, rather than by line number.
 - Don't commit unless asked.

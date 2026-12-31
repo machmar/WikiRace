@@ -265,6 +265,85 @@
     border-radius: var(--r-card); padding: var(--s-5);
   }
 
+  /* ---------- the room screen ----------
+     The game's own pieces on a page of 853 by 480, which fitRoom magnifies to
+     fill the screen. So nothing here has a size of its own; what differs is
+     --fg-faint, too weak to read across a room, and widths of columns. */
+  #room {
+    --fg-faint: var(--fg-dim);
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    width: 853px; height: 480px; box-sizing: border-box; padding: var(--s-6);
+    font-size: var(--t-sm); overflow: hidden;
+  }
+  #room > section { height: 100%; display: grid; gap: var(--s-5); }
+  #room .card { min-width: 0; min-height: 0; overflow: hidden; box-sizing: border-box; }
+  #room h3 {
+    margin: 0 0 var(--s-2); font-size: var(--t-xs); text-transform: uppercase;
+    letter-spacing: .08em; color: var(--fg-dim);
+  }
+  #room .swatch { width: 6px; height: 16px; }
+  #room .nm { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #room .figs { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  #room .ok { color: var(--good-fg); }
+  .room-col { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; min-height: 0; }
+  #room-lobby { grid-template-columns: 300px 1fr 1fr; }
+  #room-lobby .row { font-size: var(--t-lg); }
+  #room-lobby .row small { font-size: var(--t-sm); }
+  .room-join { text-align: center; }
+  .room-join h1 { margin: 0; font-size: var(--t-2xl); line-height: 1.2; }
+  /* A QR code is dark on white whatever the theme, or phones won't read it. */
+  .room-qr { background: #fff; border-radius: var(--r-box); line-height: 0; }
+  .room-addr { font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; margin-top: var(--s-2); font-size: var(--t-xs); text-align: center; }
+  .room-join .room-addr { font-size: var(--t-xl); }
+  .room-join .room-addr.long { font-size: var(--t-sm); }
+  #room-race { grid-template-columns: minmax(0, 1fr) 176px; }
+  .room-route { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-weight: 600; }
+  .room-route .pill { font-size: var(--t-lg); }
+  .room-route.long .pill, #room-over .room-route .pill { font-size: var(--t-sm); }
+  /* A long route gives up the ends of its start and stops, never the target's. */
+  .room-route.long .pill:not(.end) { display: block; max-width: 29%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-route .stop { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-fg); }
+  .room-route .end { background: var(--good-bg); border-color: var(--good-line); color: var(--good-fg); }
+  .room-rules { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .room-rules .pill { font-size: var(--t-xs); padding: 0 var(--s-3); }
+  .room-cards { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--s-3); }
+  .room-cards .card { padding: var(--s-3) var(--s-4); display: flex; flex-direction: column; justify-content: space-between; line-height: 1.35; }
+  .room-cards .card.home { border-color: var(--good-line); }
+  .room-cards .hstack { flex-wrap: nowrap; }
+  .room-cards .nm { font-size: var(--t-lg); }
+  .room-cards .at { color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-tally { text-align: center; }
+  .room-tally .figs { font-size: var(--t-3xl); font-weight: 700; line-height: 1; }
+  .room-tally b { font-size: var(--t-xl); }
+  #room-over { grid-template: minmax(0, 1fr) auto / 262px minmax(0, 1fr); }
+  #room-order .r { display: grid; grid-template-columns: 20px 1fr 50px 28px 32px; gap: var(--s-2); align-items: center; line-height: 1.3; padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); }
+  #room-order .r:last-child { border: 0; }
+  #room-order .r .nm { font-size: var(--t-md); }
+  #room-order .r .nm.won { font-size: var(--t-lg); color: var(--fg); }
+  #room-order .r small { font-size: var(--t-xs); }
+  #room-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-3); }
+  #room-foot .awards { flex: 1; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  #room-foot .award { padding: var(--s-3) var(--s-4); }
+  #room-foot .award .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #room-foot .room-qr { width: 62px; flex: none; }
+  #room-foot .room-addr { width: 80px; text-align: left; margin: 0; }
+  /* The game's own replay, without what only a hand could use. Its views and
+     its play button come back when somebody at the machine points at it. */
+  #room-replay { position: relative; padding: var(--s-3) var(--s-4); }
+  #room-replay .room-route { flex-wrap: nowrap; height: 28px; margin-bottom: var(--s-2); padding-right: 80px; }
+  #room-replay .room-route .pill { min-width: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #room-replay #replay-pane { padding: 0; margin: 0; max-width: none; }
+  #room-replay :is(.hub-h2, .race-name, .rp-places, .rp-note, .rm-caption, #rp-mode-note, .rm-tools, .rm-hint) { display: none; }
+  #room-replay .rm-screen { position: static; border: 0; border-radius: 0; overflow: visible; background: none; --dg-bg: var(--bg-2); }
+  #room-replay .rp-tl { padding: 0; }
+  #room-replay .rm-map { height: 300px; }
+  #room-replay .rp-ctl { left: auto; right: var(--s-4); top: var(--s-3); padding: 0; border: 0; background: none; backdrop-filter: none; }
+  #room-replay .rp-ctl .rp-pp { width: 28px; height: 28px; }
+  #room-replay .rp-clock { font-size: var(--t-xl); font-weight: 700; color: var(--fg); min-width: 0; }
+  #room-replay .rm-bar { position: absolute; z-index: 5; left: var(--s-4); bottom: var(--s-3); margin: 0; font-size: var(--t-xs); background: var(--bg-2); }
+  #room-replay :is(.rm-bar, .rp-pp) { opacity: 0; transition: opacity var(--m-base); }
+  #room-replay:is(:hover, :focus-within) :is(.rm-bar, .rp-pp) { opacity: 1; }
+
   /* Our own dropdown. A native <select> pops its list directly over the
      pointer, so the mouseup that ends the opening click can land on an option
      and choose it before you've seen the list. This one opens below the
@@ -399,6 +478,9 @@
     border-color: var(--good-line); background: var(--good-bg); color: var(--good-fg);
     white-space: normal; max-width: 45%;
   }
+  /* Not somewhere to go but somebody to catch. */
+  #goal .chip.target.hunt { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); }
+  .safe { flex: none; font-size: var(--t-xs); color: var(--fg-dim); white-space: nowrap; }
   .arrow { color: var(--fg-faint); }
 
   /* A round knob sliding along a three-slot track. The knob is one element
@@ -627,11 +709,17 @@
   .racer.done .nm { color: var(--good); }
   .racer.gone .nm { color: var(--fg-faint); }
   .racer.near .nm { color: var(--bad); font-weight: 700; }
+  .racer .ask-out { display: block; margin-top: var(--s-1); padding: var(--s-1) var(--s-3); }
   .racer .pip.cp {
     margin-left: var(--s-2); font-size: var(--t-xs); font-weight: 700; letter-spacing: .04em;
     padding: 1px var(--s-2); border-radius: var(--r-pill); vertical-align: 1px;
     background: var(--bg-3); border: 1px solid var(--line); color: var(--fg);
     font-family: var(--mono);
+  }
+  /* A Pill, set as small as the checkpoint count beside a name. */
+  .racer .pip.rab {
+    margin-left: var(--s-2); font-size: var(--t-xs); padding: 1px var(--s-2); border-radius: var(--r-pill);
+    background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-fg);
   }
   .racer .pip.cp.all { border-color: var(--line-strong); color: var(--fg-strong); background: var(--line-strong); }
 
@@ -746,8 +834,13 @@
     color: var(--warn-fg); background: var(--warn-bg); border: 1px solid var(--warn-line);
     border-radius: 6px; padding: 5px 9px;
   }
+  .pv-run { position: absolute; width: 32px; height: 40px; border: 1px solid var(--fg-faint); border-radius: 3px; padding: 6px 5px; display: flex; flex-direction: column; gap: 4px; }
+  .pv-run.lead { border: 2px solid var(--fg); }
   .pv-grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px; background: var(--line); }
   .pv-cell { background: var(--bg-2); padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .pv-list { gap: 9px; }
+  .pv-list .pv-t { font-size: 11px; }
+  .pv-list .hit { color: var(--good-fg); }
   .pv-t { font: 700 9.5px/1.1 system-ui, sans-serif; color: var(--fg); white-space: nowrap; }
   @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
     .modes { grid-template-columns: 1fr; }
@@ -869,6 +962,12 @@
     box-shadow: var(--el-lift); opacity: 0; transition: opacity var(--m-base);
   }
   #toast.show { opacity: 1; }
+  /* The other Note that floats: it turns your job round in the middle of a
+     sentence, so it lies over the page rather than pushing the text along. */
+  #turn-note {
+    position: absolute; top: var(--s-8); left: 50%; transform: translateX(-50%); z-index: 60; pointer-events: none;
+    width: max-content; max-width: calc(100% - var(--s-8)); font-size: var(--t-md); box-shadow: var(--el-lift);
+  }
 
   .spinner {
     width: 26px; height: 26px; border: 3px solid var(--line);
@@ -1255,6 +1354,15 @@
   .cp { color: var(--fg-dim); }
   .cp .mark { font-size: var(--t-xs); }
   .cp.hit { border-color: var(--good-line); background: var(--good-bg); color: var(--good-fg); }
+  /* Scavenger's list: what is still to find is what you read it for, so that
+     is the bright part. */
+  .hunt-list { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .hunt-list .cp:not(.hit) { color: var(--fg); }
+  #hunt-n { float: right; font-family: var(--mono); letter-spacing: 0; color: var(--good-fg); }
+  .hunt-swap { min-height: 0; }
+  .hunt-who { columns: 2; column-gap: var(--s-7); }
+  .hunt-who .row { break-inside: avoid; justify-content: space-between; }
+  .hunt-who .who { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--s-3); font-size: var(--t-xs); font-weight: 600; }
   .cp.goal { border-style: dashed; }
   .cp.goal.hit { border-style: solid; }
 
@@ -1436,6 +1544,7 @@
 
   /* ---- replay: one clock for the timeline and every map ---- */
   .rp-frame { position: relative; }
+  .turn-at { margin-left: auto; font-family: var(--mono); color: var(--fg-dim); }
   .rp-ctl {
     position: absolute; left: 10px; top: 10px; z-index: 4;
     display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-5) var(--s-1) var(--s-1);
@@ -1549,7 +1658,7 @@
      press away here, and the button that opens it is there whenever the rule is.
 
      Last in the sheet, so that it wins over the rules it changes. */
-  .ph-only, #btn-menu, #btn-toc, #btn-find, #findbar, #miniplayers, #scrim { display: none; }
+  .ph-only, #btn-menu, #btn-list, #btn-toc, #btn-find, #findbar, #miniplayers, #scrim { display: none; }
 
   @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
     /* Every text size is a step up: the same words, held at arm's length. The
@@ -1621,6 +1730,15 @@
       font-size: var(--t-md); font-weight: 600; line-height: 1.3;
     }
     #goal > .chip.target::before { content: "→ "; font-weight: 400; }
+    #goal > .chip.role { display: none; }
+    #goal > .chip.role ~ .target::before { content: "🐇 → "; }
+    #goal > .chip.hunt::before { content: none; }
+    #goal > .safe { grid-area: 2 / 1 / auto / -1; }
+    #goal > .chip.hunt-goal::before { content: none; }
+    .hunt-who { columns: 1; }
+    #rl-kind { overflow-x: auto; }          /* more games than fit across */
+    #rl-kind button { flex: 1 0 auto; }
+    .hunt-swap { min-height: 36px; border-radius: var(--r-pill); }   /* the one Pill height there is to press */
     #goal > .cps {
       grid-area: 2 / 2 / auto / -1; align-items: center; gap: var(--s-2); min-width: 0;
       overscroll-behavior-x: contain;
@@ -1670,14 +1788,15 @@
     #side > .side-sec:nth-child(n + 3):not(#theme-sec) { order: 2; }
     /* A list that scrolls inside a drawer that scrolls catches the thumb. */
     #rules, #ticker, #feed { max-height: none; }
-    #toc-panel {
+    #toc-panel, #hunt {
       position: fixed; left: 0; right: var(--dock-w); bottom: var(--dock-h); z-index: 80;
       width: auto; max-height: 70%; padding: var(--s-5) 0; overscroll-behavior: contain;
       border-right: 0; border-top: 1px solid var(--line); border-radius: var(--r-panel) var(--r-panel) 0 0;
       transform: translateY(110%); visibility: hidden;
       transition: transform var(--m-base) var(--e-out), visibility var(--m-base);
     }
-    #toc-panel.open { transform: none; visibility: visible; box-shadow: var(--el-float); }
+    #hunt { padding: var(--s-5); background: var(--bg-2); }
+    :is(#toc-panel, #hunt).open { transform: none; visibility: visible; box-shadow: var(--el-float); }
     #toc-panel a { padding-top: var(--s-4); padding-bottom: var(--s-4); font-size: var(--t-md); }
     #toc-panel a.lv4 { font-size: var(--t-sm); }
 
@@ -1753,6 +1872,7 @@
     /* The strip beside the racers, which a phone keeps in the drawer: this is
        the moment to read what the race allows. */
     .cd-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1); margin-top: var(--s-6); }
+    #turn-note { position: fixed; top: auto; bottom: calc(var(--s-9) + var(--s-6)); }
     #toast { position: fixed; bottom: calc(var(--s-9) + var(--s-6)); z-index: 160; width: max-content; max-width: calc(100% - var(--s-8)); }
     #peek-scrim:not([hidden]) { padding: 0; }
     #peek-sheet { border: 0; border-radius: 0; }
@@ -1801,7 +1921,7 @@
     #goal > .cpcount { grid-area: 1 / 2; }
     #goal > .cps { grid-area: 1 / 3; }
     #hud { grid-area: 1 / 4; }
-    #toc-panel { left: auto; top: 0; width: min(360px, 60vw); max-height: none; border-radius: 0; }
+    #toc-panel, #hunt { left: auto; top: 0; width: min(360px, 60vw); max-height: none; border-radius: 0; }
     .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #countdown { font-size: 72px; }      /* the big moment, at the height there is */
     .cd-rules { margin-top: var(--s-4); }
@@ -1814,6 +1934,17 @@
 </style>
 </head>
 <body data-stage="lobby">
+
+<!-- The room screen: /display, which plays no part in the game. -->
+<div id="room" hidden>
+  <section id="room-lobby"></section>
+  <section id="room-race" hidden></section>
+  <section id="room-over" hidden>
+    <div class="card" id="room-order"></div>
+    <div class="card" id="room-replay"><div class="room-route" id="room-route"></div></div>
+    <div id="room-foot"></div>
+  </section>
+</div>
 
 <div id="app">
   <div id="topbar">
@@ -1828,7 +1959,7 @@
 
     <div id="hud">
       <div class="stat"><div class="v" id="hud-time">—</div><div class="k" id="hud-time-label">time</div></div>
-      <div class="stat"><div class="v" id="hud-clicks">—</div><div class="k">clicks</div></div>
+      <div class="stat"><div class="v" id="hud-clicks">—</div><div class="k" id="hud-clicks-label">clicks</div></div>
     </div>
 
     <div class="hstack" id="dock">
@@ -1842,6 +1973,7 @@
       <button id="btn-back" disabled><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12"/></svg><span><span class="wide-only">← </span>Back</span></button>
       <button id="btn-toc" aria-expanded="false" aria-controls="toc-panel" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h.01M5 3.5h9M2 8h.01M5 8h9M2 12.500h.01M5 12.500h9"/></svg>Contents</button>
       <button id="btn-find" aria-expanded="false" aria-controls="findbar" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.500 7a4.500 4.500 0 1 1-9 0 4.500 4.500 0 0 1 9 0zM10.300 10.300 14 14"/></svg>Find</button>
+      <button id="btn-list" aria-expanded="false" aria-controls="hunt" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4l1.500 1.500L6 3M8 4.500h6M2 10.500l1.500 1.500L6 9.500M8 11h6"/></svg><span></span></button>
       <button id="btn-peek" hidden>Reveal target?</button>
       <button id="btn-giveup" class="danger" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14.500v-13M3 2.500h9.500l-2 3 2 3H3"/></svg>Give up</button>
       <button id="btn-new" class="primary">Set up race</button>
@@ -1944,6 +2076,7 @@
 
         <div class="lobby-actions">
           <button id="lobby-start" class="primary big">Set up a race</button>
+          <button id="lobby-display" class="ghost big" title="A screen for a TV or projector: how to join, how the race is going, and the results">Open the room screen</button>
         </div>
       </div>
     </div>
@@ -2008,7 +2141,7 @@
           <p class="hub-sub" id="rl-sub"></p>
           <div class="rl-filters">
             <div class="seg" id="rl-kind">
-              <button data-k="" class="on">Every game</button><button data-k="classic">Classic</button><button data-k="advanced">Advanced</button><button data-k="lost">Lost</button>
+              <button data-k="" class="on">Every game</button><button data-k="classic">Classic</button><button data-k="advanced">Advanced</button><button data-k="lost">Lost</button><button data-k="scavenger">Scavenger</button><button data-k="rabbit">Rabbit</button>
             </div>
             <div class="rl-who" id="rl-who"></div>
             <input type="text" id="rl-find" autocomplete="off" placeholder="Find a page: start, target or stop">
@@ -2036,6 +2169,7 @@
     </div>
 
     <div id="toast"></div>
+    <div id="turn-note" class="note good" role="status" hidden></div>
   </div>
 
   <div id="scrim" hidden></div>
@@ -2043,6 +2177,8 @@
   <button type="button" id="reveal-tip" class="tip" hidden></button>
 
   <div id="side">
+    <!-- What there is to find in Scavenger. A phone has it as a sheet. -->
+    <div class="side-sec" id="hunt" hidden><h3>To find <span id="hunt-n"></span></h3><div class="hunt-list"></div></div>
     <div class="side-sec">
       <h3>You</h3>
       <div class="hstack">
@@ -2109,9 +2245,11 @@ const S = {
   targetCanon: null,       // canonical target title, lowercased
   current: null,           // canonical title we're on
   path: [],                // trail of canonical titles
+  found: [],               // what's found off Scavenger's list: { title, t }
   stepTimes: [],           // when each step happened, on the fair clock
   clicks: 0,
   startedAt: null,         // performance.now() at go
+  loadStart: 0,            // when the page now loading was asked for
   loadMs: 0,               // time spent waiting on Wikipedia, excluded from the clock
   finalElapsed: null,      // frozen clock once we're done
   running: false,
@@ -2121,6 +2259,12 @@ const S = {
   lang: "en",              // edition this race is played on
   badPrefixes: null,       // namespace prefixes that don't count as articles
   proximity: null,         // article -> promise of "does this link to the target?"
+  game: null,              // a rabbit game's clock, as last heard from the server
+  goal: null,              // the target picked for our turn as the rabbit
+  turns: 0,                // rabbit turns already announced
+  trail: [],               // where Back leads in a rabbit game, whose route only ever grows
+  noteUntil: 0,            // when "you're the rabbit now" has been up long enough
+  noteLead: "",
   nearSet: null,           // articles confirmed to be one click from it
 };
 
@@ -2128,6 +2272,8 @@ const $ = (id) => document.getElementById(id);
 
 /* The stylesheet's idea of a phone, word for word, for the few things a
    stylesheet can't do. */
+/* This page is also the room screen, which only watches. */
+const DISPLAY = location.pathname === "/display";
 const PHONE = matchMedia("(max-width: 760px), (pointer: coarse) and (max-height: 500px)");
 
 /* Snapshots arrive several times a second and mostly say the same thing.
@@ -2159,6 +2305,9 @@ function fmtTime(sec) {
   const m = Math.floor(sec / 60), s = sec % 60;
   return m + ":" + s.toFixed(1).padStart(4, "0");
 }
+
+/* The same without the tenths, for a moment rather than a result. */
+const clockAt = (sec) => fmtTime(Math.floor(sec)).slice(0, -2);
 
 function toast(msg, ms = 2000) {
   const t = $("toast");
@@ -2428,6 +2577,30 @@ async function lostStarts(lang, target, stops, banHubs) {
   return out.slice(0, 12);
 }
 
+/* Well-known articles for a game that hands out a list: `n` of them from the
+   same pool, under the titles this edition really uses, because a redirect is
+   a page nobody can be on. Fewer than `n` if a small edition runs out. */
+async function huntList(lang, start, banHubs, n) {
+  const banned = banHubs ? await bannedSet(lang) : new Set();
+  const bag = pickFromPool(POOL.length), out = new Map();
+  while (out.size < n && bag.length) {
+    let titles = bag.splice(0, 50);          // the most one request may ask about
+    if (lang !== "en") {
+      const d = await wiki({ action: "query", titles: titles.join("|"), redirects: "1",
+                             prop: "langlinks", lllang: lang, lllimit: "500" }, "en");
+      titles = Object.values(d?.query?.pages || {}).flatMap(p => (p.langlinks || []).map(l => l["*"]));
+      if (!titles.length) continue;
+    }
+    const d = await wiki({ action: "query", titles: titles.join("|"), redirects: "1" }, lang);
+    // Answers come oldest page first, so shuffled, or the same ones would always make the cut.
+    for (const p of Object.values(d?.query?.pages || {}).sort(() => Math.random() - 0.5)) {
+      const key = norm(p.title);
+      if (p.missing === undefined && key !== norm(start) && !banned.has(key)) out.set(key, p.title);
+    }
+  }
+  return [...out.values()].slice(0, n);
+}
+
 /* Where this player starts: the race's start, or in a lost race a page of
    their own, handed out by the server so a reload lands on the same one. */
 async function myStartPage(race) {
@@ -2579,7 +2752,7 @@ $("article").addEventListener("click", (ev) => {
 async function navigate(title, countsAsClick) {
   if (S.loading) return;
   S.loading = true;
-  const loadStart = performance.now();
+  S.loadStart = performance.now();
   $("article").innerHTML = '<div class="spinner"></div>';
   try {
     const { title: canon, html } = await cachedPage(title, S.lang);
@@ -2589,8 +2762,14 @@ async function navigate(title, countsAsClick) {
       const newStop = stops.some(c => norm(c) === norm(canon)) && !S.path.some(t => norm(t) === norm(canon));
       S.clicks++;
       S.path.push(canon);
+      S.trail.push(canon);
       if (newStop) celebrateCheckpoint(canon, stops);
       S.stepTimes.push(round1(elapsed()));   // when, on the fair clock
+      if (hunted(S.race).some(t => norm(t) === norm(canon)) && !isFound(canon)) {
+        S.found.push({ title: canon, t: round1(elapsed()) });
+        // The last one gets the splash instead.
+        if (S.found.length < hunted(S.race).length) toast(S.found.length + " of " + hunted(S.race).length + ": " + canon);
+      }
     }
     showArticle(canon, html);
     renderCrumbs();
@@ -2598,7 +2777,7 @@ async function navigate(title, countsAsClick) {
     renderToc();
     renderCompany(S.snap);
     reportProgress();
-    if (norm(canon) === S.targetCanon) win();
+    if (norm(canon) === S.targetCanon || (S.found.length && S.found.length === hunted(S.race).length)) win();
   } catch (e) {
     $("article").innerHTML =
       '<div style="text-align:center;padding:60px;color:var(--fg-dim)">' +
@@ -2611,7 +2790,7 @@ async function navigate(title, countsAsClick) {
     toast("Load failed — check your connection");
   } finally {
     S.loading = false;
-    S.loadMs += performance.now() - loadStart;   // the clock ignores loading
+    S.loadMs += performance.now() - S.loadStart;   // the clock ignores loading
     updateHud();
   }
 }
@@ -2697,8 +2876,11 @@ function renderCrumbs() {
    nothing. What's measured is the thinking, not the bandwidth. */
 function elapsed() {
   if (S.done && S.finalElapsed != null) return S.finalElapsed;
+  // One clock for everybody, or a catch would fall at two different times in two routes.
+  if (isRabbit(S.race)) return !S.game ? 0 : S.game.secs + (S.game.going ? (performance.now() - S.game.at) / 1000 : 0);
   if (S.startedAt == null) return 0;
-  return Math.max(0, performance.now() - S.startedAt - S.loadMs) / 1000;
+  // Stopped at the click while a page loads, or a slow one could run the time out.
+  return Math.max(0, (S.loading ? S.loadStart : performance.now()) - S.startedAt - S.loadMs) / 1000;
 }
 
 function timeLimit() {
@@ -2707,17 +2889,20 @@ function timeLimit() {
 
 function updateHud() {
   const live = S.running || S.done;
-  setText($("hud-clicks"), live ? S.clicks : "—");
+  const hunt = isRabbit(S.race) && S.snap ? S.race : null;
+  setText($("hud-clicks"), !live ? "—" : hunt ? rabbitPoints(hunt, S.snap.me.id) : S.clicks);
+  setText($("hud-clicks-label"), hunt ? "points" : "clicks");
 
   const lim = timeLimit();
   const label = $("hud-time-label");
   const clock = $("hud-time");
-  if (live && lim) {
-    const left = Math.max(0, lim - elapsed());
+  const turn = hunt && S.game && S.running ? hunt.turn_limit + S.game.ran - elapsed() : Infinity;
+  if (live && (lim || turn < Infinity)) {
+    const left = Math.max(0, Math.min(turn, (lim || Infinity) - elapsed()));
     setText(clock, fmtTime(left));
     const col = left <= 30 ? "var(--bad)" : "";
     if (clock.style.color !== col) clock.style.color = col;
-    setText(label, "left");
+    setText(label, left === turn ? "turn left" : "left");
   } else {
     setText(clock, live ? fmtTime(elapsed()) : "—");
     if (clock.style.color) clock.style.color = "";
@@ -2725,9 +2910,9 @@ function updateHud() {
   }
 
   const back = $("btn-back");
-  const backAllowed = !S.race || S.race.allow_back !== false;
+  const backAllowed = !S.race || S.race.allow_back !== false && !amRabbit();
   setFlag(back, "hidden", !backAllowed);
-  setFlag(back, "disabled", !S.running || S.path.length < 2 || S.loading);
+  setFlag(back, "disabled", !S.running || backTrail().length < 2 || S.loading);
   const findable = S.running && !!S.race && S.race.allow_find !== false;
   setFlag($("btn-find"), "hidden", !findable);
   if (!findable && !$("findbar").hidden) closeFind();
@@ -2846,8 +3031,15 @@ setInterval(() => {
   if (!S.running) return;
   updateHud();
   const lim = timeLimit();
-  if (lim && elapsed() >= lim) outOfTime();
+  // A rabbit game's clock is kept by whoever started it, and ends for everyone at once.
+  if (lim && S.race.kind !== "rabbit" && elapsed() >= lim) outOfTime();
 }, 100);
+
+/* The game only hears the time when a page changes, so a reload would hand back
+   everything spent on this one. */
+setInterval(() => {
+  if (S.running) post("/clock", { race_id: S.raceId, elapsed: elapsed() });
+}, 5000);
 
 let reportTimer = null;
 function reportProgress() {
@@ -2855,7 +3047,7 @@ function reportProgress() {
   reportTimer = setTimeout(async () => {
     const res = await post("/progress", {
       race_id: S.raceId, article: S.current, clicks: S.clicks, path: S.path,
-      times: S.stepTimes, elapsed: elapsed(),
+      times: S.stepTimes, elapsed: elapsed(), found: S.found, goal: S.goal,
     });
     // Somebody is already racing under this name - on another device, or
     // another person entirely. One name, one runner, so pick another to join.
@@ -2867,6 +3059,7 @@ async function showGoal(race) {
   S.raceId = race.race_id;
   S.race = race;
   S.lang = race.lang || "en";
+  S.game = S.goal = null; S.turns = (race.turns || []).length; S.noteUntil = 0;
 
   // Every view of an article - racing, spectating, the revealed target - is
   // styled from one place, so one flag on the body settles all of them.
@@ -2882,8 +3075,8 @@ async function showGoal(race) {
   S.nearSet = new Set();
 
   // Resolve the target through redirects so "USA" and "United States" match.
-  S.targetCanon = norm(race.target);
-  try {
+  S.targetCanon = noTarget(race) ? null : norm(race.target);
+  if (S.targetCanon) try {
     const canon = await canonicalTitle(race.target, S.lang);
     if (canon) S.targetCanon = norm(canon);
   } catch (e) { /* fall back to the literal title */ }
@@ -2917,7 +3110,9 @@ async function bannedSet(lang) {
    yes is checked against the page as this race actually draws it. A page we
    couldn't read is one we say nothing about, rather than shouting on a guess. */
 async function isOneAway(article, target, lang) {
-  const key = norm(article);
+  if (!target) return false;
+  // Only a rabbit asks about more than one target.
+  const key = norm(article) + (S.race && S.race.target ? "" : "|" + norm(target));
   if (S.proximity && S.proximity.has(key)) return S.proximity.get(key);
   const job = (async () => {
     try {
@@ -2964,12 +3159,14 @@ async function linkIsOnScreen(article, target, lang) {
 /* The whole route lives on one line: where you started, every stop you owe,
    and where you're going. Checkpoints tick over in place as you reach them. */
 function renderGoalBar(race) {
+  renderHunt(race);
   const bar = $("goal");
   if (!race) {
-    bar.innerHTML = '<span class="muted tiny" id="goal-idle">' +
-      "no race yet — set one up, or wait for someone else</span>";
+    setHTML(bar, '<span class="muted tiny" id="goal-idle">' +
+      "no race yet — set one up, or wait for someone else</span>");
     return;
   }
+  if (isRabbit(race) && race.rabbit) { setHTML(bar, rabbitGoal(race)); return; }
   const stops = raceCheckpoints(race);
   const visited = new Set(S.path.map(norm));
   const done = stops.filter(c => visited.has(norm(c))).length;
@@ -2991,9 +3188,11 @@ function renderGoalBar(race) {
       done + "/" + stops.length + "</span>";
   }
 
-  html += '<span class="arrow">→</span>' +
+  if (!noTarget(race)) html += '<span class="arrow">→</span>' +
           '<span class="pill chip target">' + esc(race.target) + "</span>";
-  bar.innerHTML = html;
+  if (hunted(race).length) html += '<span class="pill chip target hunt-goal">' +
+    S.found.length + " of " + hunted(race).length + " found</span>";
+  setHTML(bar, html);
   // On a phone the stops scroll in a strip, so bring the next one owed into it.
   const next = PHONE.matches && bar.querySelector(".cp:not(.hit)");
   if (next) next.parentNode.scrollLeft = next.offsetLeft - next.parentNode.offsetLeft;
@@ -3077,6 +3276,33 @@ function raceCheckpoints(race) {
   return race.checkpoint ? [race.checkpoint] : [];
 }
 
+/* Games against the clock, where everyone shares a start and nobody has a target. */
+const noTarget = (race) => !!race && ["scavenger", "rabbit"].includes(race.kind);
+
+/* The articles to find in Scavenger; empty in any other game. */
+const hunted = (race) => (race && race.list) || [];
+const isFound = (title) => S.found.some(f => norm(f.title) === norm(title));
+const articles = (n) => n + (n === 1 ? " article" : " articles");
+
+/* Scavenger's list, ticked off as you go. Nothing to press, and the links in the
+   article are not pointed out: spotting them is the game. */
+function renderHunt(race) {
+  const list = hunted(race), off = !list.length || stageMode !== "race";
+  setFlag($("hunt"), "hidden", off);
+  setFlag($("btn-list"), "hidden", off);
+  if (off) { setList(false); return; }
+  const n = S.found.length + "/" + list.length;
+  setText($("hunt-n"), n);
+  setText($("btn-list").lastElementChild, "List " + n);
+  setHTML($("hunt").querySelector(".hunt-list"), list.map(t =>
+    '<span class="pill cp' + (isFound(t) ? " hit" : "") + '"><span class="mark" aria-label="' +
+    (isFound(t) ? 'found">✓' : 'to find">○') + "</span>" + esc(t) + "</span>").join(""));
+}
+
+/* What decides a race. A mode with its own idea of winning says so in MODES. */
+const winsBy = (race) => (MODES.find(m => m.id === race.kind) || {}).wins ||
+  (raceMode(race) === "clicks" ? "fewest clicks" : "fastest time");
+
 function raceMode(race) {
   return race && race.mode === "clicks" ? "clicks" : "time";
 }
@@ -3104,12 +3330,18 @@ function raceRules(race) {
     if (n) item.hard = "+" + n * scoring.step + "%";
   };
 
-  const clicks = raceMode(race) === "clicks";
-  add("Who wins", clicks ? "Fewest clicks wins" : "Fastest time wins",
-      clicks ? "fewest clicks wins" : "fastest time wins");
+  const wins = winsBy(race) + " wins";
+  add("Who wins", wins.charAt(0).toUpperCase() + wins.slice(1), wins);
   if (race.time_limit) {
     const min = Math.round(race.time_limit / 60);
-    hard(add("Who wins", min + (min === 1 ? " minute" : " minutes") + " to finish", min + " min limit"), "time_limit");
+    hard(add("Who wins", min + (min === 1 ? " minute" : " minutes") + (noTarget(race) ? "" : " to finish"), min + " min limit"), "time_limit");
+  }
+
+  if (isRabbit(race)) {
+    const min = Math.round(race.turn_limit / 60);
+    add("Who wins", min + (min === 1 ? " minute" : " minutes") + " for each rabbit", min + " min a turn");
+    add("Allowed", race.show_target ? "Hunters see where the rabbit is heading" : "Only the rabbit knows where it is heading",
+        race.show_target && "destination shown");
   }
 
   const lang = (LANGS.find(l => l[0] === race.lang) || ["", race.lang || "en"])[1];
@@ -3123,6 +3355,7 @@ function raceRules(race) {
     const order = orderPhrase(stops, slots);
     if (order) hard(add("Route", order.charAt(0).toUpperCase() + order.slice(1)), "order");
   }
+  if (hunted(race).length) add("Route", articles(hunted(race).length) + " to find, in any order", hunted(race).length + " to find");
   if (race.ban_hubs) hard(add("Route", "Hub pages off-limits", "no hub pages"), "no_hubs");
 
   const hidden = race.show_positions === false, noBack = race.allow_back === false;
@@ -3130,7 +3363,8 @@ function raceRules(race) {
   hard(add("Allowed", noBack ? "No going back" : "Back button allowed", noBack ? "no going back" : "back allowed"), "no_back");
   hard(add("Allowed", race.allow_find === false ? "No find on page" : "Find on page allowed",
       race.allow_find === false && "no find on page"), "no_find");
-  if (race.peek) add("Allowed", "Target opened by a vote", "target revealed");
+  if (noTarget(race)) { /* nothing to reveal */ }
+  else if (race.peek) add("Allowed", "Target opened by a vote", "target revealed");
   else if (race.allow_peek === false) hard(add("Allowed", "Target hidden the whole race", "target stays hidden"), "no_reveal");
   else add("Allowed", "Target could be opened by a vote");
   hard(add("Allowed", allowTables(race) ? "Tables of links shown" : "Tables of links hidden",
@@ -3158,17 +3392,19 @@ function raceRules(race) {
   return groups;
 }
 
+const rulePills = race => [raceKind(race)].concat(...raceRules(race).map(g => g.items.flatMap(it => it.pills)));
+
 function renderRules(race) {
   const host = $("rules");
   if (!race) { setHTML(host, ""); return; }
-  const bits = [raceKind(race)].concat(...raceRules(race).map(g => g.items.flatMap(it => it.pills)));
+  const bits = rulePills(race);
   setHTML(host, bits.map(b => '<span class="pill rule">' + esc(b) + "</span>").join(""));
 }
 
 /* A race's name, the way a player would say it: the mode, then the route.
    A lost race had no shared start to name, so it is just where everyone
    was going. */
-const raceRoute = (race) => race.lost ? "→ " + race.target : race.start + " → " + race.target;
+const raceRoute = (race) => noTarget(race) ? "from " + race.start : race.lost ? "→ " + race.target : race.start + " → " + race.target;
 const raceTitle = (race) => raceKind(race) + " · " + raceRoute(race);
 
 /* Which race name has its rules open, by where it is drawn. Results is
@@ -3216,14 +3452,16 @@ function setRaceRulesOpen(where) {
    already finished. Only the fresh one gets a countdown and a zeroed clock. */
 async function enterRace(race, myRun) {
   const mine = myRun && myRun.race_id === race.race_id ? myRun : null;
+  S.found = ((mine && mine.found) || []).slice();
   await showGoal(race);
 
-  if (mine && mine.done) {
-    S.clicks = mine.clicks || 0;
-    S.path = (mine.path || []).slice();
+  if ((mine && mine.done) || race.over) {
+    const run = mine || {};                 // somebody arriving after a rabbit game has none
+    S.clicks = run.clicks || 0;
+    S.path = (run.path || []).slice();
     S.done = true; S.running = false; S.loadMs = 0;
-    S.finalElapsed = mine.elapsed || 0;
-    S.stepTimes = (mine.times || []).slice();
+    S.finalElapsed = run.elapsed || 0;
+    S.stepTimes = (run.times || []).slice();
     $("btn-giveup").hidden = true;
     // showGoal drew the goal bar before the path was back, and nothing else
     // redraws it once the race is over for you.
@@ -3237,6 +3475,8 @@ async function enterRace(race, myRun) {
     // so refreshing the page isn't a way to reset your time.
     S.clicks = mine.clicks || 0;
     S.path = (mine.path || []).slice();
+    S.trail = S.path.slice();
+    S.stepTimes = (mine.times || []).slice();
     S.done = false; S.finalElapsed = null; S.running = true;
     // Resume from the reported race clock, not wall time: with loading excluded
     // the two differ, and the race clock is the one that counts.
@@ -3278,6 +3518,7 @@ async function enterRace(race, myRun) {
 
   await navigate(startPage, false);
   S.path = [S.current || startPage];
+  S.trail = S.path.slice();
   S.stepTimes = [round1(elapsed())];
   renderCrumbs();
   reportProgress();
@@ -3307,16 +3548,23 @@ function servePenalty(seconds) {
   });
 }
 
+// A little longer when find is off, so there's time to read the notice
+// and actually close the bar.
+const countFrom = race => race.allow_find === false ? 5 : 3;
+
 function countdown(race, startPage) {
   return new Promise(resolve => {
-    // A little longer when find is off, so there's time to read the notice
-    // and actually close the bar.
-    const from = race.allow_find === false ? 5 : 3;
+    const from = countFrom(race);
     const ov = document.createElement("div");
     ov.className = "overlay";
     ov.innerHTML =
       '<div class="cd-wrap">' +
-      '<div class="goal-big">' + esc(startLabel(race, startPage)) + ' &nbsp;→&nbsp; <b>' + esc(race.target) + "</b></div>" +
+      '<div class="goal-big">' + (noTarget(race) ? "<b>" + esc(race.start) + "</b></div>" +
+        '<div class="cd-lost">' + (race.rabbit ? (race.rabbit.id === S.snap.me.id ? "You're the rabbit — run!"
+          : esc(race.rabbit.name) + " is the rabbit — catch them!")
+          : esc(hunted(race).length ? articles(hunted(race).length) + " to find, in any order"
+          : (MODES.find(m => m.id === race.kind) || { blurb: "" }).blurb)) + "</div>"
+        : esc(startLabel(race, startPage)) + ' &nbsp;→&nbsp; <b>' + esc(race.target) + "</b></div>") +
       (race.lost ? '<div class="cd-lost">You\'re lost — everyone starts somewhere different</div>' : "") +
       '<div id="countdown">' + from + "</div>" +
       '<div class="muted tiny">only in-article links count</div>' +
@@ -3370,7 +3618,7 @@ async function win() {
   updateHud();
   const race = S.raceId;
   const res = await postSurely("/finish", { elapsed: secs, clicks: S.clicks,
-                                            path: S.path, times: S.stepTimes });
+                                            path: S.path, times: S.stepTimes, found: S.found });
   if (S.raceId !== race) return;          // a new race began before the game answered
   if (res && res.ok === false) {
     // The game refused the win, so put the player back in the race rather
@@ -3393,6 +3641,100 @@ async function win() {
   celebrateFinish(secs);
 }
 
+/* ------------------------------------------------------------------ *
+ * Rabbit
+ *
+ * The server decides everything: who runs, who was caught, when it is over.
+ * The page says where it is, picks the target when it is its turn - only a
+ * browser can tell whether one is a click away - and draws what it hears.
+ * ------------------------------------------------------------------ */
+const isRabbit = (race) => !!race && race.kind === "rabbit";
+const amRabbit = () => isRabbit(S.race) && !!S.race.rabbit && !!S.snap && S.race.rabbit.id === S.snap.me.id;
+const rabbitPoints = (race, id) => ((race.tally || {})[id] || { points: 0 }).points;
+/* What Back steps through. A rabbit game keeps every page in the route, or the
+   page somebody was caught on could be taken back out of the replay. */
+const backTrail = () => isRabbit(S.race) ? S.trail : S.path;
+
+function rabbitSafe(snap) {
+  const secs = Math.ceil(snap.safe_secs || 0), r = snap.race.rabbit;
+  return secs <= 0 ? "" : r.prev_id === snap.me.id ? "you can catch " + r.name + " in " + secs + "s" : "safe for " + secs + "s";
+}
+
+function rabbitGoal(race) {
+  const r = race.rabbit, safe = rabbitSafe(S.snap);
+  const at = (S.snap.peers || []).find(p => p.id === r.id);
+  return (amRabbit()
+    ? '<span class="pill chip role"><b>🐇 You\'re the rabbit</b></span><span class="arrow">→</span>' +
+      '<span class="pill chip target">' + esc(r.target || "finding you somewhere to go…") + "</span>"
+    : '<span class="pill chip target hunt">Catch ' + esc(r.name) + (at && at.article ? " → on " + esc(at.article) : "") +
+      (r.target ? ", heading for " + esc(r.target) : "") + "</span>") +
+    (safe ? '<span class="safe">' + esc(safe) + "</span>" : "");
+}
+
+/* The first of the three that isn't a click away, or it would be no run at all. */
+async function pickGoal(r) {
+  S.goal = { turn: r.turn, title: "" };
+  const from = S.current || S.race.start;
+  const near = await Promise.all(r.choices.map(t => isOneAway(from, t, S.lang)));
+  if (!S.goal || S.goal.turn !== r.turn) return;
+  S.goal = { turn: r.turn, title: r.choices[Math.max(0, near.indexOf(false))] };
+  if (S.running && S.current) reportProgress();
+}
+
+function renderRabbit(snap) {
+  const race = snap.race, note = $("turn-note");
+  if (!isRabbit(race) || race.race_id !== S.raceId) { setFlag(note, "hidden", true); return; }
+  S.race = race;
+  const ran = race.turns.reduce((n, t) => n + t.secs, 0), r = race.rabbit, last = race.turns[race.turns.length - 1];
+  S.game = { ran, secs: ran + (snap.turn_secs || 0), going: snap.turn_secs != null, at: performance.now() };
+
+  if (race.over && S.running) {
+    S.done = true; S.running = false;
+    S.finalElapsed = ran;
+    $("btn-giveup").hidden = true;
+    updateHud(); renderGoalBar(race);
+    openHub("results");
+    if (last.how === "home" && last.id === snap.me.id) celebrateFinish(ran);
+    else toast(turnHow(last), 4000);
+  }
+  if (S.running && race.turns.length > S.turns) {
+    const caught = last.how === "caught";
+    if (amRabbit()) {
+      S.noteLead = caught ? "You caught " + last.name + ". " : "";
+      S.noteUntil = performance.now() + 6000;
+    } else {
+      toast((caught ? last.by_name + " caught " + (last.id === snap.me.id ? "you" : last.name) + " — " : "") +
+            r.name + " is the rabbit", 4000);
+    }
+  }
+  S.turns = race.turns.length;
+  if (amRabbit() && !r.target && (S.goal || {}).turn !== r.turn) pickGoal(r);
+
+  const mine = S.running && amRabbit() && performance.now() < S.noteUntil;
+  if (mine) setHTML(note, esc(S.noteLead) + "<b>You're the rabbit now</b>: " +
+    (r.target ? "get to <b>" + esc(r.target) + "</b>" : "finding you somewhere to go…"));
+  setFlag(note, "hidden", !mine);
+  if (S.running) { updateHud(); renderGoalBar(race); }
+}
+
+/* How a turn ended, in one line. */
+function turnHow(t) {
+  return t.how === "home" ? t.name + " got home to " + t.target
+       : t.how === "time" ? t.name + " ran out of time"
+       : t.how === "caught" ? t.by_name + " caught " + t.name : "The game was cut short";
+}
+
+/* One turn as Results and Replay tell it. */
+function turnLine(t) {
+  const met = norm(t.page) === norm(t.target);
+  return '<b style="color:' + colorFor(t.name) + '">' + esc(t.name) + "</b>" +
+    (t.target ? ", heading for <b>" + esc(t.target) + "</b>" : "") + ": " +
+    t.articles + (t.articles === 1 ? " article, " : " articles, ") +
+    (t.how === "caught" ? "caught by " + esc(t.by_name) + (met ? ", who was already there" : " on " + esc(t.page))
+     : t.how === "home" ? '<span style="color:var(--good)">got home</span>'
+     : t.how === "time" ? "out of time" : "cut short");
+}
+
 async function outOfTime() {
   if (S.done || !S.running) return;
   S.done = true;
@@ -3400,12 +3742,15 @@ async function outOfTime() {
   S.finalElapsed = timeLimit();
   updateHud();
   const race = S.raceId;
-  await postSurely("/give_up", { elapsed: S.finalElapsed, clicks: S.clicks,
-                                 path: S.path, times: S.stepTimes });
+  // Running out of time is how Scavenger is meant to end.
+  const hunt = hunted(S.race).length;
+  await postSurely(hunt ? "/finish" : "/give_up", { elapsed: S.finalElapsed, clicks: S.clicks,
+                                                    path: S.path, times: S.stepTimes, found: S.found });
   if (S.raceId !== race) return;
   $("btn-giveup").hidden = true;
-  toast("Time's up");
   openHub("results");
+  if (S.found.length) celebrateFinish(S.finalElapsed);
+  else toast("Time's up");
 }
 
 async function giveUp() {
@@ -3682,6 +4027,22 @@ function celebrateFinish(secs) {
   const before = race ? Object.values(race.results || {}).filter(r => r.finished && !isMine(r)).length : 0;
   const place = before + 1;
   const stat = (value, label, cls) => '<div class="card ff-stat' + (cls || "") + '"><b>' + value + "</b> " + label + "</div>";
+  if (isRabbit(race)) {
+    const points = rabbitPoints(race, S.snap.me.id);
+    celebrate("finish", splashPage(race.turns[race.turns.length - 1].target) + '<div class="ff-stats">' +
+      stat("Home", "and first", " first") + stat(points, points === 1 ? "point" : "points") + "</div>" +
+      '<span class="pill">Tap anywhere to see the results</span>', 4600);
+    return;
+  }
+  const list = hunted(S.race).length, n = S.found.length;
+  if (list) {
+    celebrate("finish", '<div class="ff-line">' + (n === list ? "Every one of them" : "Time\'s up") + "</div>" +
+      splashPage(n + " of " + list) + '<div class="ff-stats">' +
+      stat(clockAt(S.found[n - 1].t), "last one found") + stat(S.clicks, S.clicks === 1 ? "click" : "clicks") +
+      stat(clockAt(S.found[n - 1].t / n), "per article") + "</div>" +
+      '<span class="pill">Tap anywhere to see the results</span>', 4600);
+    return;
+  }
   celebrate("finish", splashRoute() + splashPage(S.race.target) + '<div class="ff-stats">' +
     stat(ordinal(place), "to arrive", place === 1 ? " first" : "") +
     stat(fmtTime(secs), "time") +
@@ -3715,7 +4076,7 @@ const ink = (c) => (onLight() && LIGHT_INK[String(c).toLowerCase()]) || c;
 function colorFor(name) {
   const live = (S.snap?.peers || []).find(p => norm(p.name) === norm(name));
   if (live) return ink(live.color);
-  if (S.snap && norm(S.snap.me.name) === norm(name)) return ink(S.snap.me.color);
+  if (S.snap?.me && norm(S.snap.me.name) === norm(name)) return ink(S.snap.me.color);
   let h = 0;
   for (const ch of norm(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return ink(PALETTE[h % PALETTE.length]);
@@ -3723,10 +4084,15 @@ function colorFor(name) {
 
 /* Superlatives computed from the finished results - cheap, and they give the
    people who didn't win something to have done. */
+/* Mirrors scored() on the server: a finish with nothing to show for it wins nothing. */
+const scored = (race, res) => !!res && (!noTarget(race) || !!res.score);
+
 /* Mirrors rank_finishers() on the server so the screen and the scoreboard
    never disagree about who won. */
 function rankFinishers(race) {
   const fin = Object.values(race.results || {}).filter(r => r.finished);
+  if (noTarget(race)) return fin.sort((a, b) =>
+    (a.order || [0]).map((x, i) => x - (b.order || [0])[i]).find(Boolean) || 0);
   return raceMode(race) === "clicks"
     ? fin.sort((a, b) => (a.clicks - b.clicks) || (a.elapsed - b.elapsed))
     : fin.sort((a, b) => (a.elapsed - b.elapsed) || (a.clicks - b.clicks));
@@ -3737,6 +4103,25 @@ function computeAwards(race) {
   const fin = rankFinishers(race);
   if (!fin.length) return [];
   const out = [];
+
+  if (isRabbit(race)) {
+    if (scored(race, fin[0])) out.push({ ic: "🏆", t: "Winner", v: fin[0].name, d: fin[0].score + (fin[0].score === 1 ? " point" : " points") });
+    const hunter = fin.reduce((a, b) => (b.catches > a.catches ? b : a));
+    if (hunter.catches) out.push({ ic: "🎯", t: "Best hunter", v: hunter.name, d: hunter.catches + (hunter.catches === 1 ? " catch" : " catches") });
+    const longest = race.turns.length && race.turns.reduce((a, b) => (b.secs > a.secs ? b : a));
+    if (longest) out.push({ ic: "🐇", t: "Hardest to catch", v: longest.name, d: clockText(longest.secs) + " on the run" });
+    return out;
+  }
+  if (hunted(race).length) {
+    if (scored(race, fin[0])) out.push({ ic: "🏆", t: "Winner", v: fin[0].name, d: articles(fin[0].score) });
+    const finders = t => fin.filter(r => r.found.some(f => f.title === t)).length;
+    const alone = fin.map(r => ({ name: r.name, n: r.found.filter(f => finders(f.title) === 1).length }))
+      .sort((a, b) => b.n - a.n)[0];
+    if (fin.length > 1 && alone.n) {
+      out.push({ ic: "🔎", t: "Only one to find it", v: alone.name, d: articles(alone.n) + " nobody else reached" });
+    }
+    return out;
+  }
 
   const byClicks = raceMode(race) === "clicks";
   out.push({ ic: "🏆", t: "Winner", v: fin[0].name,
@@ -3843,8 +4228,11 @@ function renderResults(snap) {
   const medals = ["🥇", "🥈", "🥉"];
   const mine = all.find(r => isMine(r, snap));
 
+  const hunt = isRabbit(race) && race.turns.length ? race.turns[race.turns.length - 1] : null;
   let head;
-  if (mine && mine.finished) head = fin[0] === mine ? "🎉 You won" : "You made it";
+  if (hunt) head = esc(hunt.how === "time" && hunt.secs < race.turn_limit - 1 ? "Time's up" : turnHow(hunt));
+  else if (mine && mine.finished) head = fin[0] === mine && scored(race, mine) ? "🎉 You won"
+    : mine.found ? "You found " + mine.score + " of " + hunted(race).length : "You made it";
   else if (mine) head = "Race over";
   else head = "Results";
 
@@ -3863,22 +4251,27 @@ function renderResults(snap) {
     const p = scoring.players[r.name];
     if (!p) return { pts: "–", why: "A guest takes the place, not the points" };
     return { pts: String(p.points),
-             why: p.place_points + " for " + ordinal(p.place) + (p.beaten ? " (beat " + p.beaten + ")" : "") +
+             why: !scored(race, r) ? "No score, no points" : p.place_points + " for " + ordinal(p.place) + (p.beaten ? " (beat " + p.beaten + ")" : "") +
                   (p.bonus ? " + " + p.bonus + " for " + bonusFor : "") + (mult > 1 ? ", ×" + mult : "") };
   };
 
   html += '<div class="hub-sec"><h4>Finishing order — ' +
-    (raceMode(race) === "clicks" ? "fewest clicks wins" : "fastest time wins") +
+    winsBy(race) + " wins" +
     (mult > 1 ? '<span class="muted"> · points ×' + mult + " for " + steps +
                 (steps === 1 ? " thing that" : " things that") + " made it harder</span>" : "") + "</h4>";
   html += fin.map((r, i) => {
     const pay = paid(r);
     return '<div class="row in-card result-row"><span class="medal">' + (medals[i] || (i + 1) + ".") + "</span>" +
       '<span class="rn" style="color:' + colorFor(r.name) + '">' + esc(r.name) + "</span>" +
-      '<span class="rs">' + fmtTime(r.elapsed) + " · " + r.clicks + "c</span>" +
-      (scoring ? '<span class="pts">' + pay.pts + "</span>" : "") + "</div>" +
-      (pay.why ? '<div class="score-line">' + esc(pay.why) + "</div>" : "") +
-      ((r.path || []).length ? '<div class="path-line">' + r.path.map(esc).join(" › ") + "</div>" : "");
+      '<span class="rs">' + (hunt ? r.score + (r.score === 1 ? " point" : " points")
+        : r.found ? articles(r.score) + (r.score ? ", last at " + clockAt(r.found[r.score - 1].t) : "")
+        : fmtTime(r.elapsed) + " · " + r.clicks + "c") + "</span>" +
+      (scoring ? '<span class="pts">' + (hunt ? "+" : "") + pay.pts + "</span>" : "") + "</div>" +
+      (hunt ? '<div class="score-line">' + (r.catches ? r.catches + (r.catches === 1 ? " catch" : " catches") + " (" + (r.score - r.articles) + ") + " : "no catches, ") +
+              r.articles + (r.articles === 1 ? " article" : " articles") + "</div>" : "") +
+      (pay.why ? '<div class="score-line">' + (hunt ? "Standings: " : "") + esc(pay.why) + "</div>" : "") +
+      // Twenty minutes of pages is not a line anybody reads; Replay has them.
+      (!hunt && !r.found && (r.path || []).length ? '<div class="path-line">' + r.path.map(esc).join(" › ") + "</div>" : "");
   }).join("");
   html += out.map(r =>
     '<div class="row in-card result-row"><span class="medal">—</span>' +
@@ -3886,6 +4279,12 @@ function renderResults(snap) {
     (scoring ? '<span class="pts">0</span>' : "") + "</div>").join("");
   if (!all.length) html += '<div class="empty">Nobody has finished yet.</div>';
   html += "</div>";
+
+  if (hunt) {
+    html += '<div class="hub-sec"><h4>Turn by turn</h4>' + race.turns.map((t, i) =>
+      '<div class="row in-card"><span class="medal muted">' + (i + 1) + "</span><span>" + turnLine(t) +
+      '</span><span class="turn-at">' + clockText(t.secs) + "</span></div>").join("") + "</div>";
+  }
 
   const awards = computeAwards(race);
   if (awards.length) {
@@ -3896,6 +4295,16 @@ function renderResults(snap) {
         '<div class="d">' + esc(a.d) + "</div></div></div>").join("") +
       "</div></div>";
   }
+
+  if (hunted(race).length && all.length) {
+    html += '<div class="hub-sec"><h4>The list</h4><div class="card hunt-who">' + hunted(race).map(t => {
+      const who = fin.filter(r => r.found.some(f => f.title === t));
+      return '<div class="row in-card"><span>' + esc(t) + '</span><span class="who">' +
+        (who.map(r => '<span style="color:' + colorFor(r.name) + '">' + esc(r.name) + "</span>").join("") ||
+         '<span class="muted">nobody</span>') + "</span></div>";
+    }).join("") + "</div></div>";
+  }
+  if (noTarget(race)) { host.innerHTML = html; return; }
 
   html += '<div class="hub-sec"><h4>The best route</h4>' +
     '<div class="card fact" id="shortest-fact">Working out the shortest possible route…</div></div>';
@@ -4013,12 +4422,13 @@ const replay = { lanes: [], maxT: 1, end: 1, t: 0, playing: false, linger: 0, pl
                  raceId: null, race: null, sig: null, ghost: null, stage: null, io: null, visible: false,
                  // Who's highlighted, and which view draws the race, and how -
                  // the view is remembered per browser.
-                 focus: null, mapType: "aligned", mapMode: "combined" };
+                 focus: null, turn: 0, mapType: DISPLAY ? "timeline" : "aligned", mapMode: "combined" };
+const REPLAY_KEY = DISPLAY ? "wr_routes_room" : "wr_routes";   // often the same browser as a player's
 const REPLAY_SECONDS = 18;   // the whole race, start to finish
 const REPLAY_LINGER = 1.6;   // how long a finished replay holds before settling
 const REPLAY_REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
 try {
-  const saved = JSON.parse(localStorage.getItem("wr_routes") || "{}");
+  const saved = JSON.parse(localStorage.getItem(REPLAY_KEY) || "{}");
   if (["timeline", "aligned", "metro", "spring", "collapsed"].includes(saved.type)) replay.mapType = saved.type;
   if (saved.mode === "separate") replay.mapMode = "separate";
 } catch (e) { /* first visit, or storage blocked */ }
@@ -4045,9 +4455,30 @@ function stepTimes(r) {
 /* Everyone's colour for this race, the same in the timeline, the maps and the
    player boxes. Clashes go to whoever finished first. */
 function raceColors(race) {
+  race = race.whole || race;               // a turn on its own keeps the game's colours
   const runs = Object.values(race.results || {})
     .sort((a, b) => (!!b.finished - !!a.finished) || ((a.elapsed || 0) - (b.elapsed || 0)));
   return distinctColors(runs.map(r => r.name));
+}
+
+/* A rabbit game as the replay draws it: all of it, or one turn as a small race
+   of its own, from where everybody stood when it began. Every view can draw
+   that, because a turn has what a race has: starts, routes and a target. */
+function cutTurn(race, turn) {
+  if (!isRabbit(race) || !race.turns.length) return race;
+  let at = 0;
+  const turns = race.turns.map(t => ({ ...t, at: (at += t.secs) - t.secs }));
+  const one = turns[turn - 1], from = one ? one.at : 0, to = one ? from + one.secs : Infinity;
+  const last = one || turns[turns.length - 1], results = {};
+  for (const [key, r] of Object.entries(race.results || {})) {
+    const times = stepTimes(r), first = Math.max(0, times.findLastIndex(t => t <= from));
+    const kept = times.map((_, i) => i).filter(i => i >= first && times[i] <= to + 0.1);
+    results[key] = { ...r, finished: last.how === "home" && r.peer_id === last.id, clicks: Math.max(0, kept.length - 1),
+                     elapsed: one ? one.secs : at, path: kept.map(i => r.path[i]),
+                     times: kept.map(i => Math.max(0, Math.min(times[i], to) - from)) };
+  }
+  return { ...race, whole: race, race_id: race.race_id + (one ? "#" + turn : ""), target: one || last.how === "home" ? last.target : "",
+           results, turns: one ? [{ ...one, at: 0 }] : turns };
 }
 
 function laneData(race, ghost) {
@@ -4073,9 +4504,9 @@ function laneData(race, ghost) {
 async function findGhost(snap) {
   // Your best previous attempt at this exact pairing, drawn as a shadow.
   const race = snap.race;
-  if (!race || !snap.races_list) return null;
+  if (!race || noTarget(race) || !snap.races_list) return null;
   const prior = snap.races_list
-    .filter(r => r.race_id !== race.race_id && !race.lost && !r.lost &&
+    .filter(r => r.race_id !== race.race_id && !race.lost && !r.lost && !noTarget(r) &&
                  norm(r.start) === norm(race.start) &&
                  norm(r.target) === norm(race.target))
     .sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -4108,7 +4539,8 @@ async function renderReplay(snap) {
   }
 
   const fresh = replay.raceId !== race.race_id;
-  replay.race = race;
+  if (fresh) replay.turn = 0;
+  replay.race = cutTurn(race, replay.turn);
   if (fresh) {
     dropReplayStage();
     replay.raceId = race.race_id;
@@ -4124,7 +4556,8 @@ async function renderReplay(snap) {
       '<div class="seg" id="rp-type" role="group" aria-label="View"></div>' +
       '<div class="seg" id="rp-mode" role="group" aria-label="Combined or separate"></div>' +
       '<span class="tiny muted" id="rp-mode-note" hidden>The timeline already gives everyone a lane</span>' +
-      "</div>" +
+      (replay.race.turns ? '<div class="seg" id="rp-turn" role="group" aria-label="Which turn"></div>' : "") + "</div>" +
+      (replay.race.turns ? '<p class="hub-sub" id="rp-turn-note"></p>' : "") +
       '<div class="rm-screen rp-frame" id="rp-frame">' +
       '<div class="rp-ctl"><button type="button" class="rp-pp" id="rp-pp"></button>' +
       '<span class="rp-clock still" id="rp-clock" role="timer">0:00</span></div>' +
@@ -4139,6 +4572,15 @@ async function renderReplay(snap) {
       if (!b || b.dataset.v === replay.mapType) return;
       replay.mapType = b.dataset.v;
       rememberReplayView();
+      drawReplayView();
+    };
+    if (replay.race.turns) $("rp-turn").onclick = (e) => {
+      const b = e.target.closest("button[data-v]");
+      if (!b || +b.dataset.v === replay.turn) return;
+      stopReplay();
+      replay.turn = +b.dataset.v;
+      replay.race = cutTurn(replay.race.whole, replay.turn);
+      rebuildLanes(replay.race);
       drawReplayView();
     };
     $("rp-mode").onclick = (e) => {
@@ -4176,7 +4618,7 @@ async function renderReplay(snap) {
   const sig = resultsSignature(race);
   if (fresh || replay.sig !== sig) {
     replay.sig = sig;
-    rebuildLanes(race);
+    rebuildLanes(replay.race);
     drawReplayView();
   }
 }
@@ -4188,7 +4630,8 @@ const replayActive = () => replay.playing || replay.linger > 0;
 const replayEnd = () => { const f = focusLane(); return f ? Math.max(1, laneEnd(f)) : replay.end; };
 /* Race seconds per second on screen, set by the whole race so following one
    player runs at the same pace as watching everyone. */
-const replayRate = () => replay.end / REPLAY_SECONDS;
+// A whole rabbit game is many small races, so it gets longer than one of them.
+const replayRate = () => replay.end / REPLAY_SECONDS / Math.max(1, ((replay.race || {}).turns || []).length / 2);
 const clockText = sec => Math.floor(sec / 60) + ":" + String(Math.floor(sec % 60)).padStart(2, "0");
 
 function rebuildLanes(race) {
@@ -4199,17 +4642,21 @@ function rebuildLanes(race) {
 }
 
 function rememberReplayView() {
-  try { localStorage.setItem("wr_routes", JSON.stringify({ type: replay.mapType, mode: replay.mapMode })); }
+  try { localStorage.setItem(REPLAY_KEY, JSON.stringify({ type: replay.mapType, mode: replay.mapMode })); }
   catch (e) { /* storage blocked - it just won't be remembered */ }
 }
 
-function replayTypes() {
+function replayTypes(race) {
   return {
     timeline: { label: "Timeline", name: "Timeline",
-      caption: "Each player gets a lane, left to right in race time. Dotted links join the pages more than one " +
-        "player visited — hover one to pick out everyone who reached that page. An amber ring is a checkpoint and " +
-        "a green one the target; hover a dot to see the page." },
-    ...ROUTE_TYPES,
+      caption: isRabbit(race) ? "Each player gets a lane, left to right in race time. The gold stretch is the rabbit, and red is a catch. " +
+        "A dotted line is a hunter reaching a page the rabbit had been on: the steeper it is, the closer behind they were." :
+        "Each player gets a lane, left to right in race time. Dotted links join the pages more than one " +
+        "player visited — hover one to pick out everyone who reached that page. " +
+        (noTarget(race) ? "Hover" : "An amber ring is a checkpoint and a green one the target; hover") +
+        " a dot to see the page." },
+    // The maps are laid out around a target.
+    ...(race.kind === "scavenger" ? {} : ROUTE_TYPES),
   };
 }
 
@@ -4231,15 +4678,22 @@ function dropReplayStage() {
 function drawReplayView() {
   const host = $("rp-stage"), race = replay.race;
   if (!host || !race) return;
-  const types = replayTypes();
-  if (!types[replay.mapType]) replay.mapType = "aligned";
+  const types = replayTypes(race);
+  if (!types[replay.mapType]) replay.mapType = types.aligned ? "aligned" : "timeline";
   const timeline = replay.mapType === "timeline";
   $("rp-type").innerHTML = segButtons(Object.entries(types).map(([v, t]) => [v, t.label, t.name]), replay.mapType);
   $("rp-mode").innerHTML = segButtons([["combined", "Combined", "Everyone on one map"],
                                        ["separate", "Separate", "A panel per player, moving together"]],
                                       replay.mapMode, timeline);
   $("rp-mode-note").hidden = !timeline;
+  if (race.whole) {
+    const all = race.whole.turns;
+    $("rp-turn").innerHTML = segButtons([["0", "Whole game"], ...all.map((t, i) => [String(i + 1), String(i + 1), "Turn " + (i + 1)])], String(replay.turn));
+    $("rp-turn-note").innerHTML = replay.turn ? "<b>Turn " + replay.turn + ".</b> " + turnLine(all[replay.turn - 1])
+      : "<b>The whole game.</b> " + esc(turnHow(all[all.length - 1]));
+  }
 
+  if (DISPLAY) host.style.zoom = timeline ? Math.min(1, 304 / (42 + replay.lanes.length * 38)) : 1;
   if (replay.stage) replay.stage.destroy();
   replay.stage = (timeline ? timelineStage(host) : RouteMap.render(host, race)) ||
                  { draw() {}, destroy() {} };
@@ -4337,7 +4791,8 @@ function drawPlaces(t, active) {
     const over = now >= laneEnd(l);
     // Somebody who never clicked has no page to name, so say where they were.
     const page = l.steps.length ? l.steps[k].title : null;
-    const text = over && l.finished ? "🏁 " + ordinal(finishers.indexOf(l) + 1) + " · " + fmtTime(l.elapsed)
+    const text = replay.race.turns ? (over && l.finished ? "🏁 " : "") + (page || "at the start")
+               : over && l.finished ? "🏁 " + ordinal(finishers.indexOf(l) + 1) + " · " + fmtTime(l.elapsed)
                : over ? (page ? "gave up on " + page : "gave up at the start")
                : (page || "at the start");
     const at = b.querySelector(".at"), cl = b.querySelector(".cl");
@@ -4417,10 +4872,11 @@ function timelineStage(host) {
 }
 
 function drawTimeline(host, t, active) {
-  const lanes = replay.lanes;
+  const lanes = replay.lanes, race = replay.race;
   const w = Math.max(280, host.clientWidth || 700);
   const narrow = w < 520;
-  const padL = narrow ? 80 : 108, padR = narrow ? 16 : 22, rowH = narrow ? 36 : 38, top = 14;
+  const turns = race.turns || [], one = turns.length === 1;
+  const padL = narrow ? 80 : 108, padR = narrow ? 16 : 22, rowH = turns.length ? 60 : narrow ? 36 : 38, top = 14;
   const h = top + lanes.length * rowH + 28;
   const x = (s) => padL + (Math.min(s, replay.maxT) / replay.maxT) * (w - padL - padR);
   const focus = focusLane();
@@ -4429,7 +4885,6 @@ function drawTimeline(host, t, active) {
 
   // The pages that carry meaning, marked the same way as in My run:
   // amber for a required stop, green for the target.
-  const race = replay.race;
   const checkKeys = new Set(raceCheckpoints(race).map(norm));
   const targetKey = norm((race && race.target) || "");
 
@@ -4457,7 +4912,7 @@ function drawTimeline(host, t, active) {
   // Dotted links join the points where more than one player reached a page.
   let links = "", hits = "";
   for (const [key, who] of visitors) {
-    if (who.length < 2) continue;
+    if (who.length < 2 || turns.length) continue;
     const pts = [];
     let title = key;
     lanes.forEach((l, i) => {
@@ -4476,6 +4931,33 @@ function drawTimeline(host, t, active) {
       // A wide invisible line is what the pointer actually catches.
       hits += "<line " + geom + ' class="tl-hit"' + attrs + ' stroke="transparent" stroke-width="12"/>';
     }
+  }
+  // In a rabbit game they are the chase instead: from the rabbit's visit to a page
+  // to each hunter's arrival on it. The steeper it is, the closer behind they were.
+  const laneY = (name) => top + lanes.findIndex(l => l.name === name) * rowH + rowH / 2;
+  const caught = [];
+  for (const [n, turn] of turns.entries()) {
+    const run = lanes.find(l => l.name === turn.name), end = turn.at + turn.secs;
+    if (!run) continue;                       // left without a result
+    const y = laneY(turn.name), x0 = x(turn.at), x1 = x(end);
+    svg += '<rect class="tl-turn" x="' + x0.toFixed(1) + '" y="' + (y - 14) + '" width="' + (x1 - x0).toFixed(1) +
+           '" height="28" rx="8" fill="var(--warn-bg)" stroke="var(--warn-line)"/>';
+    const from = run.steps.findLastIndex(s => s.t <= turn.at);
+    const been = run.steps.filter((s, i) => i >= from && s.t <= end);
+    lanes.forEach((l, i) => {
+      if (l === run) return;
+      for (const s of l.steps) {
+        const ahead = s.t > turn.at && s.t <= end && been.findLast(b => norm(b.title) === norm(s.title) && b.t <= s.t);
+        if (!ahead) continue;
+        const geom = 'x1="' + x(Math.max(turn.at, ahead.t)).toFixed(1) + '" y1="' + y + '" x2="' + x(s.t).toFixed(1) + '" y2="' + (top + i * rowH + rowH / 2) + '"';
+        const attrs = ' data-art="' + esc(norm(s.title)) + '" data-id="' + esc("c:" + n + ":" + i + ":" + s.t) + '" data-label="' +
+          esc(s.title + " — " + l.name + " " + Math.round(s.t - Math.max(turn.at, ahead.t)) + "s behind " + run.name) + '"';
+        links += "<line " + geom + ' class="tl-link tl-chase"' + attrs + ' stroke="' + l.color + '" stroke-dasharray="2 3"' +
+                 (focus && l !== focus && run !== focus ? ' opacity=".2"' : "") + "/>";
+        hits += "<line " + geom + ' class="tl-hit"' + attrs + ' stroke="transparent" stroke-width="12"/>';
+      }
+    });
+    if (turn.how === "caught" && laneY(turn.by_name) >= top && (!active || end <= t)) caught.push([x1, y, laneY(turn.by_name)]);
   }
   svg += links + hits;
 
@@ -4513,6 +4995,11 @@ function drawTimeline(host, t, active) {
              '" stroke-width="' + (isGoal || isCheck ? 2.5 : 1.5) + '"' +
              (isCheck ? ' stroke-dasharray="4 3"' : "") +
              ' opacity="' + (l.ghost ? .55 : 1) + '"/>';
+      // Room for names only where there is one route to name.
+      if (one && !narrow && l.name === turns[0].name && l.steps.length <= 16) {
+        svg += '<text class="tl-page" x="' + x(s.t).toFixed(1) + '" y="' + (y + (si % 2 ? 27 : -19)) + '" text-anchor="middle" font-size="11" fill="var(--fg-dim)">' +
+               esc(s.title.length > 18 ? s.title.slice(0, 17) + "…" : s.title) + "</text>";
+      }
     });
     if (l.finished && (!active || l.elapsed <= t)) {
       svg += '<text x="' + (x(l.elapsed) + 9).toFixed(1) + '" y="' + (y + 4) +
@@ -4522,9 +5009,21 @@ function drawTimeline(host, t, active) {
       svg += '<g transform="translate(' + x(Math.min(t, end)).toFixed(1) + " " + y + ')" pointer-events="none">' +
              '<circle r="11" fill="' + l.color + '" opacity=".2"/><circle r="6" fill="' + l.color + '" opacity=".6"/>' +
              '<circle r="3" fill="#fff"/></g>';
+      // Nobody can hover over a dot on a wall, so there each light says where it is.
+      const at = DISPLAY && t < end && l.steps.filter(s => s.t <= t).pop();
+      if (at) {
+        const left = x(t) > w * .65;
+        svg += '<text x="' + (x(t) + (left ? -13 : 13)).toFixed(1) + '" y="' + (y - 8) + '" text-anchor="' + (left ? "end" : "start") +
+               '" fill="var(--fg)" font-size="11" font-weight="600">' + esc(at.title.length > 32 ? at.title.slice(0, 31) + "…" : at.title) + "</text>";
+      }
     }
     svg += "</g>";
   });
+
+  for (const [cx, y0, y1] of caught) {
+    svg += '<g class="tl-caught" fill="var(--bad)" pointer-events="none"><line x1="' + cx.toFixed(1) + '" y1="' + y0 + '" x2="' + cx.toFixed(1) + '" y2="' + y1 +
+           '" stroke="var(--bad)" stroke-width="3"/><circle cx="' + cx.toFixed(1) + '" cy="' + y0 + '" r="5"/><circle cx="' + cx.toFixed(1) + '" cy="' + y1 + '" r="5"/></g>';
+  }
 
   if (active) {
     const px = x(t).toFixed(1);
@@ -4616,6 +5115,7 @@ function setStage(mode) {
   $("crumbs").hidden = mode !== "race";
   if (mode !== "race") $("cpwarn").hidden = true;
   renderToc();
+  renderHunt(S.race);
   $("readrow").hidden = mode !== "race";
   $("hub").hidden = mode !== "hub";
   $("racelist").hidden = mode !== "racelist";
@@ -4718,7 +5218,7 @@ function byEvening(list) {
 }
 
 function raceMeta(s) {
-  const bits = [raceKind(s), raceMode(s) === "clicks" ? "fewest clicks" : "fastest time"];
+  const bits = [raceKind(s), winsBy(s)];
   if (raceCheckpoints(s).length) bits.push("via " + raceCheckpoints(s).join(", "));
   bits.push(s.players.length + (s.players.length === 1 ? " player" : " players"));
   return bits;
@@ -4759,8 +5259,8 @@ function lobbyRow(s) {
     (live ? ' <span class="past-new">· just now</span>' : "") + "</div>" +
     '<div class="past-meta">' + esc(raceMeta(s).concat(whenPlayed(s.created)).join(" · ")) + "</div></div>" +
     (w ? '<div class="past-win"><span style="color:' + colorFor(w.name) + ';font-weight:600">🥇 ' + esc(w.name) + "</span>" +
-         '<span class="past-time">' + (raceMode(s) === "clicks" ? w.clicks + " clicks" : fmtTime(w.elapsed)) + "</span></div>"
-       : '<div class="past-none">nobody finished</div>') + "</div>";
+         '<span class="past-time">' + (s.kind === "rabbit" ? w.score + (w.score === 1 ? " point" : " points") : s.kind === "scavenger" ? articles(w.score) : raceMode(s) === "clicks" ? w.clicks + " clicks" : fmtTime(w.elapsed)) + "</span></div>"
+       : '<div class="past-none">' + (noTarget(s) ? "no winner" : "nobody finished") + "</div>") + "</div>";
 }
 
 function drawPast() {
@@ -4874,7 +5374,7 @@ function raceListRow(s, me) {
     '<span style="color:' + colorFor(n) + '">' + medals[i] + " " + esc(n) + "</span>").join("");
   const place = me ? (s.order || []).findIndex(n => norm(n) === norm(me)) : -1;
   const quit = !!me && (s.quit || []).some(n => norm(n) === norm(me));
-  const you = place === 0 ? "you won" : place > 0 ? "you came " + ordinal(place + 1) : quit ? "you gave up" : "";
+  const you = place === 0 && s.winner ? "you won" : place > 0 ? "you came " + ordinal(place + 1) : quit ? "you gave up" : "";
   return '<div class="row in-card past-row" role="button" tabindex="0" data-race="' + s.race_id + '">' +
     '<span class="rl-time">' + clockOf(s.created) + "</span>" +
     '<div class="past-main"><div class="past-pair">' + esc(raceRoute(s)) + "</div>" +
@@ -5015,7 +5515,9 @@ function rulesOf(race) {
     show_positions: race.show_positions !== false, allow_back: race.allow_back !== false,
     allow_find: race.allow_find !== false, allow_peek: race.allow_peek !== false,
     ban_hubs: !!race.ban_hubs, allow_tables: allowTables(race),
-    time_limit: race.time_limit || 0, toc: raceToc(race),
+    toc: raceToc(race),
+    [race.kind === "scavenger" ? "hunt_limit" : isRabbit(race) ? "rabbit_limit" : "time_limit"]: race.time_limit || 0,
+    ...(isRabbit(race) ? { turn_limit: race.turn_limit, show_target: !!race.show_target } : {}),
     handicap: !!Object.keys(race.handicaps || {}).length,
   };
 }
@@ -5027,7 +5529,7 @@ async function playAgain(race) {
   if (!race) return;
   Object.assign(cfg, rulesOf(race));
   document.querySelectorAll(".overlay").forEach(o => o.remove());
-  openConfigurator(kindOf(race));
+  openConfigurator(kindOf(race), hunted(race).slice());
   if ($("c-start") && !race.lost) $("c-start").value = race.start || "";
   if ($("c-target")) $("c-target").value = race.target || "";
   toast(race.lost ? "Same target — everyone gets a new place to start"
@@ -5037,6 +5539,19 @@ async function playAgain(race) {
 /* ------------------------------------------------------------------ *
  * Lobby
  * ------------------------------------------------------------------ */
+
+function inviteLink(snap) {
+  // Whatever address this page was opened at is the one that works for
+  // everybody else too - unless you're at the machine itself, in which case
+  // hand out its network address instead of localhost.
+  const suffix = conn.code ? "?code=" + encodeURIComponent(conn.code) : "";
+  const here = location.origin + "/" + suffix;
+  const atTheMachine = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(location.origin);
+  // Carry the code in the link, or everyone you send it to has to be told it
+  // separately and type it in.
+  const lan = (snap.join_urls || [])[0];
+  return atTheMachine ? (lan ? lan + suffix : here) : here;
+}
 
 function renderLobby(snap) {
   if (!snap) return;
@@ -5065,16 +5580,7 @@ function renderLobby(snap) {
   setText(rdy, snap.ready ? "✓ You're ready" : "Mark me ready");
   rdy.classList.toggle("primary", !snap.ready);
 
-  // Whatever address this page was opened at is the one that works for
-  // everybody else too - unless you're at the machine itself, in which case
-  // hand out its network address instead of localhost.
-  const suffix = conn.code ? "?code=" + conn.code : "";
-  const here = location.origin + "/" + suffix;
-  const atTheMachine = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(location.origin);
-  // Carry the code in the link, or everyone you send it to has to be told it
-  // separately and type it in.
-  const lan = (snap.join_urls || [])[0];
-  const link = atTheMachine ? (lan ? lan + suffix : here) : here;
+  const link = inviteLink(snap);
   // Somewhere the address is arranged by other means - behind a proxy, or a
   // server everyone already has bookmarked - the card is just a wrong guess
   // taking up room, so it can be switched off.
@@ -5310,6 +5816,7 @@ const RouteMap = (() => {
       startKey: runs.length ? norm(runs[0].path[0]) : norm(race.start),
       targetKey: done ? norm(done.path[done.path.length - 1]) : norm(race.target),
       checkKeys: new Set(raceCheckpoints(race).map(norm)),
+      caught: new Set((race.turns || []).filter(t => t.how === "caught").map(t => norm(t.page))),
     };
   }
 
@@ -5854,7 +6361,7 @@ const RouteMap = (() => {
       stroke: isTarget ? "var(--dg-good)" : isCheck ? "var(--dg-warn)" : shared ? "var(--dg-shared)" : "var(--dg-node-line)",
       dash: isCheck && !isTarget ? ' stroke-dasharray="3 2"' : "",
       rad: isStart || isTarget ? 8 : shared ? 6.5 : 5,
-      isStart, isTarget, isCheck,
+      isStart, isTarget, isCheck, isCaught: m.caught.has(key),
     };
   }
 
@@ -5875,7 +6382,10 @@ const RouteMap = (() => {
       return mark(x, y, '<text y="' + (rad + 15 + drop) + '" text-anchor="middle" font-size="10.5"' +
         (dim ? ' opacity=".3"' : "") + ">" + esc(short) + "</text>", { cls: "rm-lbl" });
     };
-    const tagFor = (look, rad) => look.isStart || look.isTarget
+    const tagFor = (look, rad) => look.isCaught
+      ? '<circle class="rm-caught" r="' + (rad + 5) + '" fill="none" stroke="var(--bad)" stroke-width="2.5"/>' +
+        '<text y="' + (-rad - 12) + '" text-anchor="middle" font-size="9.5" letter-spacing="1.2" fill="var(--bad)">CAUGHT</text>'
+      : look.isStart || look.isTarget
       ? '<text y="' + (-rad - 10) + '" text-anchor="middle" font-size="9.5" letter-spacing="1.2" fill="var(--dg-faint)">' +
         (look.isStart ? "START" : "TARGET") + "</text>" : "";
     const arrowMark = (mid, color, o) => {
@@ -5972,7 +6482,7 @@ const RouteMap = (() => {
           const y0 = p.y + Math.min(...offs) - 6, y1 = p.y + Math.max(...offs) + 6;
           stations += '<rect x="' + (p.x - 6).toFixed(1) + '" y="' + y0.toFixed(1) + '" width="12" height="' + (y1 - y0).toFixed(1) +
             '" rx="6" fill="var(--dg-station)" stroke="' + edge + '" stroke-width="2"' + NS + look.dash + ' opacity="' + (dim ? .25 : 1) + '"/>';
-          dots += mark(p.x, p.y, '<circle r="9" fill="transparent"/>', { title: m.label.get(k), detail });
+          dots += mark(p.x, p.y, '<circle r="9" fill="transparent"/>' + (look.isCaught ? tagFor(look, 9) : ""), { title: m.label.get(k), detail });
         } else {
           const ri = who[0];
           dots += mark(p.x, p.y + offset(ri), '<circle r="3.8" fill="var(--dg-bg)" stroke="' +
@@ -6529,6 +7039,9 @@ const cfg = {
   allow_find: true,
   allow_peek: true,
   allow_tables: false,
+  // Rabbit's own clocks, so neither leaks into the next ordinary race.
+  turn_limit: 300, rabbit_limit: 1200, show_target: false,
+  hunt_limit: 600,          // Scavenger's own, so it can't follow you into the next Classic race
 };
 
 /* A dropdown that behaves itself.
@@ -6841,6 +7354,10 @@ const MODES = [
     blurb: "Checkpoints, banned hubs, no back button, fewest clicks — every rule the game has." },
   { id: "lost", name: "Lost",
     blurb: "No start to pick — everyone wakes up somewhere different and races to the same target." },
+  { id: "scavenger", name: "Scavenger", wins: "most articles",
+    blurb: "Twenty articles, ten minutes. Visit as many as you can, in any order." },
+  { id: "rabbit", name: "Rabbit", wins: "getting home or the most points",
+    blurb: "One of you runs, the rest hunt. Catch the rabbit and it's your turn to run." },
 ];
 
 /* A glimpse of each mode, drawn rather than described: the article you race
@@ -6851,6 +7368,11 @@ function modePreview(id) {
     '<span class="pv-box"></span>' + lines(5) + "</div>";
   if (id === "classic") return '<div class="mv">' + article + "</div>";
   if (id === "advanced") return '<div class="mv">' + article + '<span class="pv-cp">CHECKPOINT 2 OF 3</span></div>';
+  if (id === "rabbit") return '<div class="mv">' + [[4, 12], [14, 60], [32, 28], [72, 24]].map(([x, y], i) =>
+    '<div class="pv-run' + (i === 3 ? " lead" : "") + '" style="left:' + x + "%;top:" + y + 'px">' + lines(3) + "</div>").join("") + "</div>";
+  if (id === "scavenger") return '<div class="mv"><div class="pv pv-list">' +
+    ["✓ Chess", "○ Silk Road", "✓ Volcano", "○ Penguin"].map(t =>
+      '<span class="pv-t' + (t[0] === "✓" ? " hit" : "") + '">' + t + "</span>").join("") + "</div></div>";
   return '<div class="mv"><div class="pv-grid">' +
     ["Coffee", "Vikings", "Physics", "Dolphin"].map(t =>
       '<div class="pv-cell"><span class="pv-t">' + t + "</span>" + lines(3) + "</div>").join("") +
@@ -6867,7 +7389,7 @@ function openModePicker() {
   ov.id = "mode-overlay";
   ov.innerHTML =
     '<div class="panel wide"><h2>New race</h2>' +
-    '<p class="lede">Three games, and the setup that goes with each.</p>' +
+    '<p class="lede">' + ["Three", "Four", "Five", "Six"][MODES.length - 3] + ' games, and the setup that goes with each.</p>' +
     '<div class="modes">' + MODES.map(m =>
       '<button class="mode" data-mode="' + m.id + '">' + modePreview(m.id) +
       '<span class="mtx"><span class="mt">' + esc(m.name) + '</span><p class="md">' + esc(m.blurb) +
@@ -6884,13 +7406,17 @@ function openModePicker() {
   setTimeout(() => ov.querySelector(".mode").focus(), 40);
 }
 
-function openConfigurator(kind) {
+const HUNT_SIZE = 20, HUNT_LEAST = 10;
+
+function openConfigurator(kind, again) {
   if ($("config-overlay")) return;
   const mode = MODES.some(m => m.id === kind) ? kind : "advanced";
-  const advanced = mode === "advanced";
+  const advanced = mode === "advanced", rabbit = mode === "rabbit";
   // Classic is the plain race: no stops on the way, and the clock decides.
   if (mode === "classic") { cfg.checkpoints = []; cfg.checkpoint_slots = []; cfg.mode = "time"; }
+  cfg.kind = mode;
   cfg.lost = mode === "lost";
+  const hunt = mode === "scavenger", limitKey = hunt ? "hunt_limit" : rabbit ? "rabbit_limit" : "time_limit";
   const ov = document.createElement("div");
   ov.className = "overlay";
   ov.id = "config-overlay";
@@ -6908,19 +7434,29 @@ function openConfigurator(kind) {
 
     '<div class="two">' +
       '<div class="field" id="c-start-field"><label>Start article</label>' +
-      '<div class="ta"><input type="text" id="c-start" autocomplete="off" placeholder="type to search…">' +
-      '<div class="ta-list" id="c-start-list" hidden></div></div></div>' +
+      '<div class="hstack"><div class="ta" style="flex:1"><input type="text" id="c-start" autocomplete="off" placeholder="type to search…">' +
+      '<div class="ta-list" id="c-start-list" hidden></div></div></div></div>' +
 
-      '<div class="field"><label>Target article</label>' +
+      '<div class="field" id="c-target-field"><label>Target article</label>' +
       '<div class="ta"><input type="text" id="c-target" autocomplete="off" placeholder="type to search…">' +
       '<div class="ta-list" id="c-target-list" hidden></div></div></div>' +
     "</div>" +
 
-    '<div class="hstack" style="margin-bottom:var(--s-4)">' +
-      '<button id="c-easy" style="flex:2">🎲 ' + (mode === "lost" ? "Random target" : "Random pair") + "</button>" +
+    (hunt ? '<div class="field"><label>Articles to find <span class="muted tiny">(press one to swap it for another)</span></label>' +
+      '<div class="hunt-list" id="c-list"></div>' +
+      '<div class="hstack" style="margin-top:var(--s-4)"><button id="c-newlist">🎲 New list</button></div></div>' : "") +
+
+    '<div class="hstack" id="c-rolls" style="margin-bottom:var(--s-4)">' +
+      '<button id="c-easy" style="flex:2">🎲 ' + (mode === "lost" ? "Random target" : rabbit ? "Random start" : "Random pair") + "</button>" +
       '<button id="c-hard" style="flex:1" title="Anything at all — often brutal">🌪️ Obscure</button>' +
       '<button id="c-swap" title="Swap start and target">⇄</button>' +
     "</div>" +
+
+    (rabbit ? '<div class="two field" id="c-clocks"><div><label class="sub-label" for="c-turn">Time for each rabbit</label>' +
+      '<div class="num"><input type="number" id="c-turn" min="1" max="15" step="1" inputmode="numeric">' +
+      '<span class="spin"><button type="button" data-step="1" aria-label="A minute more">▲</button>' +
+      '<button type="button" data-step="-1" aria-label="A minute less">▼</button></span>' +
+      '<span class="unit">minutes</span></div></div></div>' : "") +
 
     '<div class="field race"><label>Who wins</label>' +
     '<div class="seg wide" id="c-mode">' +
@@ -6954,7 +7490,7 @@ function openConfigurator(kind) {
       '<div class="toggle" id="c-positions"><div class="track"></div>' +
       '<span>Show where opponents are</span><span class="c-pct" data-rule="hidden"></span></div>' +
       '<div class="toggle" id="c-back" style="margin-top:var(--s-3)"><div class="track"></div>' +
-      '<span>Allow the Back button</span><span class="c-pct" data-rule="no_back"></span></div>' +
+      '<span>Allow the Back button' + (rabbit ? ' <span class="muted tiny">(for the hunters)</span>' : "") + '</span><span class="c-pct" data-rule="no_back"></span></div>' +
       '<div class="toggle" id="c-find" style="margin-top:var(--s-3)"><div class="track"></div>' +
       '<span>Allow find on page <span class="muted tiny">(Ctrl+F — blocks the ' +
       'shortcut, not the browser menu)</span></span><span class="c-pct" data-rule="no_find"></span></div>' +
@@ -6967,12 +7503,15 @@ function openConfigurator(kind) {
       '<span>Allow the tables of links at the foot of an article ' +
       '<span class="muted tiny">(they put half the encyclopedia one click away)' +
       '</span></span><span class="c-pct" data-rule="no_tables"></span></div>' +
+      (rabbit ? '<div class="toggle" id="c-show-target" style="margin-top:var(--s-3)"><div class="track"></div>' +
+        '<span>Show hunters where the rabbit is heading <span class="muted tiny">' +
+        "(they can go and wait there)</span></span></div>" : "") +
       '<div class="toggle" id="c-handicap" style="margin-top:var(--s-3)"><div class="track"></div>' +
       '<span>Handicap the session leaders</span></div>' +
       '<div class="two" style="margin-top:var(--s-5)">' +
         '<div><label class="sub-label" title="A real help — and arguably a cheat">Table of contents <span class="c-pct" data-rule="no_contents"></span></label>' +
         '<div id="c-toc"></div></div>' +
-        '<div><label class="sub-label" for="c-limit">Time limit <span class="c-pct" data-rule="time_limit"></span></label>' +
+        '<div id="c-limit-field"><label class="sub-label" for="c-limit">Time limit <span class="c-pct" data-rule="time_limit"></span></label>' +
         '<div class="num"><input type="number" id="c-limit" min="0" max="180" step="1" ' +
         'inputmode="numeric" placeholder="none">' +
         '<span class="spin"><button type="button" data-step="1" aria-label="A minute more">▲</button>' +
@@ -6993,8 +7532,28 @@ function openConfigurator(kind) {
   const q = (id) => ov.querySelector(id);
   // The settings are the same game-wide; what changes with the mode is what
   // the race itself is. Classic has no stops and no argument about winning.
-  if (mode === "classic") ov.querySelectorAll(".race").forEach(el => { el.style.display = "none"; });
+  if (mode === "classic" || rabbit) ov.querySelectorAll(".race").forEach(el => { el.style.display = "none"; });
+  if (rabbit) {
+    // Everyone is always in view, nothing is there to reveal, and nobody starts late.
+    for (const id of ["#c-positions", "#c-peek", "#c-handicap", "#c-swap"]) q(id).style.display = "none";
+    q("#c-target").closest(".field").style.display = "none";
+    const limit = q("#c-limit").closest(".num").parentNode;
+    limit.querySelector("label").textContent = "Time limit for the whole game";
+    q("#c-clocks").append(limit);
+  }
   if (mode === "lost") q("#c-start-field").style.display = "none";
+  // Scavenger has a start, a time limit and a list. The limit is the game
+  // rather than a setting, so it stands where the target would.
+  if (hunt) {
+    ov.querySelectorAll(".race, #c-target-field, #c-rolls, #c-peek").forEach(el => { el.style.display = "none"; });
+    q("#c-target-field").after(q("#c-limit-field"));
+    q("#c-limit-field").className = "field";
+    q("#c-limit-field label").className = "";
+    const dice = q("#c-easy");
+    q("#c-start-field .hstack").append(dice);
+    dice.style.flex = "none"; dice.textContent = "🎲"; dice.title = "Random start";
+    dice.setAttribute("aria-label", "Random start");
+  }
   const close = () => ov.remove();
   q("#c-cancel").onclick = close;
   q("#c-back-mode").onclick = () => { close(); openModePicker(); };
@@ -7013,6 +7572,7 @@ function openConfigurator(kind) {
       startIn.value = ""; targetIn.value = ""; q("#c-check").value = "";
       cfg.checkpoints = [];
       renderCheckpointChips(ov);
+      if (hunt) rollList();
       toast("Switched to " + (LANGS.find(l => l[0] === v) || [, v])[1]);
     });
 
@@ -7021,17 +7581,16 @@ function openConfigurator(kind) {
 
   // Minutes, and blank for no limit at all.
   const limitIn = q("#c-limit");
-  const setLimit = (mins) => {
-    cfg.time_limit = Math.max(0, Math.min(180, mins)) * 60;
-    syncSettings();
+  const minutes = (input, key, lo, hi) => {
+    const set = (mins) => { cfg[key] = Math.max(lo, Math.min(hi, mins)) * 60; syncSettings(); };
+    const show = () => { input.value = cfg[key] ? String(cfg[key] / 60) : ""; };
+    input.oninput = () => set(parseInt(input.value, 10) || (hunt ? 10 : 0));
+    input.onchange = show;
+    input.closest(".num").querySelectorAll(".spin button").forEach(b => {
+      b.onclick = () => { set((parseInt(input.value, 10) || 0) + (+b.dataset.step)); show(); };
+    });
+    show();
   };
-  limitIn.oninput = () => setLimit(parseInt(limitIn.value, 10) || 0);
-  ov.querySelectorAll(".num .spin button").forEach(b => {
-    b.onclick = () => {
-      setLimit((parseInt(limitIn.value, 10) || 0) + (+b.dataset.step));
-      limitIn.value = cfg.time_limit ? String(cfg.time_limit / 60) : "";
-    };
-  });
   renderCheckpointChips(ov);
   ov.querySelectorAll("#c-mode button").forEach(b => {
     b.classList.toggle("on", b.dataset.mode === cfg.mode);
@@ -7055,8 +7614,9 @@ function openConfigurator(kind) {
   bindToggle("#c-hubs", "ban_hubs");
   bindToggle("#c-tables", "allow_tables");
   bindToggle("#c-handicap", "handicap");
+  if (rabbit) bindToggle("#c-show-target", "show_target");
 
-  q("#c-swap").style.display = mode === "lost" ? "none" : "";
+  if (mode === "lost") q("#c-swap").style.display = "none";
 
 
   // The presets and the controls are two views of the same settings, so
@@ -7067,10 +7627,14 @@ function openConfigurator(kind) {
                              ["#c-tables", "allow_tables"], ["#c-handicap", "handicap"]]) {
       q(id).classList.toggle("on", !!cfg[key]);
     }
+    if (rabbit) q("#c-show-target").classList.toggle("on", cfg.show_target);
     tocDD.value = cfg.toc || 0;
-    // Leave what's being typed alone; only correct it when it disagrees.
-    const mins = cfg.time_limit ? String(Math.round(cfg.time_limit / 60)) : "";
-    if (limitIn.value !== mins && String(parseInt(limitIn.value, 10) || 0) !== mins) limitIn.value = mins;
+    // Leave what's being typed alone; only correct it when it disagrees. A
+    // game that must have a limit waits until you've left the box, or clearing
+    // it to type another number would fill it in again.
+    const mins = cfg[limitKey] ? String(Math.round(cfg[limitKey] / 60)) : "";
+    if (!(hunt && document.activeElement === limitIn) &&
+        limitIn.value !== mins && String(parseInt(limitIn.value, 10) || 0) !== mins) limitIn.value = mins;
     let named = null;
     ov.querySelectorAll("#c-preset button").forEach(b => {
       const [id, label, want] = PRESETS.find(p => p[0] === b.dataset.preset) || [, , {}];
@@ -7080,15 +7644,16 @@ function openConfigurator(kind) {
     });
     // Folded away, the button still has to say what everyone is in for.
     const notes = [];
-    if (cfg.show_positions === false) notes.push("positions hidden");
+    if (cfg.show_positions === false && !rabbit) notes.push("positions hidden");
     if (cfg.allow_back === false) notes.push("no back");
     if (cfg.allow_find === false) notes.push("no find");
-    if (cfg.allow_peek === false) notes.push("no reveal vote");
+    if (cfg.allow_peek === false && !rabbit && !hunt) notes.push("no reveal vote");
+    if (rabbit && cfg.show_target) notes.push("destination shown");
     if (cfg.ban_hubs) notes.push("no hubs");
     if (cfg.allow_tables) notes.push("link tables");
-    if (cfg.handicap) notes.push("handicaps");
+    if (cfg.handicap && !rabbit) notes.push("handicaps");
     if (cfg.toc) notes.push(TOC_LABELS[cfg.toc].toLowerCase());
-    if (cfg.time_limit) notes.push(Math.round(cfg.time_limit / 60) + " min");
+    if (cfg.time_limit && !rabbit && !hunt) notes.push(Math.round(cfg.time_limit / 60) + " min");
     q("#c-settings-sum").textContent = named ? named + (notes.length ? " · " + notes.join(", ") : "")
                                              : notes.length ? notes.join(", ") : "everything allowed";
     markSetupPoints(ov);
@@ -7104,6 +7669,8 @@ function openConfigurator(kind) {
       syncSettings();
     };
   });
+  minutes(limitIn, limitKey, hunt ? 1 : 0, hunt ? 60 : 180);
+  if (rabbit) minutes(q("#c-turn"), "turn_limit", 1, 15);
   syncSettings();
 
   const getLang = () => langDD.value;
@@ -7155,28 +7722,62 @@ function openConfigurator(kind) {
       if (!a || !b) toast("Couldn't find a pair in that language — try again");
       // Lost has no start to roll, so the roll is for the target alone.
       if (cfg.lost) targetIn.value = a || "";
-      else { startIn.value = a || ""; targetIn.value = b || ""; }
+      else { startIn.value = a || ""; targetIn.value = rabbit ? "" : b || ""; }
     } catch (e) { toast("Couldn't reach Wikipedia"); }
     btn.disabled = false; btn.textContent = old || label;
   };
   q("#c-easy").onclick = (e) => roll(e.currentTarget, false, "🎲 Random pair");
   q("#c-hard").onclick = (e) => roll(e.currentTarget, true, "🌪️ Obscure");
 
+  // -- Scavenger's list ---------------------------------------------------
+  // Twice what is shown, so a swap has something waiting and never has to ask.
+  let list = again || [], spare = [], asked = 0;
+  const drawList = (waiting) => {
+    q("#c-list").innerHTML = list.map((t, i) => '<button type="button" class="pill hunt-swap" data-i="' + i +
+      '" title="Swap for another">' + esc(t) + "</button>").join("") ||
+      '<span class="muted tiny">' + (waiting ? "Picking articles…" : "No articles yet") + "</span>";
+  };
+  const rollList = async (keep) => {
+    const mine = ++asked;
+    if (!keep) list = [];
+    drawList(true);
+    let got = null;
+    try { got = await huntList(cfg.lang, startIn.value, cfg.ban_hubs, 2 * HUNT_SIZE); } catch (e) { /* said below */ }
+    if (mine !== asked || !ov.isConnected) return;
+    if (keep) spare = (got || []).filter(t => !list.includes(t));
+    else if (got && got.length >= HUNT_LEAST) { list = got.slice(0, HUNT_SIZE); spare = got.slice(HUNT_SIZE); }
+    else toast(got ? "Couldn't find enough articles in that language — try again" : "Couldn't reach Wikipedia — try again");
+    drawList();
+  };
+  if (hunt) {
+    q("#c-newlist").onclick = () => rollList();
+    q("#c-list").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      spare.push(list[b.dataset.i]);
+      b.textContent = list[b.dataset.i] = spare.shift();
+    };
+    rollList(list.length > 0);
+  }
+
   // -- launching --------------------------------------------------------
   const launch = async () => {
     const lost = cfg.lost;
-    const start = lost ? "" : startIn.value.trim(), target = targetIn.value.trim();
+    const start = lost ? "" : startIn.value.trim(), target = hunt ? "" : targetIn.value.trim();
+    if (hunt && !start) { toast("Pick a start"); return; }
     if (lost && !target) { toast("Pick a target"); return; }
-    if (!lost && (!start || !target)) { toast("Pick both a start and a target"); return; }
+    if (rabbit && !(S.snap && S.snap.peers.length)) { toast("A rabbit needs somebody to run from"); return; }
+    if (rabbit && !start) { toast("Pick somewhere to start"); return; }
+    if (!lost && !rabbit && !hunt && (!start || !target)) { toast("Pick both a start and a target"); return; }
     const go = q("#c-go");
     go.disabled = true; go.textContent = "Checking…";
     try {
       const lang = getLang();
       const [cs, ct] = await Promise.all([
-        lost ? "" : canonicalTitle(start, lang), canonicalTitle(target, lang),
+        lost ? "" : canonicalTitle(start, lang), hunt || rabbit ? "" : canonicalTitle(target, lang),
       ]);
-      if ((!lost && !cs) || !ct) {
-        toast('No article called "' + (ct ? start : target) + '"');
+      if ((!lost && !cs) || (!hunt && !rabbit && !ct)) {
+        toast('No article called "' + (!lost && !cs ? start : target) + '"');
         go.disabled = false; go.textContent = "Start race"; return;
       }
       if (!lost && norm(cs) === norm(ct)) {
@@ -7194,7 +7795,15 @@ function openConfigurator(kind) {
         }
         if (!cfg.checkpoints.some(c => norm(c) === norm(canon))) { cfg.checkpoints.push(canon); cfg.checkpoint_slots.push(0); }
       }
-      let starts = [];
+      let starts = [], targets = [];
+      if (rabbit) {
+        go.textContent = "Digging burrows…";
+        targets = await huntList(lang, cs, cfg.ban_hubs, 40);
+        if (targets.length < 10) {
+          toast("Couldn't find enough articles in that language — try again");
+          go.disabled = false; go.textContent = "Start race"; return;
+        }
+      }
       if (lost) {
         go.textContent = "Getting lost…";
         starts = await lostStarts(lang, ct, cfg.checkpoints, cfg.ban_hubs);
@@ -7203,14 +7812,22 @@ function openConfigurator(kind) {
           go.disabled = false; go.textContent = "Start race"; return;
         }
       }
+      // The start or the hub rule may have changed since the list was rolled.
+      const banned = hunt && cfg.ban_hubs ? await bannedSet(lang) : new Set();
+      const final = [...list, ...spare].filter(t => norm(t) !== norm(cs) && !banned.has(norm(t))).slice(0, list.length);
+      if (hunt && final.length < HUNT_LEAST) {
+        toast("Too few articles on the list — roll a new one");
+        go.disabled = false; go.textContent = "Start race"; return;
+      }
       close();
-      await post("/start_race", {
-        start: cs, target: ct, lang: lang, lost, starts, kind: mode,
+      const res = await post("/start_race", {
+        start: cs, target: ct, lang: lang, lost, starts, kind: mode, list: final, targets,
+        turn_limit: cfg.turn_limit, show_target: cfg.show_target,
         show_positions: cfg.show_positions,
         allow_back: cfg.allow_back,
         allow_find: cfg.allow_find,
         allow_peek: cfg.allow_peek,
-        time_limit: cfg.time_limit,
+        time_limit: cfg[limitKey],
         ban_hubs: cfg.ban_hubs,
         allow_tables: cfg.allow_tables,
         handicap: cfg.handicap,
@@ -7219,6 +7836,7 @@ function openConfigurator(kind) {
         mode: cfg.mode,
         toc: cfg.toc,
       });
+      if (rabbit && !res.ok) toast(res.error);
     } catch (e) {
       toast("Wikipedia unreachable");
       q("#c-go").disabled = false; q("#c-go").textContent = "Start race";
@@ -7244,7 +7862,7 @@ function renderConfigReady(snap) {
         '<div class="row in-card ready-row"><span class="tick' + (p.ready ? " on" : "") + '">' +
         (p.ready ? "✓" : "○") + "</span>" + esc(p.name) +
         '<span class="sub">' + (p.ready ? "ready" : "not ready yet") + "</span></div>").join("")
-    : '<div class="empty">Nobody else here yet — you can still race solo.</div>');
+    : '<div class="empty">Nobody else here yet — ' + (cfg.kind === "rabbit" ? "a rabbit needs somebody to run from" : "you can still race solo") + ".</div>");
 
   const go = document.getElementById("c-go");
   const anyway = document.getElementById("c-anyway");
@@ -7261,11 +7879,13 @@ function renderConfigReady(snap) {
  * ------------------------------------------------------------------ */
 
 function renderSnapshot(snap) {
+  if (snap.me.out && S.snap && !S.snap.me.out) toast("The others said you left — your next click puts you back in", 6000);
   S.snap = snap;
   S.showOpponents = snap.show_opponents;
 
   claimName(snap);
   setFlag($("guest-note"), "hidden", !snap.me.guest);
+  renderRabbit(snap);
   const twin = (snap.peers || []).find(p => norm(p.name) === norm(snap.me.name));
   if (twin) setText($("name-twin-who"), snap.me.name);
   setFlag($("name-twin"), "hidden", !twin);
@@ -7323,33 +7943,47 @@ function renderRacers(snap) {
   const race = snap.race;
   const rows = [];
 
+  const hunt = isRabbit(race) ? race : null;
   const mine = snap.my_run || {};
   rows.push({
+    id: snap.me.id,
     name: snap.me.name + " (you)", color: snap.me.color,
     article: S.current, clicks: S.clicks,
     finished: !!mine.finished,
     gave_up: !!mine.gave_up,
     ready: !!snap.ready,
     // Our own progress is known exactly, no need to wait for a broadcast.
-    cp_done: raceCheckpoints(race).filter(
+    cp_done: hunted(race).length ? S.found.length : raceCheckpoints(race).filter(
       c => S.path.some(t => norm(t) === norm(c))).length,
     me: true,
-    active: !!race,
+    active: !!race && !mine.late,
+    out: snap.me.out,
   });
 
   for (const p of snap.peers) {
     rows.push({
-      name: p.name, color: p.color,
+      id: p.id, name: p.name, color: p.color,
       article: p.in_this_race ? p.article : null,
       clicks: p.in_this_race ? p.clicks : 0,
       finished: p.in_this_race && p.finished,
       gave_up: p.in_this_race && p.gave_up,
       ready: !!p.ready,
-      cp_done: p.cp_done || 0,
+      cp_done: (hunted(race).length ? p.found_n : p.cp_done) || 0,
       me: false,
       active: p.in_this_race,
+      out: p.out,
+      // Only offered when it could matter: they have dropped off, or you are
+      // done and waiting. Mid-race it would be one more thing to read.
+      ask: p.local && p.in_this_race && !p.finished && !p.gave_up && (p.quiet || mine.done) ? p.id : "",
+      said: (p.out_votes || []).includes(snap.me.id),
     });
   }
+
+  for (const row of rows) {
+    row.rabbit = !!hunt && !!hunt.rabbit && row.id === hunt.rabbit.id;
+    row.n = hunt ? rabbitPoints(hunt, row.id) : row.clicks;
+  }
+  rows.sort((a, b) => b.rabbit - a.rabbit);
 
   if (rows.length === 1 && !race) {
     host.innerHTML = '<div class="row in-card racer me"><div class="swatch" style="background:' + snap.me.color + '"></div>' +
@@ -7358,14 +7992,15 @@ function renderRacers(snap) {
     return;
   }
 
-  const stops = raceCheckpoints(race).length;
+  const stops = raceCheckpoints(race).length || hunted(race).length;
 
   // Visibility is a race rule, set once for everyone in the setup screen.
   const reveal = !(snap.race && snap.race.show_positions === false);
 
   setHTML(host, rows.map(r => {
     let where;
-    if (!r.active) {
+    if (r.out) where = '<span class="at">not playing</span>';
+    else if (!r.active) {
       where = '<span class="at">' + (r.ready ? "ready ✓" : "in the lobby") + "</span>";
     }
     else if (r.finished) where = '<span class="at" style="color:var(--good)">finished 🏁</span>';
@@ -7389,12 +8024,23 @@ function renderRacers(snap) {
       '<div class="who"><div class="nm">' + esc(r.name) +
       (showCp ? '<span class="pip cp' + (r.cp_done >= stops ? " all" : "") + '">' +
                 r.cp_done + "/" + stops + "</span>" : "") +
-      (near ? '<span class="pip">1 away</span>' : "") + "</div>" + where + "</div>" +
-      '<div class="n">' + (r.active ? r.clicks : "") + "</div></div>";
+      (r.rabbit ? '<span class="pip rab">🐇 rabbit</span>' : "") +
+      (near ? '<span class="pip">1 away</span>' : "") + "</div>" + where +
+      (r.ask ? '<button class="ask-out tiny" data-id="' + esc(r.ask) + '" aria-pressed="' + r.said + '">' +
+               (r.said ? "You said they left — undo" : "Say they left") + "</button>" : "") + "</div>" +
+      '<div class="n">' + (r.active ? r.n : "") + "</div></div>";
   }).join(""));
 
   renderMiniPlayers(rows, reveal, stops);
 }
+
+$("racers").addEventListener("click", async e => {
+  const b = e.target.closest(".ask-out");
+  if (!b) return;
+  const res = await post("/vote_out", { id: b.dataset.id });
+  if (!res || !res.ok) toast("They aren't racing any more");
+  else if (b.getAttribute("aria-pressed") !== "true") toast("Nobody waits for them once more than half of you agree");
+});
 
 /* The phone version of the racer list: everyone else on one thin line, so the
    article keeps the screen. Same rules as the sidebar - including never
@@ -7409,14 +8055,14 @@ function renderMiniPlayers(rows, reveal, stops) {
     const near = reveal && !r.finished && !r.gave_up && r.article &&
                  S.nearSet && S.nearSet.has(norm(r.article));
     const cls = r.finished ? "done" : r.gave_up ? "out" : near ? "near" : "";
-    const tail = r.finished ? "&#127937;" : r.gave_up ? "&mdash;" : r.clicks + "c";   // as on Results
+    const tail = r.finished ? "&#127937;" : r.gave_up ? "&mdash;" : isRabbit(S.race) ? r.n : r.clicks + "c";   // as on Results
     // What the racers list says beside the article on a desktop: the page
     // they are on, and the stops they have made. Those two rules differ, so
     // that hidden positions still show progress.
     const going = !r.finished && !r.gave_up;
     return '<span class="pill mp ' + cls + '">' +
       '<span class="d" style="background:' + r.color + '"></span>' +
-      '<span class="nm">' + esc(r.name) + "</span>" +
+      '<span class="nm">' + (r.rabbit ? "🐇 " : "") + esc(r.name) + "</span>" +
       (going && reveal && r.article ? '<span class="at">' + esc(r.article) + "</span>" : "") +
       (going && stops ? '<span class="n">✓' + r.cp_done + "/" + stops + "</span>" : "") +
       (near ? "<span>1 away</span>" : "") +
@@ -7457,8 +8103,9 @@ function updateTicker(snap) {
   for (const p of snap.peers) {
     if (!p.in_this_race) continue;
     const prev = ticker.seen.get(p.id);
-    const trail = p.path || [];
-    if (prev !== undefined && trail.length > prev && p.article) {
+    // The rabbit's moves would spell out the trail hunters aren't shown.
+    const quiet = isRabbit(race) && race.rabbit && race.rabbit.id === p.id;
+    if (prev !== undefined && p.path_len > prev && p.article && !quiet) {
       ticker.lines.push({
         t: Date.now(), name: p.name, color: p.color,
         text: "→ " + p.article, clicks: p.clicks,
@@ -7489,7 +8136,7 @@ function updateTicker(snap) {
           .then(near => { if (near) renderRacers(S.snap); });
       }
     }
-    ticker.seen.set(p.id, trail.length);
+    ticker.seen.set(p.id, p.path_len);          // not the trail, which is only the last few pages
   }
 }
 
@@ -7594,7 +8241,7 @@ function raceNow() {
 }
 
 function peekAllowed(race) {
-  return !!race && race.allow_peek !== false;
+  return !!race && !noTarget(race) && race.allow_peek !== false;
 }
 
 function myVote(snap) {
@@ -7903,29 +8550,35 @@ applyTheme((() => {
 })() || "dark");
 
 // -- the sidebar is a drawer on a phone, and always on screen on a desktop --
-//    Contents is the same thing from below, and only one of the two is open.
+//    Contents is the same thing from below, and so is Scavenger's list; only one of the three is open.
 function slide(panel, button, open) {
   $(panel).classList.toggle("open", open);
   $(button).setAttribute("aria-expanded", String(open));
-  setFlag($("scrim"), "hidden", !$("side").classList.contains("open") && !$("toc-panel").classList.contains("open"));
+  setFlag($("scrim"), "hidden", !["side", "toc-panel", "hunt"].some(id => $(id).classList.contains("open")));
 }
 function setDrawer(open) {
-  if (open) setToc(false);
+  if (open) shutPanels();
   slide("side", "btn-menu", open);
 }
 function setToc(open) {
-  if (open) setDrawer(false);
+  if (open) shutPanels();
   slide("toc-panel", "btn-toc", open);
 }
+function setList(open) {
+  if (open) shutPanels();
+  slide("hunt", "btn-list", open);
+}
+function shutPanels() { setDrawer(false); setToc(false); setList(false); }
+$("btn-list").onclick = () => setList(!$("hunt").classList.contains("open"));
 $("btn-menu").onclick = () => setDrawer(!$("side").classList.contains("open"));
 $("btn-toc").onclick = () => setToc(!$("toc-panel").classList.contains("open"));
-$("scrim").onclick = () => { setDrawer(false); setToc(false); };
+$("scrim").onclick = shutPanels;
 
 // One theme switch, wherever there is room for it. Crossing the breakpoint
 // also puts the sidebar back for good.
 function placeForScreen() {
-  if (PHONE.matches) $("theme-sec").append($("theme"));
-  else { $("dock").prepend($("theme")); setDrawer(false); setToc(false); }
+  if (PHONE.matches) { $("theme-sec").append($("theme")); $("readrow").append($("hunt")); }
+  else { $("dock").prepend($("theme")); $("side").prepend($("hunt")); shutPanels(); }
 }
 PHONE.addEventListener("change", placeForScreen);
 placeForScreen();
@@ -7943,9 +8596,9 @@ window.addEventListener("popstate", () => {
   holdBack();
   if (!$("peek-scrim").hidden) closePeek();
   else if (!$("vote-scrim").hidden) closeVote();
-  else if (!$("scrim").hidden) { setDrawer(false); setToc(false); }
+  else if (!$("scrim").hidden) shutPanels();
   else if (!$("findbar").hidden) closeFind();
-  else if ($("btn-back").hidden) toast("No going back in this race");
+  else if ($("btn-back").hidden) toast(amRabbit() ? "The rabbit can't go back" : "No going back in this race");
   else if (!$("btn-back").disabled) $("btn-back").click();
 });
 
@@ -8058,11 +8711,14 @@ $("article-wrap").addEventListener("scroll", () => {
   }, 140);
 });
 
+$("lobby-display").onclick = () => window.open("/display", "_blank");
+
 $("btn-back").onclick = async () => {
-  if (!S.running || S.path.length < 2 || S.loading) return;
-  S.path.pop(); S.stepTimes.pop();               // stepping back is free, as is traditional
-  const prev = S.path[S.path.length - 1];
-  S.path.pop(); S.stepTimes.pop();
+  const trail = backTrail();
+  if (!S.running || trail.length < 2 || S.loading) return;
+  trail.pop();                                   // stepping back is free, as is traditional
+  const prev = trail.pop();
+  if (trail === S.path) S.stepTimes.splice(-2);
   await navigate(prev, true);
   S.clicks--;                                    // ...so undo the click navigate() added
   updateHud();
@@ -8104,7 +8760,7 @@ function startLive() {
   conn.named = false;         // a different game won't know us yet
   let first = true;
   if (stream) { stream.close(); stream = null; }
-  const es = new EventSource(apiUrlFor("/stream"));
+  const es = new EventSource(apiUrlFor(DISPLAY ? "/display" : "/stream"));
   stream = es;
   es.onmessage = (ev) => {
     streamFails = 0;
@@ -8113,6 +8769,7 @@ function startLive() {
     if (off) off.remove();
     try {
       const snap = JSON.parse(ev.data);
+      if (DISPLAY) { room.at = performance.now(); renderRoom(snap); return; }
       // Whatever was reported while there was nobody to hear it.
       if (first && S.running && snap.race && snap.race.race_id === S.raceId) reportProgress();
       first = false;
@@ -8132,7 +8789,7 @@ function startLive() {
     } else if (streamFails >= 3) showLostBanner();
     streamRetry = setTimeout(startLive, Math.min(1200 * streamFails, 5000));
   };
-  fetch(apiUrlFor("/state")).then(r => r.json()).then(renderSnapshot).catch(() => {});
+  if (!DISPLAY) fetch(apiUrlFor("/state")).then(r => r.json()).then(renderSnapshot).catch(() => {});
 }
 
 /* A locked phone, or one that has been in another app, comes back holding a
@@ -8186,7 +8843,7 @@ function hideLostBanner() {
 
 async function probe() {
   try {
-    const r = await fetch(apiUrlFor("/state"), { cache: "no-store" });
+    const r = await fetch(apiUrlFor(DISPLAY ? "/races" : "/state"), { cache: "no-store" });   // asking for state takes a seat
     if (r.status === 403) return "code";
     if (!r.ok) return "down";
     await r.json();
@@ -8218,7 +8875,7 @@ function showOffline(reason) {
     '<div class="actions"><button class="primary" id="off-retry" style="flex:1">' +
     (needsCode ? "Enter a code" : "Try again") + "</button></div>" +
     "</div>";
-  $("stage").appendChild(ov);
+  $(DISPLAY ? "room" : "stage").appendChild(ov);
 
   ov.querySelector("#off-retry").onclick = async () => {
     if (needsCode) {
@@ -8241,8 +8898,163 @@ function showOffline(reason) {
   };
 }
 
+/* ------------------------------------------------------------------ *
+ * The room screen: /display, on a TV nobody touches
+ *
+ * It follows the game over a stream of its own that takes no seat, and the
+ * server decides what that carries: no route is in it while anyone races.
+ * ------------------------------------------------------------------ */
+
+const room = { at: 0 };          // when the last news came, to run the clock from
+
+function fitRoom() { $("room").style.zoom = Math.min(innerWidth / 853, innerHeight / 480); }
+
+function startRoom() {
+  $("app").hidden = true;
+  $("room").hidden = false;
+  document.title = "WikiRace — the room screen";
+  $("room-replay").append($("replay-pane"));
+  $("replay-pane").hidden = false;
+  addEventListener("resize", fitRoom);
+  fitRoom();
+  setInterval(() => { if (S.snap) renderRoom(S.snap); }, 1000);
+}
+
+/* A QR code for a short address: bytes, the lowest error correction, always
+   the first mask, which readers accept though it isn't always the prettiest.
+   shortcut: 106 characters, because longer needs interleaved blocks; past that
+   the address is shown without a code. */
+function qr(text) {
+  const data = [...new TextEncoder().encode(text)], v = [17, 32, 53, 78, 106].findIndex(c => data.length <= c) + 1;
+  if (!v) return "";
+  const nData = [19, 34, 55, 80, 108][v - 1], nEc = [7, 10, 15, 20, 26][v - 1], n = 17 + 4 * v;
+  // The error correction is arithmetic in GF(256).
+  const exp = [], log = [];
+  for (let i = 0, x = 1; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x > 255) x ^= 0x11d; }
+  const mul = (a, b) => a && b ? exp[(log[a] + log[b]) % 255] : 0;
+  const byte = b => b.toString(2).padStart(8, "0");
+  const words = ("0100" + byte(data.length) + data.map(byte).join("") + "0000").match(/.{8}/g).map(b => parseInt(b, 2));
+  for (let pad = 0xec; words.length < nData; pad ^= 0xfd) words.push(pad);     // 0xec and 0x11 by turns
+  let gen = [1];
+  for (let i = 0; i < nEc; i++) { const g = gen.concat(0); gen.forEach((c, j) => g[j + 1] ^= mul(c, exp[i])); gen = g; }
+  const rem = words.concat(Array(nEc).fill(0));
+  for (let i = 0; i < nData; i++) { const f = rem[i]; gen.forEach((c, j) => rem[i + j] ^= mul(c, f)); }
+  const all = words.concat(rem.slice(nData));
+
+  const grid = Array.from({ length: n }, () => Array(n).fill(null));
+  const set = (x, y, on) => { if (x >= 0 && y >= 0 && x < n && y < n) grid[y][x] = +on; };
+  const square = (cx, cy, r, gaps) => {
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) set(cx + i, cy + j, !gaps.includes(Math.max(Math.abs(i), Math.abs(j))));
+  };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  square(3, 3, 4, [2, 4]); square(n - 4, 3, 4, [2, 4]); square(3, n - 4, 4, [2, 4]);
+  if (v > 1) square(n - 7, n - 7, 2, [1]);
+  const bit = i => 0b111011111000100 >> i & 1;          // the format: lowest correction, first mask
+  for (let i = 0; i < 6; i++) set(8, i, bit(i));
+  set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+  for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i));
+  for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i));
+  set(8, n - 8, 1);
+  // Up and down in columns of two, around everything already there.
+  let k = 0;
+  for (let right = n - 1; right > 0; right -= 2) {
+    if (right === 6) right = 5;
+    for (let i = 0; i < n; i++) for (const x of [right, right - 1]) {
+      const y = right + 1 & 2 ? i : n - 1 - i;
+      if (grid[y][x] === null) { grid[y][x] = (all[k >> 3] >> (7 - k % 8) & 1) ^ (x + y) % 2 === 0; k++; }
+    }
+  }
+  return '<div class="room-qr"><svg viewBox="-4 -4 ' + (n + 8) + " " + (n + 8) + '" width="100%" shape-rendering="crispEdges" role="img" aria-label="QR code that opens the game"><path d="' +
+    grid.map((row, y) => row.map((on, x) => on ? "M" + x + " " + y + "h1v1h-1z" : "").join("")).join("") + '"/></svg></div>';
+}
+
+function renderRoom(snap) {
+  const race = snap.race, over = snap.over;
+  S.snap = snap;
+  setFlag($("room-lobby"), "hidden", !!race);
+  setFlag($("room-race"), "hidden", !race || over);
+  setFlag($("room-over"), "hidden", !over);
+
+  const link = inviteLink(snap), addr = link.replace(/^https?:\/\/|\/?(\?.*)?$/g, "");
+  const code = qr(link), where = '<div class="room-addr' + (addr.length > 18 ? " long" : "") + '">' + esc(addr).replace(":", "<wbr>:") + "</div>";
+  const swatch = name => '<span class="swatch" style="background:' + colorFor(name) + '"></span>';
+  // Made for eight; a bigger crowd is drawn smaller rather than cut off.
+  const list = (n, html) => '<div style="zoom:' + Math.min(1, 8 / n) + '">' + html + "</div>";
+
+  if (!race) {
+    const ready = snap.peers.filter(p => p.ready).length;
+    setHTML($("room-lobby"),
+      '<div class="room-join room-col"><h1>Scan to play</h1><div class="card">' + code + where +
+      (conn.code ? '<div>code <b>' + esc(conn.code) + "</b></div>" : "") + "</div></div>" +
+      '<div class="card"><h3>Here (' + snap.peers.length + ")" + (ready ? " · " + ready + " ready" : "") + "</h3>" +
+      (snap.peers.length ? list(snap.peers.length, snap.peers.map(p =>
+        '<div class="row in-card">' + swatch(p.name) + '<span class="nm">' + esc(p.name) + "</span>" +
+        (p.ready ? '<small class="ok">ready ✓</small>' : '<small class="muted">not ready</small>') + "</div>").join(""))
+        : '<div class="empty">Nobody here yet.</div>') + "</div>" +
+      '<div class="card"><h3>Standings</h3>' + (snap.leaderboard.slice(0, 8).map(e =>
+        '<div class="row in-card"><span class="figs muted">' + e.rank + '</span><span class="nm">' + esc(e.name) +
+        '</span><b class="figs">' + e.points + "</b></div>").join("") || '<div class="empty">No races finished yet.</div>') + "</div>");
+    return;
+  }
+
+  const stops = raceCheckpoints(race), fin = rankFinishers(race), medals = ["🥇", "🥈", "🥉"];
+  const pill = (text, cls) => '<span class="pill ' + (cls || "") + '">' + esc(text) + "</span>";
+  // What a player got: a time, or in a game without a target, a score,
+  // kept short so that eight rows fit.
+  const got = r => !noTarget(race) ? fmtTime(r.elapsed) : isRabbit(race) ? r.score + " pts" : r.score + "/" + hunted(race).length;
+  const ends = [race.lost ? "Everyone starts somewhere different" : race.start, race.target];
+  const long = ends.concat(stops).join("").length > 60;
+  const route = shown => [pill(ends[0]), ...shown, ...(noTarget(race) ? [] : [pill(ends[1], "end")])].join("→");
+
+  if (!over) {
+    const secs = Math.max(0, snap.age + (performance.now() - room.at) / 1000 - countFrom(race));
+    const place = new Map(fin.map((r, i) => [norm(r.name), i]));
+    const rank = p => p.finished ? place.get(norm(p.name)) ?? 98 : p.gave_up || p.out ? 100 : 99;
+    const racers = snap.peers.filter(p => p.in_this_race || p.out).sort((a, b) => rank(a) - rank(b));
+    const going = racers.filter(p => rank(p) === 99).length;
+    const host = $("room-race");
+    setHTML(host,
+      '<div class="room-col"><div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
+      '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>" +
+      '<div class="room-cards" style="grid-template-columns:repeat(' + Math.max(2, Math.ceil(racers.length / 2)) + ',minmax(0,1fr))">' +
+      racers.map(p => {
+        const i = place.get(norm(p.name)), r = fin[i];
+        return '<div class="card' + (r ? " home" : "") + '"><div class="hstack">' + swatch(p.name) + '<span class="nm">' + esc(p.name) + "</span></div>" +
+          '<div class="figs">' + p.clicks + ' <span class="tiny muted">' + (p.clicks === 1 ? "click" : "clicks") + "</span>" +
+          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") + "</div>" +
+          (r ? '<div class="ok">' + (medals[i] || "") + " " + ordinal(i + 1) + ' <b class="figs">' + got(r) + "</b></div>"
+             : '<div class="at">' + esc(p.out ? "not playing" : p.gave_up ? "gave up" : p.finished ? "finished" : p.article || "racing") + "</div>") + "</div>";
+      }).join("") + "</div></div>" +
+      '<div class="room-col"><div class="card room-tally"><h3>' + (race.time_limit ? "Time left" : "Time") + '</h3><div class="figs">' +
+      clockText(race.time_limit ? Math.max(0, race.time_limit - secs) : secs) + "</div></div>" +
+      '<div class="card room-tally"><b>' + going + '</b><div class="muted">still racing</div></div>' +
+      '<div class="card" style="margin-top:auto">' + code + where + "</div></div>");
+    return;
+  }
+
+  const colors = raceColors(race), paid = race.scoring.players;
+  const totals = new Map(snap.leaderboard.map(e => [norm(e.name), e.points]));
+  const line = (r, i) => '<div class="r"><span class="figs muted">' + (r.finished ? scored(race, r) && medals[i] || i + 1 : "—") + "</span>" +
+    '<span class="nm" style="color:' + colors.get(r.name) + '">' + esc(r.name) + "</span><small class=\"figs\">" +
+    (r.finished ? got(r) + '<br><span class="muted">' + r.clicks + "c</span>" : '<span class="muted">gave up</span>') + "</small>" +
+    '<b class="figs">' + (paid[r.name] ? "+" + paid[r.name].points : r.guest ? "–" : 0) + '</b><span class="figs muted">' +
+    (totals.get(norm(r.name)) ?? "–") + "</span></div>";
+  const all = fin.concat(Object.values(race.results).filter(r => !r.finished));
+  setHTML($("room-order"), '<div class="r"><span></span><span class="nm won">' + (scored(race, fin[0]) ? esc(fin[0].name) + " won" : noTarget(race) ? "Nobody scored" : "Nobody made it") +
+    '</span><span></span><small class="muted">pts</small><small class="muted">total</small></div>' + list(all.length, all.map(line).join("")));
+  setHTML($("room-route"), route(!stops.length ? [] : long || stops.length > 2 ? [pill(stops.length + (stops.length > 1 ? " stops" : " stop"), "stop")]
+                                                                               : stops.map(c => pill(c, "stop"))));
+  setHTML($("room-foot"), '<div class="awards">' + computeAwards(race).slice(0, 4).map(a =>
+    '<div class="card award"><span class="ic">' + a.ic + '</span><div style="min-width:0"><div class="d">' + esc(a.t) +
+    '</div><div class="v">' + esc(a.v) + "</div></div></div>").join("") + "</div>" + code +
+    '<div class="tiny"><b>Join in</b>' + where + "</div>");
+  renderReplay(snap);
+}
+
 async function boot() {
   loadConn();
+  if (DISPLAY) { conn.sid = ""; startRoom(); }
   const status = await probe();
   if (status === "ok") { rememberConn(); startLive(); return; }
   showOffline(status);
