@@ -947,6 +947,16 @@ Issue #61. One screen on the wall for everybody, at `/display`.
   taking turns with it, so nothing on the wall moves but the replay.
 - **The replay is the timeline until somebody picks another**, and names each
   player's page beside their light, since nobody can hover over a wall.
+- **Rabbit gets the chase, not eight cards.** One large card says who is running
+  and which page they are on, with the hunters small under it. The same cards as
+  every game, with the rabbit's in gold, were drawn too and turned down: from
+  across a room the chase was one card among eight. The rules gave up their place
+  for it. Who has run so far is a line along the top, the last three and a count
+  of the rest, because a fourth cut everybody's name short.
+- **A catch fills the wall**, with the splash players get for a checkpoint. It
+  covers nobody's page there, and it is the moment the room is waiting for.
+- **The wall is told what a hunter is told.** The target only if `show_target` is
+  on, and where the rabbit is but never where it has been.
 - **There is no room to pick.** One server is one game. If it has a join code,
   `/display` asks for that.
 - **The invite address is the one this machine reaches the world from.** The

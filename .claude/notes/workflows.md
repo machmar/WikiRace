@@ -138,8 +138,8 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   own server and stubs Wikipedia, like `test_typeahead.py`. Set `WIKIRACE_SHOTS`
   to a folder to keep pictures.
 - `test_rabbit.py` — Rabbit's rules, issue #63: catches, the two waits, getting
-  home, both clocks, leaving, points, a second machine, and that no reply to a
-  hunter has the target in it. It turns the clock by hand and joins two games
+  home, both clocks, leaving, points, a second machine, and that neither a reply to
+  a hunter nor anything the room screen is sent has the target in it. It turns the clock by hand and joins two games
   with a pretend network, so it takes a second. Only the replies need a server,
   and it starts its own.
 - `test_rabbit_ui.py` — the same game in three browsers: setup, being the rabbit
@@ -148,7 +148,8 @@ can find itself racing. Give up (`post('/give_up', …)`) to get out of it.
   Wikipedia. Set `WIKIRACE_SHOTS` to a folder to keep pictures.
 - `test_display.py` — the room screen, issue #61: it seats nobody, what it is
   sent during a race, lobby to race to results without a touch, eight players
-  and the longest titles at 1920 by 1080, its QR code read back by a real
+  and the longest titles at 1920 by 1080, a Rabbit game with its catches, a
+  Scavenger game, its QR code read back by a real
   decoder, the vote that somebody has left, and arriving after the end. Starts
   its own server and stubs Wikipedia. Needs `pip install zxing-cpp pillow` on
   top of Playwright. Set `WIKIRACE_SHOTS` to a folder to keep pictures.

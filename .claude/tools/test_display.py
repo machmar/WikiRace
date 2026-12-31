@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The room screen, /display, issue #61.
 
-It watches without a seat; while anyone races, nothing it is sent names a page
+It watches without a seat, a Rabbit game and a Scavenger one included; while anyone races, nothing it is sent names a page
 the race keeps to itself; it goes from lobby to race to results and on without
 being touched; eight players and the longest titles fit a 1920 by 1080 screen;
 and a real decoder reads its QR code. With it, what the results on a wall made
@@ -113,7 +113,9 @@ PORT = free_port()
 BASE = "http://127.0.0.1:%d" % PORT
 QCODE = CODE.replace(" ", "%20")
 log = open(os.path.join(SCRATCH, "log.txt"), "w", encoding="utf-8")
-proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "wikirace.py"), "--host", "--port", str(PORT), "--code", CODE,
+# A rabbit's head start is shortened, so that nobody has to wait for a catch.
+FAST = "import sys; sys.path.insert(0, %r); import wikirace as w; w.RABBIT_SAFE = w.RABBIT_CATCH_BACK = 1; w.main()" % ROOT
+proc = subprocess.Popen([sys.executable, "-c", FAST, "--host", "--port", str(PORT), "--code", CODE,
                          "--room", "display", "--no-discovery", "--no-browser", "--data-dir", SCRATCH],
                         stdout=log, stderr=subprocess.STDOUT)
 
@@ -158,6 +160,41 @@ def start(sid="Ada", **rules):
 def progress(sid, path):
     post("/progress", sid, path=path, article=path[-1], clicks=len(path) - 1, elapsed=len(path) * 9.5,
          times=[i * 9.5 for i in range(len(path))])
+
+
+def rabbit_game(target="Burrow %d", **rules):
+    """Start one, with everybody on the first page. Returns the rabbit and the hunters."""
+    start(kind="rabbit", checkpoints=[], time_limit=1200, turn_limit=300,
+          targets=[target % i for i in range(40)], **rules)
+    for n in NAMES:
+        progress(n, ["Octopus"])
+    return runner()
+
+
+def runner():
+    who = json.loads(frame().removeprefix("data: "))["race"]["rabbit"]["name"]
+    return who, [n for n in NAMES if n != who]
+
+
+def pick(who):
+    """The rabbit's browser chooses its target, as pickGoal does."""
+    r = json.loads(get("/api/state?sid=" + who.split()[0]).read())["race"]["rabbit"]
+    post("/progress", who, path=["Octopus"], article="Octopus", times=[0], clicks=0, elapsed=1,
+         goal={"turn": r["turn"], "title": r["choices"][0]})
+    return r["choices"][0]
+
+
+def splash(pg):
+    """What the splash says, once it has landed, and whether all of it is on the screen."""
+    pg.wait_for_selector("#fanfare .ff-page", state="visible", timeout=8000)
+    pg.wait_for_timeout(700)
+    return pg.evaluate("""() => {
+      const f = document.getElementById("fanfare"), fits = [...f.querySelectorAll(".pill")].every(e => {
+        const r = e.getBoundingClientRect();
+        return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+      });
+      return [f.querySelector(".ff-page span:last-child").innerText, f.innerText.split("\\n"), fits];
+    }""")
 
 
 def finish_by(sid, path, secs):
@@ -259,6 +296,87 @@ try:
         tv.wait_for_function("document.querySelector('#room-race .at')?.innerText.startsWith('List of')")
         check("the longest race fits", cut(tv), [])
         shot(tv, "race-long")
+
+        # -------------------------------------------------------- Rabbit
+        r, hunters = rabbit_game()
+        burrow = pick(r)
+        tv.wait_for_selector(".room-chase")
+        progress(r, ["Octopus", "Secret squid"])
+        progress(r, ["Octopus", "Secret squid", "Venice"])
+        tv.wait_for_function("document.querySelector('.room-chase .page').innerText === 'Venice'")
+        said = frame()
+        check("the target is not sent to the wall", "Burrow" in said, False)
+        check("nor where the rabbit has been", "Secret squid" in said, False)
+        check("it names the rabbit", tv.inner_text(".room-chase .who").startswith("🐇 %s is the rabbit, and is on" % r))
+        check("and counts for them", "2 points · 2 articles this turn" in tv.inner_text(".room-chase .sub"))
+        check("everybody else has a card", tv.locator("#room-race .room-cards .card").count(), 7)
+        check("the turn's clock, then the game's", [t[:2] for t in tv.locator(".room-tally .figs, .room-tally b").all_inner_texts()], ["4:", "19"])
+        check("the chase fits", cut(tv), [])
+        check("its QR code reads", shot(tv, "rabbit"), found)
+        tv.wait_for_function("!document.querySelector('.room-chase').innerText.includes('safe for')")
+        progress(hunters[0], ["Octopus", "Venice"])
+        progress(hunters[0], ["Octopus", "Venice", "Vienna"])     # away, or they are caught straight back
+        words = splash(tv)
+        shot(tv, "rabbit-catch")
+        check("a catch fills the screen", (words[0].replace("\n", " "), words[2]), ("%s caught %s" % (hunters[0], r), True))
+        check("saying where, and who runs now", words[1][-2:], ["on Venice", hunters[0] + " is the rabbit now"])
+        tv.wait_for_selector("#fanfare", state="hidden", timeout=8000)
+        check("and the turn joins the line", tv.locator(".room-route.turns .pill").count(), 2)
+        tv.reload()
+        tv.wait_for_selector(".room-chase")
+        tv.wait_for_timeout(1500)
+        check("a screen opened later doesn't announce it again", tv.locator("#fanfare .ff-page").count(), 0)
+        for i in range(5):          # a longer line than fits, with the longest page there is
+            r, hunters = runner()
+            nxt = "Cleopatra the Magnificen" if r != "Cleopatra the Magnificen" else hunters[0]
+            time.sleep(1.1)
+            progress(r, ["Octopus", LONG + " %d" % i])
+            progress(nxt, ["Octopus", LONG + " %d" % i])
+            progress(nxt, ["Octopus", LONG + " %d" % i, LONG + " away %d" % i])
+        words = splash(tv)
+        check("the longest names and page fit in the splash", words[2])
+        shot(tv, "rabbit-catch-long")
+        tv.wait_for_selector("#fanfare", state="hidden", timeout=8000)
+        check("a long chase fits", cut(tv), [])
+        check("each turn in the line keeps its time and a short name", tv.evaluate("""[...document.querySelectorAll('.room-route.turns .pill .nm')]
+              .filter(e => !e.innerText.includes('Cleopatra') && e.scrollWidth > e.clientWidth + 1).length"""), 0)
+        check("and says how many turns came before", "3 before" in tv.inner_text(".room-route.turns"))
+        shot(tv, "rabbit-long")
+
+        r, hunters = rabbit_game(LONG + " Burrow %d", show_target=True)
+        burrow = pick(r)
+        tv.wait_for_function("t => document.querySelector('.room-chase .sub b')?.innerText === t", arg=burrow)
+        check("when hunters may know the target, so may the wall", "heading for " + burrow in tv.inner_text(".room-chase .sub"))
+        check("and still not what it could have been", len(set(re.findall(r"Burrow \d+", frame()))), 1)
+        progress(r, ["Octopus", LONG])
+        tv.wait_for_selector(".room-chase .page.long")
+        check("the longest page and target fit together", cut(tv), [])
+        shot(tv, "rabbit-target")
+        progress(r, ["Octopus", LONG, burrow])
+        words = splash(tv)
+        check("getting home fills the screen too", (words[0], words[1][-1], words[2]), (r + " got home", "to " + burrow, True))
+        check("and the results follow", showing(tv, "over"))
+        tv.wait_for_selector("#fanfare", state="hidden", timeout=8000)
+        check("saying how it ended", tv.inner_text("#room-route .end"), "%s got home to %s" % (r, burrow))
+        check("with the winner on top", tv.inner_text("#room-order .won"), r + " won")
+        check("they fit", cut(tv), [])
+        shot(tv, "rabbit-results")
+
+        # -------------------------------------------------------- Scavenger
+        things = ["Thing %d" % i for i in range(20)]
+        start(kind="scavenger", checkpoints=[], time_limit=600, list=things)
+        for i, n in enumerate(NAMES):
+            post("/progress", n, path=["Octopus"] + things[:i], article="Venice", clicks=i, elapsed=30.0, times=[0] * (i + 1),
+                 found=[{"title": t, "t": 5} for t in things[:i]])
+        tv.wait_for_function("document.querySelector('#room-race').innerText.includes('7/20')")
+        check("everyone's finds are counted", sorted(re.findall(r"(\d+)/20 found", " ".join(tv.inner_text("#room-race .room-cards").split()))),
+              [str(i) for i in range(8)])
+        post("/finish", "Ada", path=["Octopus"] + things, clicks=20, elapsed=90.0, times=[0] * 21, found=[{"title": t, "t": 80} for t in things])
+        tv.wait_for_function("document.querySelector('#room-race .card.home')")
+        check("and an early finish out of the whole list", "1st 20/20" in " ".join(tv.inner_text("#room-race .card.home").split()))
+        check("where they found them is not sent", '"found"' in frame(), False)
+        check("it fits", cut(tv), [])
+        shot(tv, "scavenger")
 
         # -------------------------------------------------------- saying somebody left
         start()
