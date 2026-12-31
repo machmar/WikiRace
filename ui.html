@@ -306,6 +306,20 @@
   .room-route .end { background: var(--good-bg); border-color: var(--good-line); color: var(--good-fg); }
   .room-rules { display: flex; flex-wrap: wrap; gap: var(--s-2); }
   .room-rules .pill { font-size: var(--t-xs); padding: 0 var(--s-3); }
+  /* Rabbit: who has run so far, and whoever is running now, large. */
+  .room-route.turns { flex-wrap: nowrap; gap: var(--s-2); }
+  .room-route.turns .pill { font-size: var(--t-sm); }
+  .room-route.turns > * { flex: none; }
+  #room .room-route.turns .nm { flex: none; max-width: 64px; }     /* what three turns and the one now have room for */
+  .room-route.turns .now, .room-chase { background: var(--warn-bg); border-color: var(--warn-line); }
+  .room-route.turns .now, .room-chase .who { color: var(--warn-fg); }
+  .room-chase { flex: none; padding: var(--s-4) var(--s-6); line-height: 1.35; }
+  .room-chase .who { display: flex; align-items: center; gap: var(--s-4); font-size: var(--t-xl); font-weight: 600; }
+  #room .room-chase .nm { flex: 0 1 auto; }
+  .room-chase .page { font-size: var(--t-3xl); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-chase .page.long { font-size: var(--t-xl); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .room-chase .sub { font-size: var(--t-md); color: var(--fg-dim); }
+  .room-chase .sub b { color: var(--good-fg); }
   .room-cards { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--s-3); }
   .room-cards .card { padding: var(--s-3) var(--s-4); display: flex; flex-direction: column; justify-content: space-between; line-height: 1.35; }
   .room-cards .card.home { border-color: var(--good-line); }
@@ -314,7 +328,7 @@
   .room-cards .at { color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .room-tally { text-align: center; }
   .room-tally .figs { font-size: var(--t-3xl); font-weight: 700; line-height: 1; }
-  .room-tally b { font-size: var(--t-xl); }
+  .room-tally b { font-size: var(--t-xl); font-variant-numeric: tabular-nums; }
   #room-over { grid-template: minmax(0, 1fr) auto / 262px minmax(0, 1fr); }
   #room-order .r { display: grid; grid-template-columns: 20px 1fr 50px 28px 32px; gap: var(--s-2); align-items: center; line-height: 1.3; padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); }
   #room-order .r:last-child { border: 0; }
@@ -333,7 +347,7 @@
   #room-replay .room-route { flex-wrap: nowrap; height: 28px; margin-bottom: var(--s-2); padding-right: 80px; }
   #room-replay .room-route .pill { min-width: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #room-replay #replay-pane { padding: 0; margin: 0; max-width: none; }
-  #room-replay :is(.hub-h2, .race-name, .rp-places, .rp-note, .rm-caption, #rp-mode-note, .rm-tools, .rm-hint) { display: none; }
+  #room-replay :is(.hub-h2, .race-name, .rp-places, .rp-note, .rm-caption, #rp-mode-note, #rp-turn-note, .rm-tools, .rm-hint) { display: none; }
   #room-replay .rm-screen { position: static; border: 0; border-radius: 0; overflow: visible; background: none; --dg-bg: var(--bg-2); }
   #room-replay .rp-tl { padding: 0; }
   #room-replay .rm-map { height: 300px; }
@@ -1329,9 +1343,9 @@
     #topbar:has(#btn-giveup:not([hidden])) #hud { margin-left: auto; }
   }
   @media (min-width: 761px) and (max-width: 1599px) {
-    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) { flex-wrap: wrap; }
-    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) #goal { order: 1; flex-basis: 100%; }
-    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp) #hud { margin-left: auto; }
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp, #btn-cards:not([hidden])) { flex-wrap: wrap; }
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp, #btn-cards:not([hidden])) #goal { order: 1; flex-basis: 100%; }
+    #topbar:has(#btn-giveup:not([hidden])):has(.cp + .cp, #btn-cards:not([hidden])) #hud { margin-left: auto; }
   }
   /* The name of the game gives way before the buttons do. */
   @media (max-width: 899px) {
@@ -1650,6 +1664,166 @@
     font-size: var(--t-sm); font-weight: 600; padding: var(--s-1);
   }
 
+  /* ---------- foul play ----------
+     What the cards do to an article, to a player's box and to the room screen.
+     The hand, the shop and the messages follow the standard like anything else;
+     the effects themselves are pictures and pranks, drawn at whatever size the
+     joke needs. Every one has its own property or its own layer, because any
+     of them can be on at once. */
+  #article-box { flex: 1; min-width: 0; display: flex; position: relative; overflow: hidden; }
+
+  /* On the article. .fw is a word, with its font, its size and its place under
+     a bar settled once when the words were counted, so nothing moves about
+     while somebody is reading. */
+  #article-wrap.fx-blur { filter: blur(1.7px); }
+  #article-wrap.fx-flip { rotate: 180deg; }
+  .fx-font .fw { font-family: var(--f); font-size: var(--z); font-weight: 400; line-height: 1; }
+  .fx-invert .fw { background: var(--fg); color: var(--bg); }
+  .fx-invert .wiki a[data-page] { text-decoration: underline; color: var(--bg); }
+  .fx-redact .fw.r { background: var(--fg); color: transparent; user-select: none; }
+  .fx-redact.fx-invert .fw.r { background: var(--fg-dim); }     /* or the bars vanish into the page */
+  .fx-all .wiki, .fx-all .wiki :not(a) { color: var(--accent); cursor: pointer; }
+  .fx-all .wiki a.dead { color: var(--accent); cursor: pointer; text-decoration: none; }
+  .fx-all .fw:hover { text-decoration: underline; }
+  .fx-all.fx-invert .fw { color: var(--bg); text-decoration: underline; }
+  .fx-hide .wiki a, .fx-hide .wiki a:hover, .fx-hide .wiki a.dead { color: inherit; text-decoration: none; cursor: text; }
+  .fx-hide.fx-invert .wiki a[data-page] { color: var(--bg); text-decoration: none; }
+
+  /* The light: see through in the middle, black everywhere else. */
+  #fp-dark {
+    position: absolute; inset: 0; z-index: 7; pointer-events: none;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 45%), transparent 0 85px, #000 118px);
+  }
+  #fp-splats { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+  .fp-tom { position: absolute; translate: -50% -50%; animation: fp-melt 40s linear both; }
+  .fp-tom svg { display: block; width: 100%; overflow: visible; }
+  .fp-tom.new svg { animation: fp-splat .4s cubic-bezier(.3, 1.4, .6, 1) both; }
+  @keyframes fp-splat { from { transform: translateY(-60%) scale(2.6) rotate(-50deg); opacity: 0; } 60% { opacity: 1; } }
+  @keyframes fp-melt {
+    0%, 15% { transform: none; opacity: 1; }
+    80% { transform: translateY(22%) scale(.86, 1.12); opacity: .95; }
+    100% { transform: translateY(45%) scale(.6, 1.1); opacity: 0; }
+  }
+
+  /* The three that cover the page. The scrim is over the article alone, so the
+     target, the clock and Give up stay in reach. */
+  #fp-cover { position: absolute; inset: 0; z-index: 9; display: flex; padding: var(--s-5); overflow-y: auto; background: var(--scrim); }
+  #fp-cover .panel { margin: auto; max-width: 430px; padding: var(--s-6); }
+  #fp-cover h2 { font-size: var(--t-lg); }
+  #fp-cover p { margin: 0 0 var(--s-4); font-size: var(--t-sm); color: var(--fg-dim); }
+  #fp-cover .toggle { justify-content: space-between; padding: var(--s-2) 0; border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; background: none; width: 100%; text-align: left; }
+  .fp-btns { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-5); }
+  .fp-btns button { flex: 1 1 150px; }
+  .fp-nine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .fp-nine button { font-size: var(--t-2xl); line-height: 1; padding: var(--s-4) 0; }
+  .fp-nine [aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+
+  /* Coins to be found on a page. */
+  .wiki a.fp-gold, .fx-all .wiki a.fp-gold {
+    color: var(--gold); font-weight: 600; border-radius: 3px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 28%, transparent), 0 0 12px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .fx-hide .wiki a.fp-gold { box-shadow: none; font-weight: inherit; }
+  .fp-coin { cursor: pointer; background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--gold) 45%, transparent) 50%, transparent 65%) 100% 0 / 300% 100%; animation: fp-shimmer 3.5s linear infinite; }
+  @keyframes fp-shimmer { from { background-position: 100% 0; } 60%, to { background-position: 0 0; } }
+  #fp-quiz { position: absolute; right: var(--s-5); bottom: var(--s-5); z-index: 6; width: min(300px, calc(100% - 2 * var(--s-5))); box-shadow: var(--el-lift); font-size: var(--t-sm); }
+  #fp-quiz p { margin: 0 0 var(--s-3); }
+  #fp-quiz .hstack { gap: var(--s-2); }
+  #fp-quiz .hstack button { flex: 1; padding: var(--s-2) 0; }
+  #fp-quiz h3 { margin: 0 0 var(--s-2); font-size: var(--t-sm); display: flex; justify-content: space-between; align-items: center; }
+  #fp-quiz h3 button { padding: 0 var(--s-3); border: 0; background: none; color: var(--fg-dim); }
+
+  /* The hand, the shop and who to play a card on. */
+  .fp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--s-3); }
+  .fp-card { text-align: left; padding: var(--s-4); border-radius: var(--r-card); display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--t-sm); }
+  .fp-card b { font-size: var(--t-md); }
+  .fp-card span { color: var(--fg-dim); line-height: 1.4; }
+  .fp-card i { margin-top: auto; padding-top: var(--s-2); font-style: normal; font-size: var(--t-xs); color: var(--fg-faint); }
+  .fp-card.robin { border-color: var(--good-line); background: var(--good-bg); }
+  #cards-overlay h3 { margin: var(--s-6) 0 var(--s-3); font-size: var(--t-md); }
+  #cards-overlay h2 { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  #cards-overlay .lede { font-size: var(--t-sm); margin-bottom: var(--s-4); }
+  #cards-overlay .panel { max-height: 100%; overflow-y: auto; }
+  .fp-coins { font-size: var(--t-sm); font-weight: 600; background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-fg); letter-spacing: 0; white-space: nowrap; }
+  .fp-who { display: grid; gap: var(--s-2); }
+  .fp-who button.row { width: 100%; text-align: left; }
+  .fp-who .row small { margin-left: auto; color: var(--fg-dim); font-size: var(--t-xs); text-align: right; }
+  /* A picture of their screen, so its lines are drawn rather than spaced. */
+  #fp-blank {
+    position: relative; overflow: hidden; cursor: crosshair; margin: 0 auto; touch-action: none; padding: 14px;
+    border: 1px solid var(--line-strong); border-radius: var(--r-box);
+    background: repeating-linear-gradient(var(--bg-3) 0 8px, var(--bg) 8px 20px) content-box var(--bg);
+  }
+  #fp-ghost { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: .6; pointer-events: none; }
+  #fp-ghost svg { display: block; width: 100%; }
+  .cd-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); max-width: 560px; margin: var(--s-5) auto 0; }
+
+  /* A player's box, in the racers list and on the room screen: the same marks
+     in both. In a race with cards a racer has a box of their own rather than
+     a line in the list, or there would be nothing to turn upside down. */
+  .racer.fp, .racer.me.fp { background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--r-box); margin: 0 0 var(--s-2); padding: var(--s-3) var(--s-4); }
+  .fp { position: relative; overflow: hidden; color: var(--fg); }
+  .fp .swatch { z-index: 2; }
+  .fp.fx-flip { rotate: 180deg; }
+  .fp.fx-hide { border-color: transparent; background: none; }
+  .fp.fx-hide .nm { font-weight: 400; }
+  .fp.fx-blur :is(.who, .nm, .at, .n, .figs) { filter: blur(1.5px); }
+  .fp.fx-blur .who :is(.nm, .at) { filter: none; }
+  .fp.fx-invert .t { background: var(--fg); color: var(--bg); }
+  .fp.fx-all .t { color: var(--accent); text-decoration: underline; }
+  .fp.fx-all.fx-invert .t { color: var(--bg); }
+  .fp.fx-font .c { font-family: var(--f); font-size: var(--z); font-weight: 400; line-height: 1; }
+  .fp.fx-redact .c.r { background: var(--fg); color: transparent; }
+  .fp.fx-redact.fx-invert .c.r { background: var(--fg-dim); }
+  /* Another player's colours, inside a screen that keeps its own. Hidden links
+     takes the box away, so on a dark wall a light one has to keep its ground. */
+  .in-dark {
+    --bg: #0d1117; --bg-2: #141b24; --bg-3: #1b232e; --line: #26303d; --line-soft: #1e2733; --line-strong: #38424f;
+    --fg: #e6edf3; --fg-dim: #9aa7b4; --fg-faint: #6b7785; --fg-strong: #fff; --accent: #58a6ff;
+  }
+  .in-light, .in-wiki {
+    --bg: #fff; --bg-2: #f6f7f9; --bg-3: #eceff3; --line: #d4d9e0; --line-soft: #e7eaef; --line-strong: #b7bfca;
+    --fg: #1b1f24; --fg-dim: #4a5058; --fg-faint: #767e88; --fg-strong: #000; --accent: #0b62d6;
+  }
+  .in-wiki { --bg-3: #f8f9fa; --line: #a2a9b1; --accent: #36c; }
+  .fp:is(.in-light, .in-wiki, .in-dark) { background: var(--bg-3); color: var(--fg); }
+  .fp-lamp {
+    position: absolute; inset: 0 -100%; pointer-events: none; transition: transform .4s linear;
+    background: radial-gradient(circle, rgb(255 236 170 / .22) 0 18px, #000 31px);
+  }
+  .room-cards .fp-lamp { background: radial-gradient(circle, rgb(255 236 170 / .22) 0 34px, #000 58px); }
+  .fp-bars { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 15px, #8b949e 15px 17px, #484f58 17px 20px); }
+  .fp-bars b { position: absolute; left: 50%; top: 50%; translate: 0 -50%; rotate: -5deg; border-radius: 4px; padding: 0 var(--s-2); font-size: var(--t-xs); background: #f2cc60; color: #1b1f24; }
+  .fp-cookie { position: absolute; inset: auto 0 0; height: 15px; background: var(--fg); display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .fp-cookie i { width: 13px; height: 7px; border-radius: 4px; background: var(--accent-solid); }
+  .fp-cap { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 42px; height: 42px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 1px; background: var(--bg); border: 1px solid var(--line-strong); font-size: 9px; line-height: 13px; text-align: center; }
+  .fp-cap span { background: var(--bg-3); }
+  .fp-has { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+  .fp-has span { font-size: var(--t-xs); line-height: 1.4; padding: 0 var(--s-2); border-radius: var(--r-pill); border: 1px solid var(--line); color: var(--fg-dim); background: var(--bg-2); white-space: nowrap; }
+  .fp-has .co { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-fg); }
+  .fp-has .ro { background: var(--good-bg); border-color: var(--good-line); color: var(--good-fg); }
+  .racer .pip.fp-pip { margin-left: var(--s-2); font-size: var(--t-xs); font-weight: 400; padding: 1px var(--s-2); border-radius: var(--r-pill); background: var(--info-bg); border: 1px solid var(--info-line); color: var(--fg); }
+  .room-cards .fp :is(.at, .figs) { flex: none; }
+  .room-cards .hstack .fp-has { margin: 0 0 0 auto; }
+  .room-cards .fp-has span { line-height: 1.2; }     /* a full hand is five or six lines of these */
+  #room-news { font-size: var(--t-xs); line-height: 1.4; padding: var(--s-4); flex: 1; min-height: 0; }
+  #room-news div { padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); color: var(--fg-dim); }
+  #room-news div:first-child { color: var(--fg); }
+
+  /* A card on its way from one box to another, over everything. */
+  .fp-fly { position: fixed; left: 0; top: 0; z-index: 170; pointer-events: none; white-space: nowrap; font-weight: 600; padding: .3em .8em; border-radius: .6em; background: var(--bad-bg); border: 1px solid var(--bad-line); color: var(--bad-fg); box-shadow: var(--el-lift); }
+  .fp-fly.coin { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-fg); }
+  .fp-fly.robin { background: var(--good-bg); border-color: var(--good-line); color: var(--good-fg); }
+  /* The mirror itself, standing in front of a box for as long as it takes to
+     send something back, and then in pieces. */
+  .fp-glass { position: fixed; z-index: 169; pointer-events: none; border-radius: var(--r-card); }
+  .fp-glass i { position: absolute; inset: 0; background: linear-gradient(115deg, #dff3ff99, #8fc7ea66 35%, #ffffffd9 48%, #8fc7ea66 60%, #dff3ff99); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fp-tom, .fp-tom.new svg, .fp-coin { animation: none; }
+    .fp-lamp { transition: none; }
+  }
+
   /* ---------- phones ----------
      The same game, laid out for a thumb. The article keeps the screen, the
      target is always on it, and everything there is to press is in one bar along
@@ -1843,6 +2017,7 @@
       position: sticky; bottom: 0; z-index: 5; margin: auto calc(-1 * var(--s-5)) 0; padding: var(--s-4) var(--s-5);
       background: var(--bg-2); border-top: 1px solid var(--line); flex-wrap: wrap;
     }
+    #cards-overlay .panel > :nth-last-child(2) { margin-bottom: var(--s-5); }    /* clear of the buttons under it */
     #c-anyway a { display: block; padding: var(--s-3); font-size: var(--t-sm); }
     .panel.wide .hstack button { white-space: nowrap; }
     #offline-overlay .panel { margin: var(--s-5); }
@@ -1970,10 +2145,11 @@
                 title="Dark mode with Wikipedia in light mode">W</button>
         <button type="button" data-theme="dark" role="radio" title="Dark">☾</button>
       </div>
-      <button id="btn-back" disabled><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12"/></svg><span><span class="wide-only">← </span>Back</span></button>
+      <button id="btn-back" disabled><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12"/></svg><span><span class="wide-only">← </span>Back<span id="back-cost"></span></span></button>
       <button id="btn-toc" aria-expanded="false" aria-controls="toc-panel" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h.01M5 3.5h9M2 8h.01M5 8h9M2 12.500h.01M5 12.500h9"/></svg>Contents</button>
       <button id="btn-find" aria-expanded="false" aria-controls="findbar" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.500 7a4.500 4.500 0 1 1-9 0 4.500 4.500 0 0 1 9 0zM10.300 10.300 14 14"/></svg>Find</button>
       <button id="btn-list" aria-expanded="false" aria-controls="hunt" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4l1.500 1.500L6 3M8 4.500h6M2 10.500l1.500 1.500L6 9.500M8 11h6"/></svg><span></span></button>
+      <button id="btn-cards" aria-haspopup="dialog" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 2.500h7a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM2.500 4.500v8M9 6v4M7 8h4"/></svg><span></span></button>
       <button id="btn-peek" hidden>Reveal target?</button>
       <button id="btn-giveup" class="danger" hidden><svg class="ph-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14.500v-13M3 2.500h9.500l-2 3 2 3H3"/></svg>Give up</button>
       <button id="btn-new" class="primary">Set up race</button>
@@ -2094,7 +2270,11 @@
     <div id="crumbs" hidden><span class="muted tiny">Your trail will appear here</span></div>
     <div id="readrow" hidden>
       <aside id="toc-panel" hidden></aside>
-      <div id="article-wrap"><div id="company" role="status" aria-live="polite" hidden></div><div id="article"></div></div>
+      <div id="article-box">
+        <div id="article-wrap"><div id="company" role="status" aria-live="polite" hidden></div><div id="article"></div></div>
+        <div id="fp-quiz" class="card" hidden></div>
+        <div id="fp-dark" hidden></div><div id="fp-splats"></div><div id="fp-cover" hidden></div>
+      </div>
     </div>
 
     <!-- ---------- post-race hub ---------- -->
@@ -2141,7 +2321,7 @@
           <p class="hub-sub" id="rl-sub"></p>
           <div class="rl-filters">
             <div class="seg" id="rl-kind">
-              <button data-k="" class="on">Every game</button><button data-k="classic">Classic</button><button data-k="advanced">Advanced</button><button data-k="lost">Lost</button><button data-k="scavenger">Scavenger</button><button data-k="rabbit">Rabbit</button>
+              <button data-k="" class="on">Every game</button><button data-k="classic">Classic</button><button data-k="advanced">Advanced</button><button data-k="lost">Lost</button><button data-k="scavenger">Scavenger</button><button data-k="rabbit">Rabbit</button><button data-k="foul">Foul play</button>
             </div>
             <div class="rl-who" id="rl-who"></div>
             <input type="text" id="rl-find" autocomplete="off" placeholder="Find a page: start, target or stop">
@@ -2245,6 +2425,10 @@ const S = {
   targetCanon: null,       // canonical target title, lowercased
   current: null,           // canonical title we're on
   path: [],                // trail of canonical titles
+  seen: new Set(),         // every page of a Foul play race, also those Back took out of the route
+  backs: 0,                // how often going back has been paid for
+  pulled: 0,               // the last time somebody else's card moved us
+  jumps: [],               // which steps of the route were somebody else's doing
   found: [],               // what's found off Scavenger's list: { title, t }
   stepTimes: [],           // when each step happened, on the fair clock
   clicks: 0,
@@ -2731,7 +2915,8 @@ $("article").addEventListener("contextmenu", (ev) => {
 });
 
 $("article").addEventListener("click", (ev) => {
-  const a = ev.target.closest("a");
+  const a = ev.target.closest("a"), no = foulBlocks(ev, a);
+  if (no) { ev.preventDefault(); toast(no); return; }
   if (!a) return;
   if (held.link === a) { held.link = null; ev.preventDefault(); return; }
   const href = a.getAttribute("href") || "";
@@ -2739,16 +2924,20 @@ $("article").addEventListener("click", (ev) => {
     ev.preventDefault();
     const el = document.getElementById(href.slice(1)) ||
                document.querySelector('[id="' + CSS.escape(href.slice(1)) + '"]');
-    if (el) el.scrollIntoView({ block: "center" });
+    if (el && upsideDown()) $("article-wrap").scrollTop = howFarDown(el.getBoundingClientRect()) - $("article-wrap").clientHeight / 2;
+    else if (el) el.scrollIntoView({ block: "center" });
     return;
   }
   ev.preventDefault();
   if (a.classList.contains("dead")) { toast("Only article links count — that one's off-limits"); return; }
   if (!a.dataset.page) return;
   if (!S.running) { toast("No race running"); return; }
+  if (a.classList.contains("fp-gold")) claim("golden", S.current, "A golden link: 3 coins");
   navigate(a.dataset.page, true);
 });
 
+/* `countsAsClick` is "pull" when another player's card did it: a new page on
+   the route, but no click. */
 async function navigate(title, countsAsClick) {
   if (S.loading) return;
   S.loading = true;
@@ -2759,12 +2948,15 @@ async function navigate(title, countsAsClick) {
     S.current = canon;
     if (countsAsClick) {
       const stops = raceCheckpoints(S.race);
-      const newStop = stops.some(c => norm(c) === norm(canon)) && !S.path.some(t => norm(t) === norm(canon));
-      S.clicks++;
+      const newStop = stops.some(c => norm(c) === norm(canon)) && !S.path.some(t => norm(t) === norm(canon)) &&
+                      !S.seen.has(norm(canon));
+      if (countsAsClick !== "pull") S.clicks++;
+      if (isFoul(S.race) && countsAsClick === true && !foul.stepping) foulOnwards();
       S.path.push(canon);
       S.trail.push(canon);
       if (newStop) celebrateCheckpoint(canon, stops);
       S.stepTimes.push(round1(elapsed()));   // when, on the fair clock
+      if (countsAsClick === "pull") S.jumps.push(S.path.length - 1);
       if (hunted(S.race).some(t => norm(t) === norm(canon)) && !isFound(canon)) {
         S.found.push({ title: canon, t: round1(elapsed()) });
         // The last one gets the splash instead.
@@ -2772,6 +2964,7 @@ async function navigate(title, countsAsClick) {
       }
     }
     showArticle(canon, html);
+    foulPage(canon);
     renderCrumbs();
     renderGoalBar(S.race);
     renderToc();
@@ -2852,9 +3045,7 @@ $("toc-panel").addEventListener("click", (ev) => {
     // itself into view - scrollIntoView also moves ancestors, and this way the
     // pane's own smooth-scroll applies.
     const wrap = $("article-wrap");
-    const top = el.getBoundingClientRect().top - wrap.getBoundingClientRect().top
-                + wrap.scrollTop;
-    wrap.scrollTop = Math.max(0, top - 10);
+    wrap.scrollTop = Math.max(0, howFarDown(el.getBoundingClientRect()) - 10);
   }
   setToc(false);                             // on a phone, get out of the way
 });
@@ -2912,7 +3103,8 @@ function updateHud() {
   const back = $("btn-back");
   const backAllowed = !S.race || S.race.allow_back !== false && !amRabbit();
   setFlag(back, "hidden", !backAllowed);
-  setFlag(back, "disabled", !S.running || backTrail().length < 2 || S.loading);
+  setFlag(back, "disabled", !S.running || backTrail().length - (isFoul(S.race) ? backFloor() : 0) < 2 || S.loading);
+  setText($("back-cost"), isFoul(S.race) && S.running ? " −" + backCost() + "s" : "");
   const findable = S.running && !!S.race && S.race.allow_find !== false;
   setFlag($("btn-find"), "hidden", !findable);
   if (!findable && !$("findbar").hidden) closeFind();
@@ -2975,8 +3167,8 @@ function findRun(jump) {
   }
   // The first one from here down, as a browser's own does.
   if (jump && find.hits.length) {
-    const top = $("article-wrap").getBoundingClientRect().top;
-    find.at = Math.max(0, find.hits.findIndex(r => r.getBoundingClientRect().top >= top));
+    const top = $("article-wrap").scrollTop;
+    find.at = Math.max(0, find.hits.findIndex(r => howFarDown(r.getBoundingClientRect()) >= top));
   }
   paintFind(jump);
 }
@@ -2992,7 +3184,8 @@ function paintFind(jump) {
     at.priority = 1;
     CSS.highlights.set("find-at", at);
   }
-  if (jump && now) now.startContainer.parentElement.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  if (jump && now && upsideDown()) $("article-wrap").scrollTop = howFarDown(now.getBoundingClientRect()) - $("article-wrap").clientHeight / 2;
+  else if (jump && now) now.startContainer.parentElement.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
 }
 
 function stepFind(dir) {
@@ -3047,7 +3240,8 @@ function reportProgress() {
   reportTimer = setTimeout(async () => {
     const res = await post("/progress", {
       race_id: S.raceId, article: S.current, clicks: S.clicks, path: S.path,
-      times: S.stepTimes, elapsed: elapsed(), found: S.found, goal: S.goal,
+      times: S.stepTimes, elapsed: elapsed(), found: S.found, goal: S.goal, backs: S.backs, pulled: S.pulled,
+      seen: isFoul(S.race) ? [...S.seen] : undefined, jumps: S.jumps,
     });
     // Somebody is already racing under this name - on another device, or
     // another person entirely. One name, one runner, so pick another to join.
@@ -3133,6 +3327,11 @@ async function isOneAway(article, target, lang) {
    box on the page. Asking the page beats keeping a second list of what is
    hidden, because a second list is a list that can disagree with the first. */
 async function linkIsOnScreen(article, target, lang) {
+  return (await pageLinks(article, lang)).some(t => norm(t) === norm(target));
+}
+
+/* Every article a page links to that a player could click. */
+async function pageLinks(article, lang) {
   const { html } = await fetchArticle(article, lang);
   // An inert document first: nothing here is for reading, so there is no
   // sense pulling down a hundred pictures to find out about one link.
@@ -3145,12 +3344,8 @@ async function linkIsOnScreen(article, target, lang) {
   probe.append(...doc.body.childNodes);
   document.body.appendChild(probe);
   try {
-    const want = norm(target);
-    return [...probe.querySelectorAll('a[href^="/wiki/"]')].some(a => {
-      const href = a.getAttribute("href");
-      return norm(pageFromHref(href)) === want && linkIsPlayable(href) &&
-             a.getClientRects().length > 0;
-    });
+    return [...probe.querySelectorAll('a[href^="/wiki/"]')].filter(a =>
+      linkIsPlayable(a.getAttribute("href")) && a.getClientRects().length > 0).map(a => pageFromHref(a.getAttribute("href")));
   } finally {
     probe.remove();
   }
@@ -3168,7 +3363,7 @@ function renderGoalBar(race) {
   }
   if (isRabbit(race) && race.rabbit) { setHTML(bar, rabbitGoal(race)); return; }
   const stops = raceCheckpoints(race);
-  const visited = new Set(S.path.map(norm));
+  const visited = new Set([...S.path.map(norm), ...S.seen]);
   const done = stops.filter(c => visited.has(norm(c))).length;
 
   let html = '<span class="pill chip lang">' + esc((race.lang || "en").toUpperCase()) + "</span>" +
@@ -3272,6 +3467,8 @@ function orderPhrase(stops, slots) {
 
 function raceCheckpoints(race) {
   if (!race) return [];
+  // Whoever put an Extra stop down doesn't owe it, while the race is on.
+  if (isFoul(race)) return race.stop && !(!S.done && S.snap && S.snap.me && race.stop.by === S.snap.me.id && race.race_id === S.raceId) ? [race.stop.page] : [];
   if (Array.isArray(race.checkpoints)) return race.checkpoints.filter(Boolean);
   return race.checkpoint ? [race.checkpoint] : [];
 }
@@ -3347,7 +3544,15 @@ function raceRules(race) {
   const lang = (LANGS.find(l => l[0] === race.lang) || ["", race.lang || "en"])[1];
   add("Route", "Language: " + lang, lang);
   if (race.lost) hard(add("Route", "Everyone started somewhere different", "different starts"), "lost");
-  const stops = raceCheckpoints(race), slots = raceSlots(race);
+  if (isFoul(race)) {
+    hard(add("Cards", "3 easy, 2 fancy and 1 defence card each", "6 cards each"), "foul");
+    add("Cards", race.card_limit ? "At most " + race.card_limit + " on one player at once" : "Any number on one player at once",
+        race.card_limit && "at most " + race.card_limit + " on you");
+    if (race.see_state) add("Cards", "Everyone sees everyone's cards and coins", "cards shown");
+    if (race.stop) add("Cards", "Extra stop at " + race.stop.page + ", by " + race.stop.by_name);
+    if (race.was) add("Cards", "The target was " + race.was + " to begin with");
+  }
+  const stops = isFoul(race) ? [] : raceCheckpoints(race), slots = raceSlots(race);
   if (stops.length) {
     const list = stops.length > 1 ? stops.slice(0, -1).join(", ") + " and " + stops[stops.length - 1] : stops[0];
     hard(add("Route", "Via " + list,
@@ -3453,6 +3658,7 @@ function setRaceRulesOpen(where) {
 async function enterRace(race, myRun) {
   const mine = myRun && myRun.race_id === race.race_id ? myRun : null;
   S.found = ((mine && mine.found) || []).slice();
+  foulEnter(race, mine);
   await showGoal(race);
 
   if ((mine && mine.done) || race.over) {
@@ -3490,6 +3696,7 @@ async function enterRace(race, myRun) {
     renderCrumbs(); updateHud();
     await navigate(mine.article || mine.start || (mine.path || [])[0] || await myStartPage(race), false);
     renderGoalBar(race);
+    postView();
     return;
   }
 
@@ -3524,6 +3731,7 @@ async function enterRace(race, myRun) {
   reportProgress();
   updateHud();
   renderGoalBar(race);
+  if (isFoul(race)) setTimeout(postView, 150);       // once the game knows we have begun
 }
 
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -3574,6 +3782,7 @@ function countdown(race, startPage) {
         ? '<div class="note warn cd-warn">Find is off this race<span class="wide-only"> — if your find bar is ' +
           "open, press <b>Esc</b> now to close it</span></div>"
         : "") +
+      (isFoul(race) ? '<div class="cd-hand" id="cd-hand">' + (S.snap.foul ? handPills(S.snap.foul) : "") + "</div>" : "") +
       '<div class="ph-only cd-rules">' + $("rules").innerHTML + "</div>" +
       "</div>";
     $("stage").appendChild(ov);
@@ -3599,7 +3808,7 @@ async function win() {
   if (S.done) return;
   // A checkpoint race isn't won until every stop has been made. The server
   // enforces this too; this is just the faster, friendlier message.
-  const visited = new Set(S.path.map(norm));
+  const visited = new Set([...S.path.map(norm), ...S.seen]);
   const owed = raceCheckpoints(S.race).filter(c => !visited.has(norm(c)));
   if (owed.length) {
     toast("Still to visit: " + owed.join(", "));
@@ -3618,7 +3827,8 @@ async function win() {
   updateHud();
   const race = S.raceId;
   const res = await postSurely("/finish", { elapsed: secs, clicks: S.clicks,
-                                            path: S.path, times: S.stepTimes, found: S.found });
+                                            path: S.path, times: S.stepTimes, found: S.found,
+                                            seen: isFoul(S.race) ? [...S.seen] : undefined });
   if (S.raceId !== race) return;          // a new race began before the game answered
   if (res && res.ok === false) {
     // The game refused the win, so put the player back in the race rather
@@ -3640,6 +3850,811 @@ async function win() {
   openHub("results");
   celebrateFinish(secs);
 }
+
+/* ------------------------------------------------------------------ *
+ * Foul play
+ *
+ * The server decides everything: who holds what, what lands on whom, coins and
+ * whose trap goes off. The page draws what is on you, plays what you press, and
+ * does the few things only a browser can: read an article, ask Wikipedia, and
+ * run its own clock.
+ * ------------------------------------------------------------------ */
+const isFoul = (race) => !!race && race.kind === "foul";
+
+/* What each card is called, what it says it does, and what its victim is told
+   somebody did. Prices, and whether one can be played on somebody, come from
+   the server with the hand. */
+const CARDS = {
+  colours: ["New colours", "Switch somebody to another colour scheme. They can switch it back at once.", "changed your colours"],
+  invert: ["Inverted text", "Every line looks selected with the mouse.", "inverted your text"],
+  font: ["Strange font", "Ten terrible fonts, changing every few words.", "found you some new fonts"],
+  hide: ["Hidden links", "Links look like the text around them, but still work.", "hid your links"],
+  cookie: ["Cookie banner", "Six switches. Every one left on costs them time.", "sent you a cookie banner"],
+  captcha: ["Captcha", "Pick the right pictures. Twice.", "wants to know if you're a person"],
+  blur: ["Blur", "Their page goes a bit blurry.", "blurred your page"],
+  redact: ["Redacted", "A black bar over one word in three.", "redacted your page"],
+  flip: ["Upside down", "Their article is turned on its head.", "turned your page upside down"],
+  all: ["Everything's a link", "Every word looks like a link. Most of them aren't.", "made everything look like a link"],
+  torch: ["Flashlight", "Pitch black, except around the mouse, or wherever a finger touches.", "turned your lights out"],
+  tomato: ["Tomato", "Aim it, throw it. It melts away over 40 seconds.", "threw a tomato at you"],
+  ransom: ["Ransom", "They pay you 3 coins for their article, or wait 40 seconds.", "is holding your article to ransom"],
+  bluff: ["Bluff", "Until you click on, everyone else sees you one click from the target."],
+  close: ["Am I close?", "Find out whether this page links to the target. Only you are told."],
+  robin: ["Robin Hood", "Whoever is richest drops to the average, and the others share the rest. Always held by the poorest player."],
+  mirror: ["Mirror", "The next card aimed at you bounces back. Lasts until you click on."],
+  pickpocket: ["Pickpocket", "The next card aimed at you lands in your hand instead. Lasts until you click on."],
+  decoy: ["Decoy", "The next card aimed at you hits somebody else. Lasts until you click on."],
+  cloak: ["Cloak", "For a minute you aren't on anybody's list, so nobody can pick you."],
+  antidote: ["Antidote", "Clears every card that is on you."],
+  pull: ["Pull to me", "Everyone lands on the page you're on, with no way back.", "pulled you to their page"],
+  stop: ["Extra stop", "Everyone else has to visit the page you're on before the target counts."],
+  target: ["New target", "The target changes for everyone. Once per race."],
+};
+const cardName = (id) => (CARDS[id] || [id])[0];
+const FX = ["invert", "font", "hide", "blur", "redact", "flip", "all", "torch"];     // gone when you click onwards
+const COVERS = ["cookie", "captcha", "ransom"];
+const ON_YOURSELF = ["bluff", "close", "robin", "mirror", "pickpocket", "decoy", "cloak", "antidote"];
+const SCHEMES = { light: "Light", wiki: "Wikipedia", dark: "Dark" };
+
+const foul = {
+  told: null,              // the last play this page has heard of
+  shed: new Set(),         // cards you have shaken off, before the server has said so
+  worded: null,            // the article whose words have been counted
+  tomato: "", cover: "",   // what is drawn over the article now
+  bodies: new Map(),       // box -> the cards already seen on it, so each lands once
+  frozen: 0,               // until when the boxes stay as they are, while one of them is being dragged about
+  held: new Map(),         // "player|card" -> until when, while it is still in the air
+  claimed: new Set(), extras: "", x: .5, ui: null, stepping: false,
+};
+
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+/* Everything about your own run that a reload has to bring back. */
+function foulEnter(race, mine) {
+  Object.assign(foul, { told: null, shed: new Set(), worded: null, tomato: "", cover: "", extras: "", ui: null, stepping: false });
+  foul.bodies.clear(); foul.held.clear(); foul.claimed.clear();
+  S.seen = new Set((mine && mine.seen) || []);
+  S.backs = (mine && mine.backs) || 0;
+  S.pulled = (mine && mine.pulled) || 0;
+  S.jumps = ((mine && mine.jumps) || []).slice();
+  if (isFoul(race)) fetchFonts();
+}
+
+/* Only a race with cards in it needs these, and they are a quarter of a
+   megabyte of nothing to anybody else. */
+function fetchFonts() {
+  if (!$("fp-fonts")) document.head.insertAdjacentHTML("beforeend", '<link id="fp-fonts" rel="stylesheet" href="/foul-fonts.css">');
+}
+
+async function foulDo(ask) {
+  const res = await post("/foul", Object.assign({ race_id: S.raceId }, ask));
+  if (res.ok === false) toast(res.offline ? "No connection — try that again" : res.error, 3000);
+  return res;
+}
+
+/* Time a card or going back has cost you. Reported at once, or a reload would
+   hand it back. */
+function foulFine(secs) {
+  if (S.startedAt == null || !secs) return;
+  S.startedAt -= secs * 1000;
+  updateHud();
+  reportProgress();
+}
+const backCost = () => 5 * 2 ** S.backs;
+/* How far back in the route Back may go: to where you were last pulled to. */
+const backFloor = () => S.jumps[S.jumps.length - 1] || 0;
+
+const theme = () => document.body.dataset.theme;
+
+/* Your screen's shape and colours, for whoever wants to throw something at it. */
+function postView(more) {
+  if (!isFoul(S.race) || !S.running) return;
+  const box = $("article-box");
+  post("/view", Object.assign({ race_id: S.raceId, theme: theme(), w: box.clientWidth, h: box.clientHeight }, more));
+}
+addEventListener("resize", () => { clearTimeout(postView.t); postView.t = setTimeout(postView, 300); });
+
+/* ---------- what is on you ---------- */
+
+function renderFoul(snap) {
+  const race = snap.race, f = snap.foul, on = isFoul(race) && race.race_id === S.raceId;
+  setFlag($("btn-cards"), "hidden", !(on && f && S.running));
+  if (!on) { if (foul.told !== null) foulClear(); return; }
+  const moved = S.race.target !== race.target;
+  S.race = race;
+  tellPlays(snap);
+  if (!f || !S.running || S.done) { foulClear(); return; }
+  if (moved) {
+    toast("New target: " + race.target, 5000);
+    showGoal(race).then(() => { renderGoalBar(race); updateHud(); });
+  } else renderGoalBar(race);
+
+  setText($("btn-cards").lastElementChild, "Cards " + f.hand.length + (PHONE.matches ? "" : " · " + coins(f.coins)));
+  const hits = myHits(f), has = (c) => hits.some(h => h.card === c), wrap = $("article-wrap");
+  if (has("font") || has("redact") || has("invert") || has("all")) countWords();
+  for (const c of FX) wrap.classList.toggle("fx-" + c, has(c));
+  if ($("fp-dark").hidden === has("torch")) { $("fp-dark").hidden = !has("torch"); foul.light = null; foul.groped = false; $("fp-dark").removeAttribute("style"); }
+
+  const tom = hits.find(h => h.card === "tomato"), key = tom ? tom.id : "";
+  if (foul.tomato !== key) {
+    foul.tomato = key;
+    $("fp-splats").innerHTML = "";
+    if (tom) putSplat($("fp-splats"), tom, true);
+  }
+  drawCover(hits.find(h => COVERS.includes(h.card)), f);
+
+  for (const h of hits) if (h.card === "colours" && sessionGet("wr_colours") !== h.id) {
+    sessionSet("wr_colours", h.id);              // once, or it would fight whoever changes it back
+    applyTheme(h.scheme);
+    postView();
+  }
+  if (f.pulled && f.pulled.n > S.pulled && !S.loading) pulledTo(f.pulled);
+  if (foul.ui) drawCards();
+  const cd = $("cd-hand");
+  if (cd) setHTML(cd, handPills(f));
+}
+
+const sessionGet = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return foul[k]; } };
+const sessionSet = (k, v) => { foul[k] = v; try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+const coins = (n) => n + (n === 1 ? " coin" : " coins");
+const myHits = (f) => ((f && f.hits) || []).filter(h => !foul.shed.has(h.id));
+
+function foulClear() {
+  for (const c of FX) $("article-wrap").classList.remove("fx-" + c);
+  $("fp-dark").hidden = true;
+  $("fp-splats").innerHTML = ""; foul.tomato = "";
+  drawCover(null);
+  $("fp-quiz").hidden = true;
+  closeCards();
+}
+
+/* A link followed: everything that was only on that page goes with it, without
+   waiting to be told. */
+function foulOnwards() {
+  for (const h of (S.snap && S.snap.foul && S.snap.foul.hits) || []) if (FX.includes(h.card)) foul.shed.add(h.id);
+}
+
+/* Every word gets its font, its size and its place under a bar. Done the first
+   time a page needs it, because a long article has tens of thousands. */
+const FONTS = [["Comic Neue", 1.15], ["UnifrakturMaguntia", 1.25], ["Press Start 2P", .68], ["Creepster", 1.2], ["Nosifer", .62],
+               ["Bungee Shade", .8], ["Monoton", .85], ["Homemade Apple", .85], ["Special Elite", 1.05], ["Ewert", .85]];
+const fontOf = (i) => {
+  const [f, z] = FONTS[i % 10];
+  return "--f:'" + f + "';--z:" + (z * (.85 + (i * 7 % 5) * .1)).toFixed(2) + "em";
+};
+
+function countWords() {
+  const art = $("article").querySelector(".wiki");
+  if (!art || foul.worded === art) return;
+  foul.worded = art;
+  const walk = document.createTreeWalker($("article"), NodeFilter.SHOW_TEXT, n =>
+    n.data.trim() && !n.parentElement.closest("style, script, svg, math, .mwe-math-element") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT);
+  const nodes = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode);
+  let n = 0, f = 3;
+  for (const node of nodes) {
+    const plain = !node.parentElement.closest("a, h1"), bits = document.createDocumentFragment();
+    // The space goes with the word before it, so that a line of them is one block.
+    for (const w of node.data.match(/\s*\S+\s*/g)) {
+      if (n++ % 3 === 0) f = (f * 7 + 1 + n % 4) % 1000;
+      const el = document.createElement("span");
+      el.className = "fw" + (plain && (n * 7919 + w.length) % 3 === 0 ? " r" : "");
+      el.style.cssText = fontOf(f);
+      el.textContent = w;
+      bits.append(el);
+    }
+    node.replaceWith(bits);
+  }
+  find.index = null;                             // it kept hold of the pieces of text just replaced
+  if (!$("findbar").hidden) findRun(false);
+}
+
+/* How far down the article something is. Upside down, the screen's top is the
+   article's bottom, and everything measured on it runs the other way. */
+function howFarDown(rect) {
+  const wrap = $("article-wrap"), box = wrap.getBoundingClientRect();
+  return (wrap.classList.contains("fx-flip") ? box.bottom - rect.bottom : rect.top - box.top) + wrap.scrollTop;
+}
+const upsideDown = () => $("article-wrap").classList.contains("fx-flip");
+
+/* Why a click on the article came to nothing, if a card is in the way. */
+function foulBlocks(ev, a) {
+  if (!isFoul(S.race) || !S.running) return "";
+  const box = $("article-box").getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
+  // A link followed from the keyboard has no place on the screen.
+  if (ev.detail) {
+    // A finger brings the light with it, so what counts is what was lit before it came down.
+    if (!$("fp-dark").hidden && foul.groped) return a ? "It was dark there. Tap it again" : "";
+    if (inTheDark(x, y, box)) return "Too dark to click there";
+    const tom = a && myHits(S.snap.foul).find(h => h.card === "tomato");
+    // As big as the middle of the splat, which gets smaller as it melts.
+    if (tom && Math.hypot(x - tom.x * box.width, y - tom.y * box.height) <
+        splatSize(box.width, box.height) * .36 * (.6 + .4 * tom.left / 40)) return "There's a tomato on that link";
+  }
+  if (!a && allLinks() && ev.target.closest(".wiki")) return "That isn't really a link";
+  return "";
+}
+const allLinks = () => $("article-wrap").classList.contains("fx-all");
+
+/* The light follows the mouse, or goes wherever a finger touches. Listened to
+   as touches, because a finger's pointer events stop once the page scrolls. */
+foul.light = null; foul.groped = false;
+const inTheDark = (x, y, box) => {
+  const [lx, ly] = foul.light || [box.width * .5, box.height * .45];
+  return !$("fp-dark").hidden && Math.hypot(x - lx, y - ly) > 112;
+};
+$("article-box").addEventListener("pointermove", (ev) => {
+  if (ev.pointerType === "touch") return;
+  foul.groped = false;
+  moveLight(ev);
+});
+$("article-box").addEventListener("touchstart", (ev) => {
+  const box = $("article-box").getBoundingClientRect(), t = ev.touches[0];
+  foul.groped = inTheDark(t.clientX - box.left, t.clientY - box.top, box);
+  moveLight(t);
+}, { passive: true });
+$("article-box").addEventListener("touchmove", (ev) => moveLight(ev.touches[0]), { passive: true });
+
+function moveLight(at) {
+  if ($("fp-dark").hidden) return;
+  const box = $("article-box").getBoundingClientRect();
+  foul.light = [at.clientX - box.left, at.clientY - box.top];
+  $("fp-dark").style.setProperty("--x", foul.light[0] + "px");
+  $("fp-dark").style.setProperty("--y", foul.light[1] + "px");
+  foul.x = Math.max(0, Math.min(1, foul.light[0] / box.width));
+  if (!postView.x) postView.x = setTimeout(() => { postView.x = 0; postView({ x: foul.x }); }, 200);
+}
+
+/* ---------- the tomato ---------- */
+
+const SPLAT = (() => {
+  const r = [84, 72, 98, 70, 80, 90, 72, 100, 74, 84, 94, 70, 82, 98, 72, 88, 76, 96, 70, 86];
+  const at = i => { const a = i / r.length * Math.PI * 2; return [100 + r[i % r.length] * Math.cos(a), 100 + r[i % r.length] * Math.sin(a)]; };
+  const mid = i => { const [a, b] = at(i), [c, d] = at(i + 1); return ((a + c) / 2).toFixed(1) + " " + ((b + d) / 2).toFixed(1); };
+  const blob = "M" + mid(r.length - 1) + r.map((_, i) => "Q" + at(i).map(v => v.toFixed(1)).join(" ") + " " + mid(i)).join("") + "Z";
+  return '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="' + blob + '" fill="#b3201a"/>' +
+    '<path d="M56 140v38a7 7 0 0 0 14 0v-38zM98 150v52a8 8 0 0 0 16 0v-52zM140 130v44a6 6 0 0 0 12 0v-44zM14 40a7 7 0 1 0 .1 0zM182 30a9 9 0 1 0 .1 0zM190 150a6 6 0 1 0 .1 0zM20 164a8 8 0 1 0 .1 0z" fill="#b3201a"/>' +
+    '<path d="' + blob + '" fill="#dc3a2c" transform="translate(22 20) scale(.76)"/><path d="' + blob + '" fill="#ef6a4c" transform="rotate(25 100 100) translate(52 50) scale(.46)"/>' +
+    [[78, 82], [118, 74], [96, 112], [130, 108], [70, 116], [104, 90]].map(([x, y], i) =>
+      '<ellipse cx="' + x + '" cy="' + y + '" rx="6" ry="3.6" fill="#f6d98a" transform="rotate(' + i * 50 + " " + x + " " + y + ')"/>').join("") +
+    '<path d="M52 66q10-20 30-24" stroke="#ff9d86" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+    '<path d="M100 44q4-14 12-20 0 12-4 19 12-4 20 0-10 7-20 6 4 8 2 18-9-5-12-15-6 9-16 12 0-10 7-16-11-1-18-8 12-3 21 0-1-10 8-15z" fill="#3f8f3a"/></svg>';
+})();
+const splatSize = (w, h) => .95 * Math.sqrt(w * h);        // between a third and a half of the screen
+
+/* `hit` says where it landed, as a part of the screen, and how long it has left. */
+function putSplat(host, hit, fresh) {
+  const w = host.offsetWidth, h = host.offsetHeight, el = document.createElement("div"), age = Math.max(0, 40 - hit.left);
+  el.className = "fp-tom" + (fresh && age < 2 ? " new" : "");
+  el.style.cssText = "left:" + hit.x * 100 + "%;top:" + hit.y * 100 + "%;width:" + splatSize(w, h) + "px;animation-delay:-" + age + "s";
+  el.innerHTML = SPLAT;
+  host.append(el);
+}
+
+/* ---------- the three cards that cover the page ---------- */
+
+const ASKS = ["Strictly necessary cookies", "Cookies that count the other cookies", "Sharing with our 1,482 partners",
+              "Remembering that you said no", "Cookies for looking at articles", "Biscuits"];
+const PICTURES = {
+  boat: [["⛵", "sailing boat"], ["🚤", "speedboat"], ["🚢", "ship"], ["🛶", "canoe"], ["⛴️", "ferry"]],
+  bird: [["🦆", "duck"], ["🦉", "owl"], ["🦅", "eagle"], ["🐧", "penguin"], ["🦜", "parrot"]],
+  fruit: [["🍎", "apple"], ["🍌", "banana"], ["🍇", "grapes"], ["🍓", "strawberry"], ["🍐", "pear"]],
+  instrument: [["🎸", "guitar"], ["🎺", "trumpet"], ["🎻", "violin"], ["🥁", "drum"], ["🎷", "saxophone"]],
+  ball: [["⚽", "football"], ["🏀", "basketball"], ["🎾", "tennis ball"], ["🏐", "volleyball"], ["🏈", "American football"]],
+  hat: [["🎩", "top hat"], ["👒", "sun hat"], ["🧢", "cap"], ["🎓", "graduation cap"], ["⛑️", "helmet"]],
+};
+const someOf = (a, n) => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).slice(0, n).map(p => p[1]);
+
+function drawCover(hit, f) {
+  const host = $("fp-cover"), key = hit ? hit.id : "";
+  if (hit && hit.card === "ransom" && foul.cover === key) {           // the clock on it, and what you can afford
+    setText($("fp-left"), Math.ceil(hit.left));
+    const poor = f.coins < 3;
+    setFlag($("fp-pay"), "disabled", poor);
+    setText($("fp-pay"), poor ? "You only have " + f.coins : "Pay 3 of your " + f.coins + " coins");
+  }
+  if (foul.cover === key) return;
+  foul.cover = key;
+  host.hidden = !hit;
+  host.innerHTML = "";
+  $("article-wrap").inert = !!hit;
+  if (!hit) return;
+  const gone = (id) => { foul.shed.add(id); renderFoul(S.snap); };
+  const panel = (title, text, body, buttons) => {
+    host.innerHTML = '<div class="panel" role="dialog" aria-label="' + cardName(hit.card) + '"><h2>' + title + "</h2><p>" + text + "</p>" +
+      body + '<div class="fp-btns">' + buttons + "</div></div>";
+  };
+  if (hit.card === "cookie") {
+    panel("We value your privacy", "That is why there are six of these.", ASKS.map(a =>
+      '<button type="button" class="toggle on" role="switch" aria-checked="true"><span>' + a + '</span><span class="track"></span></button>').join(""),
+      '<button id="fp-save">Save my choices</button><button id="fp-yes" class="primary">Accept all</button>');
+    host.querySelectorAll(".toggle").forEach(t => {
+      t.onclick = () => t.setAttribute("aria-checked", String(t.classList.toggle("on")));
+    });
+    const save = (n) => {
+      const secs = Math.round(n * 20 / ASKS.length);
+      foulFine(secs);
+      toast(secs ? n + " cookies left on: that cost you " + secs + " seconds" : "No cookies, no charge", 3500);
+      foulDo({ do: "done", id: hit.id });
+      gone(hit.id);
+    };
+    $("fp-save").onclick = () => save(host.querySelectorAll(".toggle.on").length);
+    $("fp-yes").onclick = () => save(ASKS.length);
+  } else if (hit.card === "captcha") {
+    const grid = (first, note) => {
+      const want = someOf(Object.keys(PICTURES), 1)[0], right = someOf(PICTURES[want], 2 + Math.floor(Math.random() * 3));
+      const rest = Object.keys(PICTURES).filter(k => k !== want).flatMap(k => PICTURES[k]);
+      const tiles = someOf([...right, ...someOf(rest, 9 - right.length)], 9);
+      panel("Pick every " + want, note, '<div class="fp-nine">' + tiles.map(([e, name]) =>
+        '<button aria-pressed="false" aria-label="' + name + '">' + e + "</button>").join("") + "</div>", '<button id="fp-check" class="primary">Check</button>');
+      const picks = [...host.querySelectorAll(".fp-nine button")], on = (b) => b.getAttribute("aria-pressed") === "true";
+      picks.forEach(b => { b.onclick = () => b.setAttribute("aria-pressed", String(!on(b))); });
+      $("fp-check").onclick = () => {
+        if (!picks.every((b, i) => on(b) === right.includes(tiles[i]))) grid(first, "Not quite. Try this one.");
+        else if (first) grid(false, "One more to be sure.");
+        else { foulDo({ do: "done", id: hit.id }); gone(hit.id); }
+      };
+      picks[0].focus({ preventScroll: true });
+    };
+    grid(true, "Just checking you're a person.");
+    return;
+  } else {
+    panel(esc(hit.by_name) + " has your article", 'Pay up, or get it back for free in <b id="fp-left">' + Math.ceil(hit.left) + "</b> seconds.", "",
+      '<button id="fp-pay" class="primary"></button>');
+    $("fp-pay").onclick = async () => { if ((await foulDo({ do: "pay", id: hit.id })).ok) gone(hit.id); };
+    drawCover(hit, f);
+  }
+  const first = host.querySelector("button");
+  if (first) first.focus({ preventScroll: true });
+}
+
+/* Somebody has played Pull to me: a new page, but not a click, and there is no
+   going back past it. */
+async function pulledTo(pull) {
+  S.pulled = pull.n;
+  await navigate(pull.page, "pull");
+}
+
+/* ---------- what everyone is told ---------- */
+
+const newPlays = (plays) => {
+  const last = plays.length ? plays[plays.length - 1].n : 0;
+  if (foul.told === null) foul.told = last;      // whatever happened before this page was opened is old news
+  const fresh = plays.filter(p => p.n > foul.told);
+  foul.told = Math.max(foul.told, last);
+  return fresh;
+};
+
+function tellPlays(snap) {
+  const fresh = newPlays(snap.race.plays || []), me = snap.me.id;
+  if (!fresh.length) return;
+  flights($("racers"), fresh);
+  for (const p of fresh) {
+    const mine = p.on.find(v => v.id === me), stray = p.on.some(v => v.to === me), what = cardName(p.card);
+    const said =
+      p.how === "told" ? p.by_name + " was bluffing"
+      : p.how === "bounty" ? (p.by === me ? "You found a bounty: 5 coins" : p.by_name + " found a bounty")
+      : p.how === "paid" ? (mine ? p.by_name + " paid you 3 coins" : "")
+      : p.how !== "played" ? ""
+      : p.card === "stop" ? (p.by !== me ? p.by_name + " put a stop at " + p.page + ". You have to go there too" : "")
+      : p.card === "robin" ? (mine ? "Robin Hood took " + coins(p.took) + " from you" : p.got[me] ? coins(p.got[me]) + " from Robin Hood" : "")
+      : stray ? "A stray " + what + " hit you"
+      : mine ? { hit: p.by_name + " " + (p.card === "pull" ? "pulled you to " + p.page : (CARDS[p.card] || [])[2]),
+                 mirror: "Your Mirror sent " + p.by_name + "'s " + what + " back",
+                 pickpocket: "You pickpocketed " + p.by_name + "'s " + what,
+                 decoy: "Your Decoy sent " + p.by_name + "'s " + what + " to somebody else" }[mine.how]
+      : p.by === me ? p.on.filter(v => v.how !== "hit").map(v =>
+          ({ mirror: v.name + " had a Mirror, so it came back", pickpocket: v.name + " pickpocketed it", decoy: "It missed " + v.name })[v.how]).join(". ")
+      : "";
+    if (said) toast(said, 3500);
+  }
+}
+
+/* ---------- a player's box ---------- */
+
+/* What is on a player, leaving out a card that is still on its way there. */
+const landed = (p) => (p.hits || []).filter(h => !(foul.held.get(p.id + "|" + h.card) > performance.now()));
+
+/* The marks a player's cards leave on their box: classes, a way of writing
+   their words, and what goes on top. The racers list and the room screen both
+   draw a player with this, so a card looks the same in either. */
+function foulBox(p) {
+  const hits = landed(p), has = (c) => hits.some(h => h.card === c), scheme = hits.find(h => h.card === "colours");
+  const split = has("font") || has("redact"), cover = hits.find(h => COVERS.includes(h.card));
+  return {
+    cls: " fp" + FX.filter(has).map(c => " fx-" + c).join("") + (scheme ? " in-" + scheme.scheme : ""),
+    // One letter at a time only when a card needs it, and the plain word for a screen reader.
+    text: (t, bar) => !split ? '<span class="t">' + esc(t) + "</span>"
+      : '<span class="t" role="img" aria-label="' + esc(t) + '">' + [...t].map((c, i) => c === " " ? " "
+        : '<span class="c' + (bar(i) ? " r" : "") + '" style="' + fontOf(i * 3 + 1) + '">' + esc(c) + "</span>").join("") + "</span>",
+    top: (has("torch") ? '<div class="fp-lamp"></div>' : "") + (has("tomato") ? '<div class="fp-tomato"></div>' : "") +
+      (!cover ? "" : cover.card === "ransom" ? '<div class="fp-bars"><b>3 coins</b></div>'
+        : cover.card === "cookie" ? '<div class="fp-cookie">' + "<i></i>".repeat(6) + "</div>"
+        : '<div class="fp-cap">' + ["⛵", "🦆", "🍎", "🎸", "⚽", "🎩", "🚤", "🍌", "🎺"].map(e => "<span>" + e + "</span>").join("") + "</div>"),
+    has: p.coins == null ? "" : '<div class="fp-has">' + (DISPLAY ? "" : '<span class="co">' + coins(p.coins) + "</span>") +
+      (p.hand || []).map(c => '<span class="' + (c === "robin" ? "ro" : "") + '">' + cardName(c) + "</span>").join("") + "</div>",
+  };
+}
+const nameBar = (i) => i > 0, pageBar = (i) => i > 2 && i < 8;       // which letters a black bar covers
+
+/* What a snapshot's markup can't say: how far a tomato has melted, where a
+   light is, and that a card has only just landed. */
+function dressBoxes(host, people) {
+  for (const p of people) {
+    const el = host.querySelector('[data-p="' + p.id + '"]');
+    if (!el) continue;
+    const hits = landed(p), key = host.id + p.id, old = foul.bodies.get(key), fresh = old ? hits.filter(h => !old.has(h.id)) : [];
+    foul.bodies.set(key, new Set(hits.map(h => h.id)));
+    const spot = el.querySelector(".fp-tomato"), tom = hits.find(h => h.card === "tomato");
+    if (spot && tom && !spot.firstChild) { spot.style.cssText = "position:absolute;inset:0"; putSplat(spot, tom, fresh.includes(tom)); }
+    const lamp = el.querySelector(".fp-lamp");
+    if (lamp) lamp.style.transform = "translateX(" + (((p.view || {}).x ?? .5) - .5) * 100 / 3 + "%)";
+    if (still.matches || !el.animate) continue;
+    for (const h of fresh) {
+      // The tomato and the light arrive in ways of their own. The rest knock
+      // the box in for a moment, as if something had hit it.
+      if (h.card === "flip") el.animate([{ rotate: "0deg" }, { rotate: "180deg" }], { duration: 450, easing: "ease-in-out" });
+      else if (h.card === "torch" && lamp) lamp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 });
+      else if (h.card !== "tomato") el.animate([{ scale: 1 }, { scale: .92, offset: .3 }, { scale: 1.015, offset: .7 }, { scale: 1 }], { duration: 380, easing: "ease-out" });
+    }
+  }
+}
+
+/* ---------- things that fly ---------- */
+
+const boxOf = (host, id) => host.querySelector('[data-p="' + id + '"]');
+
+function flyOne(host, from, to, text, cls, then) {
+  const at = (id) => {
+    const el = boxOf(host, id), r = (el || host).getBoundingClientRect();
+    // Somebody under a cloak isn't there, so it comes in from the edge, or goes off it.
+    return el ? [r.left + r.width / 2, r.top + r.height / 2] : [r.right + 60, r.top + r.height / 2];
+  };
+  const el = document.createElement("div");
+  el.className = "fp-fly " + (cls || "");
+  el.textContent = text;
+  el.style.fontSize = 13 * (DISPLAY ? parseFloat($("room").style.zoom) || 1 : 1) + "px";    // --t-sm, as magnified as the room is
+  document.body.append(el);
+  const [a, b] = at(from), [c, d] = at(to), w = el.offsetWidth / 2, h = el.offsetHeight / 2;
+  const put = (x, y, z, turn) => "translate(" + (x - w) + "px," + (y - h) + "px) scale(" + z + ") rotate(" + turn + "deg)";
+  el.animate([{ transform: put(a, b, .6, 0) }, { transform: put((a + c) / 2, (b + d) / 2 - 30, 1.3, cls === "back" ? 200 : -8), offset: .5 },
+              { transform: put(c, d, .7, cls === "back" ? 360 : 0) }], { duration: 480, easing: "ease-in-out", fill: "both" });
+  // A timer, because an animation in a tab nobody is looking at never ends.
+  setTimeout(() => { el.remove(); if (then) then(); }, 490);
+}
+
+/* The mirror: it stands in front of the box, flashes, and goes to pieces as it
+   sends the card back. */
+function glass(host, id) {
+  const box = boxOf(host, id);
+  if (!box) return;
+  const r = box.getBoundingClientRect(), el = document.createElement("div");
+  el.className = "fp-glass";
+  el.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px";
+  const hub = [46, 55], rim = [[0, 0], [38, 0], [72, 0], [100, 0], [100, 60], [100, 100], [58, 100], [20, 100], [0, 100], [0, 45]];
+  el.innerHTML = rim.map((_, i) => {
+    const a = rim[i], b = rim[(i + 1) % rim.length];
+    return '<i style="clip-path:polygon(' + [hub, a, b].map(([x, y]) => x + "% " + y + "%").join(",") + ')"></i>';
+  }).join("");
+  document.body.append(el);
+  el.animate([{ opacity: 0, transform: "scaleX(.2)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" });
+  [...el.children].forEach((bit, i) => {
+    const a = rim[i], b = rim[(i + 1) % rim.length], dx = (a[0] + b[0]) / 2 - hub[0], dy = (a[1] + b[1]) / 2 - hub[1];
+    bit.animate([{ transform: "none", opacity: 1, filter: "brightness(1)" }, { transform: "none", opacity: 1, filter: "brightness(2.4)", offset: .12 },
+                 { transform: "translate(" + dx * 1.6 + "px," + (dy * 1.2 + 45) + "px) rotate(" + dx * 2 + "deg)", opacity: 0 }],
+                { duration: 700, delay: 430, easing: "ease-in", fill: "both" });
+  });
+  setTimeout(() => el.remove(), 1150);
+}
+
+/* Dragged over to the puller's box, and back again. */
+function yank(host, id, by) {
+  const el = boxOf(host, id), to = boxOf(host, by);
+  if (!el || !to) return;
+  const a = el.getBoundingClientRect(), b = to.getBoundingClientRect(), z = DISPLAY ? parseFloat($("room").style.zoom) || 1 : 1;
+  const x = (b.left - a.left) / z, y = (b.top - a.top) / z;
+  // Everybody's page changes at this very moment, and drawing that would put
+  // the box back where it came from.
+  foul.frozen = performance.now() + 900;
+  el.style.zIndex = 4;
+  el.animate([{ transform: "none" }, { transform: "translate(" + x * .85 + "px," + y * .85 + "px) rotate(-6deg)", offset: .4 },
+              { transform: "translate(" + -x * .08 + "px," + -y * .08 + "px)", offset: .8 }, { transform: "none" }], { duration: 900, easing: "ease-out" });
+  setTimeout(() => { el.style.zIndex = ""; }, 900);
+}
+
+/* Show what has just been played, from box to box. A card isn't drawn on
+   whoever it hits until it has got there. */
+function flights(host, plays) {
+  if (still.matches || !host.offsetParent || !host.animate) return;
+  const hold = (id, card, ms) => foul.held.set(id + "|" + card, performance.now() + ms);
+  let longest = 0;
+  for (const p of plays) {
+    const name = cardName(p.card);
+    if (p.how === "jump") flyOne(host, p.by, p.on[0].id, "Robin Hood", "robin");
+    else if (p.how === "paid") flyOne(host, p.by, p.on[0].id, "3 coins", "coin");
+    else if (p.how !== "played") continue;
+    else if (p.card === "robin") for (const [id, n] of Object.entries(p.got)) { if (n) flyOne(host, p.on[0].id, id, "+" + n, "coin"); }
+    else for (const v of p.on) {
+      const back = v.how === "mirror", on = back ? p.by : v.to;
+      const ms = v.how === "hit" ? 490 : 980;
+      if (v.how === "hit") hold(v.id, p.card, ms); else if (on) hold(on, p.card, ms);
+      longest = Math.max(longest, ms);
+      if (p.card === "pull" && v.how === "hit") { yank(host, v.id, p.by); longest = Math.max(longest, 900); continue; }
+      if (back) glass(host, v.id);
+      flyOne(host, p.by, v.id, name, "", () => {
+        if (on) flyOne(host, v.id, on, name, back ? "back" : "");
+      });
+    }
+  }
+  if (longest) setTimeout(() => { if (S.snap) (DISPLAY ? renderRoom : renderRacers)(S.snap); }, longest + 20);
+}
+
+/* ---------- coins on the page ---------- */
+
+/* The same number for the same page in the same race, on every screen, so that
+   everyone finds the same coins in the same places. */
+function pageSeed(title, salt) {
+  let h = 2166136261;
+  for (const ch of S.raceId + "|" + norm(title) + "|" + salt) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ h >>> 15, 2246822507);
+  return (h ^ h >>> 13) >>> 0;
+}
+
+/* Called with every page a player lands on. */
+function foulPage(title) {
+  if (!isFoul(S.race) || !S.running) return;
+  S.seen.add(norm(title));
+  foul.extras = title;
+  $("fp-quiz").hidden = true;
+  const fresh = (what) => !foul.claimed.has(what + "|" + norm(title));
+  if (pageSeed(title, "golden") % 3 === 0 && fresh("golden")) goldenLink(title);
+  if (pageSeed(title, "hidden") % 4 === 0 && fresh("hidden")) hiddenCoin(title);
+  if (pageSeed(title, "quiz") % 4 === 0 && fresh("quiz")) popQuiz(title);
+  foul.worded = null;
+  renderFoul(S.snap);
+}
+
+async function claim(what, page, said) {
+  foul.claimed.add(what + "|" + norm(page));
+  const res = await foulDo({ do: "claim", what, page });
+  if (res.ok) toast(said, 3000);
+}
+
+/* One link that glows, and leads to the shortest, dullest article the page
+   links to - but one with a way out, or it would be a trap and not a gamble. */
+async function goldenLink(title) {
+  const links = new Map();
+  $("article").querySelectorAll(".wiki a[data-page]").forEach(a => {
+    if (a.getClientRects().length && ![S.targetCanon, norm(title)].includes(norm(a.dataset.page))) links.set(a.dataset.page, a);
+  });
+  const some = [...links.keys()].sort((a, b) => pageSeed(a, title) - pageSeed(b, title)).slice(0, 40);
+  if (some.length < 3) return;
+  try {
+    const d = await wiki({ action: "query", titles: some.join("|"), prop: "info", redirects: "1" }, S.lang);
+    const real = new Map([...(d.query.normalized || []), ...(d.query.redirects || [])].map(r => [r.to, r.from]));
+    const short = Object.values(d.query.pages).filter(p => p.missing === undefined && norm(p.title) !== S.targetCanon).sort((a, b) => a.length - b.length);
+    for (const p of short.slice(0, 4)) {
+      if (new Set((await pageLinks(p.title, S.lang)).map(norm)).size < 5) continue;
+      const name = links.has(p.title) ? p.title : real.get(p.title), a = links.get(name) || links.get(real.get(name));
+      if (!a || foul.extras !== title || !a.isConnected) return;
+      a.classList.add("fp-gold");
+      return;
+    }
+  } catch (e) { /* no gold here today */ }
+}
+
+/* One word with a faint shimmer, anywhere in the running text. */
+function hiddenCoin(title) {
+  const spots = [];
+  const walk = document.createTreeWalker($("article").querySelector(".wiki"), NodeFilter.SHOW_TEXT, n =>
+    /\p{L}{4}/u.test(n.data) && n.parentElement.closest("p, li") && !n.parentElement.closest("a, table, sup, figure") && n.parentElement.getClientRects().length
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT);
+  while (walk.nextNode()) spots.push(walk.currentNode);
+  if (!spots.length) return;
+  const node = spots[pageSeed(title, "where") % spots.length], words = [...node.data.matchAll(/\p{L}{4,}/gu)];
+  const word = words[pageSeed(title, "word") % words.length], range = document.createRange();
+  range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
+  const el = document.createElement("span");
+  el.className = "fp-coin";
+  range.surroundContents(el);
+  el.onclick = (ev) => {
+    if (foulBlocks(ev, el)) return;
+    ev.stopPropagation();
+    el.replaceWith(...el.childNodes);
+    claim("hidden", title, "A hidden coin: 2 coins");
+  };
+}
+
+/* A sentence of the article with its year taken out. */
+function popQuiz(title) {
+  const lines = [...$("article").querySelectorAll(".wiki p")].filter(p => !p.closest("table") && p.getClientRects().length).flatMap(p => {
+    const c = p.cloneNode(true);
+    c.querySelectorAll("sup, style, script").forEach(x => x.remove());
+    return c.textContent.replace(/\s+/g, " ").match(/.+?[.!?](?=\s|$)/g) || [];
+  }).map(t => t.trim()).filter(t => t.length > 45 && t.length < 190 && (t.match(/\b(1\d{3}|20[0-2]\d)\b/g) || []).length === 1);
+  if (!lines.length) return;
+  const line = lines[pageSeed(title, "line") % lines.length], year = +line.match(/\b(1\d{3}|20[0-2]\d)\b/)[0], now = new Date().getFullYear();
+  const years = new Set([year]);
+  for (let i = 1; years.size < 4; i++) {
+    const y = year + (pageSeed(title, "y" + i) % (year < 1800 ? 81 : 31)) - (year < 1800 ? 40 : 15);
+    if (y <= now) years.add(y);
+  }
+  const box = $("fp-quiz");
+  box.innerHTML = '<h3>Pop quiz<button aria-label="No thanks">✕</button></h3><p>' + esc(line.replace(String(year), "____")) + '</p><div class="hstack">' +
+    [...years].sort((a, b) => a - b).map(y => "<button>" + y + "</button>").join("") + "</div>";
+  box.hidden = false;
+  box.querySelector("h3 button").onclick = () => { box.hidden = true; foul.claimed.add("quiz|" + norm(title)); };
+  box.querySelectorAll(".hstack button").forEach(b => {
+    b.onclick = () => {
+      box.hidden = true;
+      if (+b.textContent === year) claim("quiz", title, "Right: 2 coins");
+      else { foul.claimed.add("quiz|" + norm(title)); toast("No, it was " + year, 3000); }
+    };
+  });
+}
+
+/* ---------- playing a card ---------- */
+
+const handPills = (f) => f.hand.map(h => '<span class="pill">' + cardName(h.card) + "</span>").join("") +
+  f.bounties.map(b => '<span class="pill fp-coins">Bounty: ' + esc(b.hint) + "</span>").join("");
+
+function openCards() {
+  if ($("cards-overlay") || !S.running || !S.snap.foul) return;
+  const ov = document.createElement("div");
+  ov.className = "overlay";
+  ov.id = "cards-overlay";
+  ov.innerHTML = '<div class="panel wide" role="dialog" aria-label="Your cards"></div>';
+  $("stage").append(ov);
+  ov.addEventListener("click", (ev) => { if (ev.target === ov) closeCards(); else pressCards(ev); });
+  foul.ui = {};
+  drawCards();
+  const first = ov.querySelector("button:not(:disabled)");
+  if (first) first.focus({ preventScroll: true });
+}
+
+function closeCards() {
+  foul.ui = null;
+  const ov = $("cards-overlay");
+  if (ov) ov.remove();
+}
+
+/* Everyone a card could be played on. */
+const rivals = () => S.snap.peers.filter(p => p.in_this_race && !p.finished && !p.gave_up && !p.cloaked && p.article);
+
+function drawCards() {
+  const host = $("cards-overlay") && $("cards-overlay").firstElementChild, f = S.snap.foul, ui = foul.ui;
+  if (!host || !ui || ui.aim) return;
+  const purse = '<span class="pill fp-coins">' + coins(f.coins) + "</span>";
+  const card = (c, attrs, foot, cls) => '<button class="fp-card' + (cls || "") + '" ' + attrs + "><b>" + cardName(c) + "</b><span>" + CARDS[c][1] + "</span><i>" + foot + "</i></button>";
+  let html;
+  const h = ui.id && f.hand.find(x => x.id === ui.id), buying = ui.buy && f.shop.find(x => x.card === ui.buy);
+  if (!h && !buying) {
+    ui.id = ui.buy = ui.on = null;
+    html = "<h2>Your cards" + purse + "</h2>" +
+      (f.trap ? '<p class="note info">Your ' + cardName(f.trap) + " is set until you click on.</p>" : "") +
+      (f.cloak ? '<p class="note info">Nobody can see you for another ' + Math.ceil(f.cloak) + " seconds.</p>" : "") +
+      '<div class="fp-cards">' + f.hand.map(x => card(x.card, 'data-id="' + esc(x.id) + '"', x.table ? "stolen, for the whole table" : x.stolen ? "stolen" : x.group,
+        x.card === "robin" ? " robin" : "")).join("") + "</div>" + (f.hand.length ? "" : '<div class="empty">You have played them all.</div>') +
+      "<h3>To buy</h3>" + '<div class="fp-cards">' + f.shop.map(x => card(x.card, 'data-buy="' + x.card + '"' + (x.no || x.price > f.coins ? " disabled" : ""),
+        coins(x.price) + (x.no ? " · " + x.no : ""))).join("") + "</div>" +
+      (f.bounties.length ? "<h3>Bounties</h3><p class=\"lede\">" + f.bounties.map(b => b.by ? "<s>" + esc(b.hint) + "</s> (" + esc(b.by) + " found it)" : esc(b.hint)).join(" · ") +
+        ". Five coins for the first to land on one.</p>" : "") +
+      '<div class="actions"><button class="ghost" data-do="close">Close</button></div>';
+  } else {
+    const c = h ? h.card : buying.card, all = h && h.price != null;
+    const sell = h && h.sells != null ? '<button class="ghost" data-do="sell">Sell it for ' + coins(h.sells) + "</button>" : "";
+    const foot = '<div class="actions"><button class="ghost" data-do="back">Back</button>' + sell;
+    html = "<h2>" + cardName(c) + purse + '</h2><p class="lede">' + CARDS[c][1] + "</p>";
+    if (c === "colours" && ui.on) {
+      const at = ui.on === "all" ? "" : ((S.snap.peers.find(p => p.id === ui.on) || {}).view || {}).theme;
+      html += '<div class="fp-btns">' + Object.keys(SCHEMES).filter(k => k !== at).map(k => '<button data-scheme="' + k + '">' + SCHEMES[k] + "</button>").join("") + "</div>" + foot + "</div>";
+    } else if (buying || ON_YOURSELF.includes(c) || h.group === "powerful") {
+      html += foot + '<button class="primary" data-do="play"' + (ui.busy ? " disabled" : "") + ">" + (ui.busy || (buying ? "Buy it for " + coins(buying.price) : "Play it")) + "</button></div>";
+    } else {
+      html += '<div class="fp-who">' + (h.table ? "" : rivals().map(p => {
+        const no = (h.no || {})[p.id];
+        return '<button class="row" data-on="' + p.id + '"' + (no ? " disabled" : "") + '><span class="swatch" style="background:' + p.color + '"></span><b>' + esc(p.name) +
+          "</b><small>" + esc(no || p.article) + "</small></button>";
+      }).join("")) + (all ? '<button class="row" data-on="all"' + (h.price > f.coins ? " disabled" : "") + "><b>Everyone</b><small>" + (h.price ? coins(h.price) : "free") + "</small></button>" : "") +
+        "</div>" + (rivals().length || h.table ? "" : '<div class="empty">Nobody to play it on right now.</div>') + foot + "</div>";
+    }
+  }
+  if (host.__html === html) return;
+  // Redrawn while somebody is in it, so the keyboard keeps its place.
+  const at = [...host.querySelectorAll("button")].indexOf(document.activeElement);
+  setHTML(host, html);
+  if (at >= 0) (host.querySelectorAll("button")[at] || host.querySelector("button")).focus({ preventScroll: true });
+}
+
+async function pressCards(ev) {
+  const b = ev.target.closest("button"), ui = foul.ui;
+  if (!b || !ui || b.disabled || ui.aim) return;
+  const d = b.dataset;
+  if (d.do === "close") return closeCards();
+  if (d.do === "back") foul.ui = {};
+  else if (d.id) foul.ui = { id: d.id };
+  else if (d.buy) foul.ui = { buy: d.buy };
+  else if (d.do === "sell") { if ((await foulDo({ do: "sell", id: ui.id })).ok) { toast("Sold"); foul.ui = {}; } }
+  else if (d.do === "play") return playSelf(ui);
+  else if (d.scheme) return playOn(ui, { on: ui.on, scheme: d.scheme });
+  else if (d.on) {
+    const card = (S.snap.foul.hand.find(h => h.id === ui.id) || {}).card;
+    if (card === "colours") ui.on = d.on;
+    else if (card === "tomato") return aim(ui, d.on);
+    else return playOn(ui, { on: d.on });
+  }
+  if (foul.ui) drawCards();
+}
+
+async function playOn(ui, more) {
+  const h = S.snap.foul.hand.find(x => x.id === ui.id);
+  if (!h) return;
+  closeCards();                                   // your own clock is running
+  await foulDo(Object.assign({ do: "play", id: h.id }, more));
+}
+
+/* A card that is about nobody else, or about everybody. */
+async function playSelf(ui) {
+  const h = ui.id && S.snap.foul.hand.find(x => x.id === ui.id), more = {}, race = S.raceId;
+  if (h && (h.card === "close" || h.card === "bluff")) {
+    ui.busy = h.card === "close" ? "Looking…" : "Finding a page…";
+    drawCards();
+    if (h.card === "close") more.near = await isOneAway(S.current, S.race.target, S.lang);
+    else {
+      more.page = await bluffPage();
+      if (!more.page) { ui.busy = ""; toast("Couldn't find a page to bluff with, so you still have the card", 3500); return foul.ui && drawCards(); }
+    }
+    if (S.raceId !== race || !S.running) return;
+  }
+  closeCards();
+  const res = await foulDo(ui.buy ? { do: "buy", card: ui.buy } : { do: "play", id: ui.id, page: more.page });
+  if (!res.ok) return;
+  if (ui.buy && !["pull", "stop", "target"].includes(ui.buy)) toast(cardName(ui.buy) + " is in your hand");
+  else if (h && h.card === "close") toast(more.near ? "Yes: this page links to " + S.race.target : "No: this page doesn't link to " + S.race.target, 6000);
+  else if (h && h.card === "bluff") toast("Everyone thinks you're on " + more.page + ", until you click on", 4500);
+  else if (h && h.card !== "robin") toast(cardName(h.card) + (["mirror", "pickpocket", "decoy"].includes(h.card) ? " is set until you click on" : h.card === "cloak" ? ": nobody can see you for a minute" : " played"), 3000);
+}
+
+/* An article that really does link to the target, checked the way "one click
+   away" is, so the others' screens agree. */
+async function bluffPage() {
+  try {
+    const d = await wiki({ action: "query", titles: S.race.target, prop: "linkshere", lhnamespace: "0", lhshow: "!redirect", lhlimit: "100" }, S.lang);
+    const from = Object.values(d.query.pages).flatMap(p => (p.linkshere || []).map(l => l.title)).filter(t => !S.seen.has(norm(t)) && norm(t) !== S.targetCanon);
+    for (const t of someOf(from, 6)) if (await isOneAway(t, S.race.target, S.lang)) return t;
+  } catch (e) { /* said by the caller */ }
+  return "";
+}
+
+/* A blank picture of their screen, to click where the tomato should land. */
+function aim(ui, on) {
+  const view = on === "all" ? null : (S.snap.peers.find(p => p.id === on) || {}).view, box = $("article-box");
+  const w = (view && view.w) || box.clientWidth, h = (view && view.h) || box.clientHeight;
+  // All of it in sight at once, with the words and buttons around it: a phone on its side is short.
+  const tall = Math.max(120, $("cards-overlay").clientHeight - 160);
+  const wide = Math.min(w > h ? 420 : 240, $("cards-overlay").clientWidth - 80, Math.round(tall * w / h)), host = $("cards-overlay").firstElementChild;
+  ui.aim = true;
+  const who = on === "all" ? "Everyone gets it in the same place" : "This is the shape of " + (S.snap.peers.find(p => p.id === on) || {}).name + "'s screen";
+  setHTML(host, "<h2>Where should it land?</h2><p class=\"lede\">" + esc(who) + '. Your own clock is running.</p><div id="fp-blank" style="width:' + wide + "px;height:" + Math.round(wide * h / w) +
+    'px"><div id="fp-ghost" style="width:' + splatSize(wide, wide * h / w) + 'px">' + SPLAT + '</div></div><div class="actions"><button class="ghost" id="fp-never">Back</button>' +
+    '<button class="primary" id="fp-middle">Right in the middle</button></div>');
+  const spot = (ev) => { const r = $("fp-blank").getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height }; };
+  $("fp-blank").onpointermove = (ev) => { const s = spot(ev); $("fp-ghost").style.left = s.x * 100 + "%"; $("fp-ghost").style.top = s.y * 100 + "%"; };
+  $("fp-blank").onclick = (ev) => { ev.stopPropagation(); playOn(ui, Object.assign({ on }, spot(ev))); };
+  // Dragged with a finger, it is thrown by letting go. The tap that would follow
+  // is called off, or it would land on the article behind.
+  $("fp-blank").ontouchend = (ev) => {
+    ev.preventDefault();
+    const s = spot(ev.changedTouches[0]);
+    if (s.x >= 0 && s.x <= 1 && s.y >= 0 && s.y <= 1) playOn(ui, Object.assign({ on }, s));
+  };
+  $("fp-middle").onclick = (ev) => { ev.stopPropagation(); playOn(ui, { on, x: .5, y: .5 }); };
+  $("fp-never").onclick = (ev) => { ev.stopPropagation(); foul.ui = {}; host.__html = null; drawCards(); };
+  $("fp-middle").focus({ preventScroll: true });
+}
+
+$("btn-cards").onclick = () => ($("cards-overlay") ? closeCards() : openCards());
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && $("cards-overlay")) closeCards(); });
 
 /* ------------------------------------------------------------------ *
  * Rabbit
@@ -4126,6 +5141,14 @@ function computeAwards(race) {
   const byClicks = raceMode(race) === "clicks";
   out.push({ ic: "🏆", t: "Winner", v: fin[0].name,
              d: byClicks ? fin[0].clicks + " clicks" : fmtTime(fin[0].elapsed) });
+
+  if (isFoul(race)) {
+    const count = (names) => [...names.reduce((m, n) => m.set(n, (m.get(n) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0];
+    const played = (race.plays || []).filter(p => p.how === "played");
+    const dirty = count(played.map(p => p.by_name)), hit = count(played.flatMap(p => p.on.filter(v => v.how === "hit").map(v => v.name)));
+    if (dirty) out.push({ ic: "🃏", t: "Dirtiest player", v: dirty[0], d: dirty[1] + (dirty[1] === 1 ? " card played" : " cards played") });
+    if (hit && hit[1] > 1) out.push({ ic: "🍅", t: "Everyone's favourite target", v: hit[0], d: "hit " + hit[1] + " times" });
+  }
 
   // The bonus honours whichever measure the race wasn't scored on.
   if (byClicks) {
@@ -4876,7 +5899,7 @@ function drawTimeline(host, t, active) {
   const w = Math.max(280, host.clientWidth || 700);
   const narrow = w < 520;
   const turns = race.turns || [], one = turns.length === 1;
-  const padL = narrow ? 80 : 108, padR = narrow ? 16 : 22, rowH = turns.length ? 60 : narrow ? 36 : 38, top = 14;
+  const padL = narrow ? 80 : 108, padR = narrow ? 16 : 22, rowH = turns.length && !DISPLAY ? 60 : narrow ? 36 : 38, top = 14;
   const h = top + lanes.length * rowH + 28;
   const x = (s) => padL + (Math.min(s, replay.maxT) / replay.maxT) * (w - padL - padR);
   const focus = focusLane();
@@ -4995,8 +6018,8 @@ function drawTimeline(host, t, active) {
              '" stroke-width="' + (isGoal || isCheck ? 2.5 : 1.5) + '"' +
              (isCheck ? ' stroke-dasharray="4 3"' : "") +
              ' opacity="' + (l.ghost ? .55 : 1) + '"/>';
-      // Room for names only where there is one route to name.
-      if (one && !narrow && l.name === turns[0].name && l.steps.length <= 16) {
+      // Room for names only where there is one route to name. On a wall the lights name them.
+      if (one && !narrow && !DISPLAY && l.name === turns[0].name && l.steps.length <= 16) {
         svg += '<text class="tl-page" x="' + x(s.t).toFixed(1) + '" y="' + (y + (si % 2 ? 27 : -19)) + '" text-anchor="middle" font-size="11" fill="var(--fg-dim)">' +
                esc(s.title.length > 18 ? s.title.slice(0, 17) + "…" : s.title) + "</text>";
       }
@@ -5490,7 +6513,7 @@ function drawSteps(race) {
       if (!p) return i === path.length && !r.finished ? '<td class="n">gave up</td>' : "<td></td>";
       const others = i === 0 && !race.lost ? [] : [...(seen.get(norm(p)) || [])].filter(n => n !== r.name);
       const cls = norm(p) === norm(race.target) ? "tgt" : others.length ? "met" : "";
-      return '<td class="' + cls + '"' + (others.length ? ' title="Also here: ' + esc(others.join(", ")) + '"' : "") + ">" + esc(p) + "</td>";
+      return '<td class="' + cls + '"' + (others.length ? ' title="Also here: ' + esc(others.join(", ")) + '"' : "") + ">" + ((r.jumps || []).includes(i) ? '<span class="muted">pulled to </span>' : "") + esc(p) + "</td>";
     }).join("") + "</tr>";
   }
   $("racepage-steps").innerHTML = html + "</tbody></table></div></div>";
@@ -5511,12 +6534,13 @@ $("racepage-link").onclick = async () => {
 function rulesOf(race) {
   return {
     lang: race.lang || "en", mode: raceMode(race),
-    checkpoints: raceCheckpoints(race).slice(), checkpoint_slots: raceSlots(race).slice(),
+    checkpoints: isFoul(race) ? [] : raceCheckpoints(race).slice(), checkpoint_slots: isFoul(race) ? [] : raceSlots(race).slice(),
     show_positions: race.show_positions !== false, allow_back: race.allow_back !== false,
     allow_find: race.allow_find !== false, allow_peek: race.allow_peek !== false,
     ban_hubs: !!race.ban_hubs, allow_tables: allowTables(race),
     toc: raceToc(race),
     [race.kind === "scavenger" ? "hunt_limit" : isRabbit(race) ? "rabbit_limit" : "time_limit"]: race.time_limit || 0,
+    ...(isFoul(race) ? { card_limit: race.card_limit || 0, see_state: !!race.see_state } : {}),
     ...(isRabbit(race) ? { turn_limit: race.turn_limit, show_target: !!race.show_target } : {}),
     handicap: !!Object.keys(race.handicaps || {}).length,
   };
@@ -5796,7 +6820,7 @@ const RouteMap = (() => {
     const all = Object.values(race.results || {}).filter(r => (r.path || []).length)
       .sort((a, b) => (b.finished - a.finished) || ((a.elapsed || 0) - (b.elapsed || 0)));
     const colors = raceColors(race);
-    const runs = all.map(r => ({ name: r.name, color: colors.get(r.name), path: r.path.slice(),
+    const runs = all.map(r => ({ name: r.name, color: colors.get(r.name), path: r.path.slice(), jumps: r.jumps,
                                  clicks: r.clicks, finished: !!r.finished, times: stepTimes(r) }));
     const label = new Map(), visitors = new Map();
     runs.forEach(r => r.path.forEach(t => {
@@ -5825,7 +6849,8 @@ const RouteMap = (() => {
     m.runs.forEach((r, ri) => {
       for (let i = 1; i < r.path.length; i++) {
         out.push({ ri, color: r.color, a: norm(r.path[i - 1]), b: norm(r.path[i]),
-                   revisit: r.path.slice(0, i).some(t => norm(t) === norm(r.path[i])) });
+                   revisit: r.path.slice(0, i).some(t => norm(t) === norm(r.path[i])),
+                   pulled: (r.jumps || []).includes(i) });       // no link joins these two
       }
     });
     return out;
@@ -6504,7 +7529,7 @@ const RouteMap = (() => {
         // A collapsed stretch still takes one hop per page it hides.
         route(e.ri, arc.pts, (e.skipped || 0) + 1);
         lines += '<path d="' + arc.d + '" fill="none" stroke="' + e.color + '" stroke-width="' + (e.skipped ? 3.4 : 2.2) +
-          '" stroke-linecap="round"' + NS + ' opacity="' + o + '"' + (e.revisit ? ' stroke-dasharray="6 4"' : "") + "/>";
+          '" stroke-linecap="round"' + NS + ' opacity="' + o + '"' + (e.pulled ? ' stroke-dasharray="1 7"' : e.revisit ? ' stroke-dasharray="6 4"' : "") + "/>";
         if (e.skipped) {
           const ax = (arc.mid[0].x + arc.mid[1].x) / 2, ay = (arc.mid[0].y + arc.mid[1].y) / 2;
           const text = "+" + e.skipped, wd = 12 + text.length * 6.5, dim = faded(e.ri) ? .2 : 1;
@@ -7041,6 +8066,7 @@ const cfg = {
   allow_tables: false,
   // Rabbit's own clocks, so neither leaks into the next ordinary race.
   turn_limit: 300, rabbit_limit: 1200, show_target: false,
+  card_limit: 0, see_state: false,      // Foul play's own
   hunt_limit: 600,          // Scavenger's own, so it can't follow you into the next Classic race
 };
 
@@ -7358,6 +8384,8 @@ const MODES = [
     blurb: "Twenty articles, ten minutes. Visit as many as you can, in any order." },
   { id: "rabbit", name: "Rabbit", wins: "getting home or the most points",
     blurb: "One of you runs, the rest hunt. Catch the rabbit and it's your turn to run." },
+  { id: "foul", name: "Foul play",
+    blurb: "A plain race, except that everyone holds cards for ruining somebody else's." },
 ];
 
 /* A glimpse of each mode, drawn rather than described: the article you race
@@ -7367,6 +8395,7 @@ function modePreview(id) {
   const article = '<div class="pv"><span class="pv-h"></span>' + lines(2) +
     '<span class="pv-box"></span>' + lines(5) + "</div>";
   if (id === "classic") return '<div class="mv">' + article + "</div>";
+  if (id === "foul") return '<div class="mv"><div style="position:absolute;inset:0;rotate:180deg">' + article + "</div></div>";
   if (id === "advanced") return '<div class="mv">' + article + '<span class="pv-cp">CHECKPOINT 2 OF 3</span></div>';
   if (id === "rabbit") return '<div class="mv">' + [[4, 12], [14, 60], [32, 28], [72, 24]].map(([x, y], i) =>
     '<div class="pv-run' + (i === 3 ? " lead" : "") + '" style="left:' + x + "%;top:" + y + 'px">' + lines(3) + "</div>").join("") + "</div>";
@@ -7411,9 +8440,10 @@ const HUNT_SIZE = 20, HUNT_LEAST = 10;
 function openConfigurator(kind, again) {
   if ($("config-overlay")) return;
   const mode = MODES.some(m => m.id === kind) ? kind : "advanced";
-  const advanced = mode === "advanced", rabbit = mode === "rabbit";
-  // Classic is the plain race: no stops on the way, and the clock decides.
-  if (mode === "classic") { cfg.checkpoints = []; cfg.checkpoint_slots = []; cfg.mode = "time"; }
+  const advanced = mode === "advanced", rabbit = mode === "rabbit", cards = mode === "foul";
+  // Classic is the plain race: no stops on the way, and the clock decides. So
+  // is Foul play, until somebody plays a card.
+  if (mode === "classic" || cards) { cfg.checkpoints = []; cfg.checkpoint_slots = []; cfg.mode = "time"; }
   cfg.kind = mode;
   cfg.lost = mode === "lost";
   const hunt = mode === "scavenger", limitKey = hunt ? "hunt_limit" : rabbit ? "rabbit_limit" : "time_limit";
@@ -7506,11 +8536,15 @@ function openConfigurator(kind, again) {
       (rabbit ? '<div class="toggle" id="c-show-target" style="margin-top:var(--s-3)"><div class="track"></div>' +
         '<span>Show hunters where the rabbit is heading <span class="muted tiny">' +
         "(they can go and wait there)</span></span></div>" : "") +
+      (cards ? '<div class="toggle" id="c-state" style="margin-top:var(--s-3)"><div class="track"></div>' +
+        '<span>See other players\' state <span class="muted tiny">(everyone\'s cards and coins, in the racers list and on the room screen)' +
+        "</span></span></div>" : "") +
       '<div class="toggle" id="c-handicap" style="margin-top:var(--s-3)"><div class="track"></div>' +
       '<span>Handicap the session leaders</span></div>' +
       '<div class="two" style="margin-top:var(--s-5)">' +
         '<div><label class="sub-label" title="A real help — and arguably a cheat">Table of contents <span class="c-pct" data-rule="no_contents"></span></label>' +
         '<div id="c-toc"></div></div>' +
+        (cards ? '<div><label class="sub-label">Cards on one player at once</label><div id="c-cards"></div></div>' : "") +
         '<div id="c-limit-field"><label class="sub-label" for="c-limit">Time limit <span class="c-pct" data-rule="time_limit"></span></label>' +
         '<div class="num"><input type="number" id="c-limit" min="0" max="180" step="1" ' +
         'inputmode="numeric" placeholder="none">' +
@@ -7532,7 +8566,7 @@ function openConfigurator(kind, again) {
   const q = (id) => ov.querySelector(id);
   // The settings are the same game-wide; what changes with the mode is what
   // the race itself is. Classic has no stops and no argument about winning.
-  if (mode === "classic" || rabbit) ov.querySelectorAll(".race").forEach(el => { el.style.display = "none"; });
+  if (mode === "classic" || rabbit || cards) ov.querySelectorAll(".race").forEach(el => { el.style.display = "none"; });
   if (rabbit) {
     // Everyone is always in view, nothing is there to reveal, and nobody starts late.
     for (const id of ["#c-positions", "#c-peek", "#c-handicap", "#c-swap"]) q(id).style.display = "none";
@@ -7615,6 +8649,11 @@ function openConfigurator(kind, again) {
   bindToggle("#c-tables", "allow_tables");
   bindToggle("#c-handicap", "handicap");
   if (rabbit) bindToggle("#c-show-target", "show_target");
+  if (cards) {
+    bindToggle("#c-state", "see_state");
+    makeDropdown(q("#c-cards"), [[0, "No limit"], ...[1, 2, 3, 4, 5].map(n => [n, String(n)])], cfg.card_limit,
+                 (v) => { cfg.card_limit = parseInt(v, 10) || 0; syncSettings(); });
+  }
 
   if (mode === "lost") q("#c-swap").style.display = "none";
 
@@ -7628,6 +8667,7 @@ function openConfigurator(kind, again) {
       q(id).classList.toggle("on", !!cfg[key]);
     }
     if (rabbit) q("#c-show-target").classList.toggle("on", cfg.show_target);
+    if (cards) q("#c-state").classList.toggle("on", cfg.see_state);
     tocDD.value = cfg.toc || 0;
     // Leave what's being typed alone; only correct it when it disagrees. A
     // game that must have a limit waits until you've left the box, or clearing
@@ -7649,6 +8689,8 @@ function openConfigurator(kind, again) {
     if (cfg.allow_find === false) notes.push("no find");
     if (cfg.allow_peek === false && !rabbit && !hunt) notes.push("no reveal vote");
     if (rabbit && cfg.show_target) notes.push("destination shown");
+    if (cards && cfg.see_state) notes.push("cards shown");
+    if (cards && cfg.card_limit) notes.push("at most " + cfg.card_limit + (cfg.card_limit > 1 ? " cards" : " card") + " on you");
     if (cfg.ban_hubs) notes.push("no hubs");
     if (cfg.allow_tables) notes.push("link tables");
     if (cfg.handicap && !rabbit) notes.push("handicaps");
@@ -7795,7 +8837,18 @@ function openConfigurator(kind, again) {
         }
         if (!cfg.checkpoints.some(c => norm(c) === norm(canon))) { cfg.checkpoints.push(canon); cfg.checkpoint_slots.push(0); }
       }
-      let starts = [], targets = [];
+      let starts = [], targets = [], bounties = [];
+      if (cards) {
+        go.textContent = "Shuffling the cards…";
+        // For a New target, and for the bounties. The race goes ahead without
+        // them if Wikipedia is slow: the server says so when it matters.
+        try {
+          targets = await huntList(lang, cs, cfg.ban_hubs, 40);
+          const d = await wiki({ action: "query", titles: targets.slice(20).join("|"), prop: "description" }, lang);
+          bounties = Object.values(d.query.pages).filter(p => p.description).map(p => ({ title: p.title, hint: p.description }));
+          targets = targets.slice(0, 20);
+        } catch (e) { /* a race without them */ }
+      }
       if (rabbit) {
         go.textContent = "Digging burrows…";
         targets = await huntList(lang, cs, cfg.ban_hubs, 40);
@@ -7821,7 +8874,8 @@ function openConfigurator(kind, again) {
       }
       close();
       const res = await post("/start_race", {
-        start: cs, target: ct, lang: lang, lost, starts, kind: mode, list: final, targets,
+        start: cs, target: ct, lang: lang, lost, starts, kind: mode, list: final, targets, bounties,
+        card_limit: cfg.card_limit, see_state: cfg.see_state,
         turn_limit: cfg.turn_limit, show_target: cfg.show_target,
         show_positions: cfg.show_positions,
         allow_back: cfg.allow_back,
@@ -7886,6 +8940,7 @@ function renderSnapshot(snap) {
   claimName(snap);
   setFlag($("guest-note"), "hidden", !snap.me.guest);
   renderRabbit(snap);
+  renderFoul(snap);
   const twin = (snap.peers || []).find(p => norm(p.name) === norm(snap.me.name));
   if (twin) setText($("name-twin-who"), snap.me.name);
   setFlag($("name-twin"), "hidden", !twin);
@@ -7939,6 +8994,7 @@ function renderSnapshot(snap) {
 }
 
 function renderRacers(snap) {
+  if (performance.now() < foul.frozen) return;
   const host = $("racers");
   const race = snap.race;
   const rows = [];
@@ -7958,10 +9014,14 @@ function renderRacers(snap) {
     me: true,
     active: !!race && !mine.late,
     out: snap.me.out,
+    ...(snap.foul ? { hits: S.running ? myHits(snap.foul) : [], view: { x: foul.x }, coins: S.running ? snap.foul.coins : null,
+                      hand: isFoul(race) && race.see_state && S.running ? snap.foul.hand.map(h => h.card) : [], trap: snap.foul.trap, bluff: snap.foul.bluff } : {}),
   });
 
   for (const p of snap.peers) {
+    if (p.cloaked) continue;
     rows.push({
+      hits: p.hits, view: p.view, coins: p.coins, hand: p.hand,
       id: p.id, name: p.name, color: p.color,
       article: p.in_this_race ? p.article : null,
       clicks: p.in_this_race ? p.clicks : 0,
@@ -7992,13 +9052,15 @@ function renderRacers(snap) {
     return;
   }
 
-  const stops = raceCheckpoints(race).length || hunted(race).length;
+  const stops = isFoul(race) ? (race.stop ? 1 : 0) : raceCheckpoints(race).length || hunted(race).length;
+  if (stops && isFoul(race)) rows[rows.findIndex(r => r.me)].cp_done = race.stop.by === snap.me.id || S.seen.has(norm(race.stop.page)) ? 1 : 0;
 
   // Visibility is a race rule, set once for everyone in the setup screen.
-  const reveal = !(snap.race && snap.race.show_positions === false);
+  const reveal = !(snap.race && snap.race.show_positions === false), warn = reveal || isFoul(race);
 
   setHTML(host, rows.map(r => {
     let where;
+    const fx = isFoul(race) && r.active && !r.finished && !r.gave_up && !r.out ? foulBox(r) : null;
     if (r.out) where = '<span class="at">not playing</span>';
     else if (!r.active) {
       where = '<span class="at">' + (r.ready ? "ready ✓" : "in the lobby") + "</span>";
@@ -8006,11 +9068,11 @@ function renderRacers(snap) {
     else if (r.finished) where = '<span class="at" style="color:var(--good)">finished 🏁</span>';
     else if (r.gave_up) where = '<span class="at" style="color:var(--bad)">gave up</span>';
     else if (!r.me && !reveal) where = '<span class="at hidden-pos">position hidden</span>';
-    else where = '<span class="at">' + esc(r.article || "loading…") + "</span>";
+    else where = '<span class="at">' + (fx ? fx.text(r.article || "loading…", pageBar) : esc(r.article || "loading…")) + "</span>";
 
     // Never about yourself: knowing you're one link away would hand you the
     // race. It's a warning to everyone else, not a hint to you.
-    const near = !r.me && r.active && reveal && !r.finished && !r.gave_up &&
+    const near = !r.me && r.active && warn && !r.finished && !r.gave_up &&
                  r.article && S.nearSet && S.nearSet.has(norm(r.article));
 
     // Checkpoint progress is progress, not position - the same kind of thing
@@ -8018,18 +9080,21 @@ function renderRacers(snap) {
     // stays visible either way.
     const showCp = stops && r.active && !r.finished && !r.gave_up;
 
-    return '<div class="row in-card racer' + (r.me ? " me" : "") + (r.finished ? " done" : "") +
+    return '<div data-p="' + esc(r.id) + '" class="row racer' + (fx ? fx.cls : " in-card") + (r.me ? " me" : "") + (r.finished ? " done" : "") +
       (r.gave_up ? " gone" : "") + (near ? " near" : "") + '">' +
       '<div class="swatch" style="background:' + r.color + '"></div>' +
-      '<div class="who"><div class="nm">' + esc(r.name) +
+      '<div class="who"><div class="nm">' + (fx ? fx.text(r.name, nameBar) : esc(r.name)) +
+      (fx && r.me && r.trap ? '<span class="pip fp-pip">' + cardName(r.trap) + " set</span>" : "") +
+      (fx && r.me && r.bluff ? '<span class="pip fp-pip">bluffing</span>' : "") +
       (showCp ? '<span class="pip cp' + (r.cp_done >= stops ? " all" : "") + '">' +
                 r.cp_done + "/" + stops + "</span>" : "") +
       (r.rabbit ? '<span class="pip rab">🐇 rabbit</span>' : "") +
       (near ? '<span class="pip">1 away</span>' : "") + "</div>" + where +
       (r.ask ? '<button class="ask-out tiny" data-id="' + esc(r.ask) + '" aria-pressed="' + r.said + '">' +
-               (r.said ? "You said they left — undo" : "Say they left") + "</button>" : "") + "</div>" +
-      '<div class="n">' + (r.active ? r.n : "") + "</div></div>";
+               (r.said ? "You said they left — undo" : "Say they left") + "</button>" : "") + (fx ? fx.has : "") + "</div>" +
+      '<div class="n">' + (r.active ? r.n : "") + "</div>" + (fx ? fx.top : "") + "</div>";
   }).join(""));
+  if (isFoul(race)) dressBoxes(host, rows);
 
   renderMiniPlayers(rows, reveal, stops);
 }
@@ -8052,7 +9117,7 @@ function renderMiniPlayers(rows, reveal, stops) {
   if (!others.length) { setHTML(host, ""); return; }
 
   setHTML(host, others.map(r => {
-    const near = reveal && !r.finished && !r.gave_up && r.article &&
+    const near = (reveal || isFoul(S.race)) && !r.finished && !r.gave_up && r.article &&
                  S.nearSet && S.nearSet.has(norm(r.article));
     const cls = r.finished ? "done" : r.gave_up ? "out" : near ? "near" : "";
     const tail = r.finished ? "&#127937;" : r.gave_up ? "&mdash;" : isRabbit(S.race) ? r.n : r.clicks + "c";   // as on Results
@@ -8098,7 +9163,10 @@ function updateTicker(snap) {
   if (!race) { resetTicker(null); return; }
   // Each race gets a fresh commentary; otherwise the last one bleeds through.
   if (ticker.raceId !== race.race_id) resetTicker(race.race_id);
-  if (race.show_positions === false) return;       // same secrecy as everywhere else
+  // Same secrecy as everywhere else, but a race with a Bluff in it says who is
+  // one click away even then, or any such shout would have to be a bluff.
+  const hidden = race.show_positions === false;
+  if (hidden && !isFoul(race)) return;
 
   for (const p of snap.peers) {
     if (!p.in_this_race) continue;
@@ -8106,7 +9174,7 @@ function updateTicker(snap) {
     // The rabbit's moves would spell out the trail hunters aren't shown.
     const quiet = isRabbit(race) && race.rabbit && race.rabbit.id === p.id;
     if (prev !== undefined && p.path_len > prev && p.article && !quiet) {
-      ticker.lines.push({
+      if (!hidden) ticker.lines.push({
         t: Date.now(), name: p.name, color: p.color,
         text: "→ " + p.article, clicks: p.clicks,
       });
@@ -8541,7 +9609,13 @@ function applyTheme(name) {
 }
 
 $("theme").querySelectorAll("button").forEach(b => {
-  b.onclick = () => applyTheme(b.dataset.theme);
+  b.onclick = () => {
+    applyTheme(b.dataset.theme);
+    // Your own colours back, so the card that changed them is dealt with.
+    const card = S.running && S.snap && S.snap.foul && S.snap.foul.hits.find(h => h.card === "colours");
+    if (card) foulDo({ do: "done", id: card.id });
+    postView();
+  };
 });
 
 // Before anything is drawn, so there's no flash of the wrong one.
@@ -8596,6 +9670,7 @@ window.addEventListener("popstate", () => {
   holdBack();
   if (!$("peek-scrim").hidden) closePeek();
   else if (!$("vote-scrim").hidden) closeVote();
+  else if ($("cards-overlay")) closeCards();
   else if (!$("scrim").hidden) shutPanels();
   else if (!$("findbar").hidden) closeFind();
   else if ($("btn-back").hidden) toast(amRabbit() ? "The rabbit can't go back" : "No going back in this race");
@@ -8716,10 +9791,19 @@ $("lobby-display").onclick = () => window.open("/display", "_blank");
 $("btn-back").onclick = async () => {
   const trail = backTrail();
   if (!S.running || trail.length < 2 || S.loading) return;
-  trail.pop();                                   // stepping back is free, as is traditional
+  if (isFoul(S.race)) {
+    if (trail.length - backFloor() < 2) return;      // somebody pulled you here
+    const cost = backCost();
+    S.backs++;
+    foulFine(cost);
+    toast("Going back cost you " + cost + " seconds");
+  }
+  foul.stepping = true;
+  trail.pop();                                   // otherwise stepping back is free, as is traditional
   const prev = trail.pop();
   if (trail === S.path) S.stepTimes.splice(-2);
   await navigate(prev, true);
+  foul.stepping = false;
   S.clicks--;                                    // ...so undo the click navigate() added
   updateHud();
   renderCrumbs();
@@ -8905,9 +9989,14 @@ function showOffline(reason) {
  * server decides what that carries: no route is in it while anyone races.
  * ------------------------------------------------------------------ */
 
-const room = { at: 0 };          // when the last news came, to run the clock from
+const room = {
+  at: 0,                         // when the last news came, to run the clock from
+  race: null, turns: 0,          // the rabbit turns already announced, and in which race
+};
 
-function fitRoom() { $("room").style.zoom = Math.min(innerWidth / 853, innerHeight / 480); }
+function fitRoom() {
+  $("room").style.zoom = $("fanfare").style.zoom = Math.min(innerWidth / 853, innerHeight / 480);
+}
 
 function startRoom() {
   $("app").hidden = true;
@@ -8915,6 +10004,7 @@ function startRoom() {
   document.title = "WikiRace — the room screen";
   $("room-replay").append($("replay-pane"));
   $("replay-pane").hidden = false;
+  document.body.append($("fanfare"));          // out of #app, which stays hidden
   addEventListener("resize", fitRoom);
   fitRoom();
   setInterval(() => { if (S.snap) renderRoom(S.snap); }, 1000);
@@ -8969,9 +10059,48 @@ function qr(text) {
     grid.map((row, y) => row.map((on, x) => on ? "M" + x + " " + y + "h1v1h-1z" : "").join("")).join("") + '"/></svg></div>';
 }
 
+/* A catch, or a rabbit getting home, as it happens. A screen opened halfway
+   through a game has nothing to announce until the next one. */
+function announceTurn(race) {
+  if (!isRabbit(race)) return;
+  const t = race.turns[race.turns.length - 1], caught = t && t.how === "caught";
+  if (room.race === race.race_id && race.turns.length > room.turns && (caught || t.how === "home")) {
+    celebrate("checkpoint", '<div class="ff-line"><span class="pill">' + esc(t.name) + " ran for " + clockText(t.secs) + "</span></div>" +
+      splashPage(caught ? turnHow(t) : t.name + " got home") +
+      '<div class="ff-line"><span class="pill">' + (caught ? "on " : "to ") + esc(t.page) + "</span>" +
+      (race.rabbit ? '<span class="pill">' + esc(race.rabbit.name) + " is the rabbit now</span>" : "") + "</div>", 5000);
+  }
+  room.race = race.race_id;
+  room.turns = race.turns.length;
+}
+
+/* The top of the screen in a rabbit game: who has run so far, and who is being
+   hunted and where. Never where the rabbit has been, which hunters aren't told. */
+function roomChase(snap, race) {
+  const r = race.rabbit, turns = race.turns, kept = turns.slice(-3);
+  const line = kept.map(t => '<span class="pill"><span class="nm">' + esc(t.name) + "</span>" + clockText(t.secs) + "</span>");
+  if (turns.length > kept.length) line.unshift('<span class="muted">' + (turns.length - kept.length) + " before</span>");
+  if (r) line.push('<span class="pill now"><span class="nm">🐇 ' + esc(r.name) + "</span></span>");
+  // For the moment between the end of the game and the results.
+  if (!r) return '<div class="room-route turns">' + line.join("→") + '</div><div class="card room-chase"><div class="who">The chase is over</div></div>';
+  const at = (snap.peers.find(p => p.id === r.id) || {}).article, points = rabbitPoints(race, r.id);
+  const safe = Math.ceil(snap.safe_secs - (snap.turn_secs == null ? 0 : (performance.now() - room.at) / 1000));
+  return '<div class="room-route turns">' + line.join("→") + "</div>" +
+    '<div class="card room-chase"><div class="who"><span class="nm">🐇 ' + esc(r.name) + " is the rabbit" + (at ? ", and is on" : "") + "</span>" +
+    (safe > 0 ? '<span class="pill">safe for ' + safe + "s</span>" : "") + "</div>" +
+    '<div class="page' + ((at || "").length > 24 ? " long" : "") + '">' + esc(at || "About to run") + "</div>" +
+    '<div class="sub">' + points + (points === 1 ? " point" : " points") + " · " + articles(r.articles) + " this turn · " +
+    (!race.show_target ? "only the rabbit knows where it is heading" : r.target ? "heading for <b>" + esc(r.target) + "</b>" : "finding somewhere to go…") +
+    "</div></div>";
+}
+
 function renderRoom(snap) {
   const race = snap.race, over = snap.over;
   S.snap = snap;
+  // First, because it too tells a new race by room.race, which the next line sets.
+  announceTurn(race);
+  if (race && race.race_id !== room.race) { room.race = race.race_id; foul.told = null; foul.bodies.clear(); if (isFoul(race)) fetchFonts(); }
+  if (isFoul(race) && !over) flights($("room-race"), newPlays(snap.plays || []));
   setFlag($("room-lobby"), "hidden", !!race);
   setFlag($("room-race"), "hidden", !race || over);
   setFlag($("room-over"), "hidden", !over);
@@ -9008,28 +10137,43 @@ function renderRoom(snap) {
   const route = shown => [pill(ends[0]), ...shown, ...(noTarget(race) ? [] : [pill(ends[1], "end")])].join("→");
 
   if (!over) {
-    const secs = Math.max(0, snap.age + (performance.now() - room.at) / 1000 - countFrom(race));
+    const since = (performance.now() - room.at) / 1000, secs = Math.max(0, snap.age + since - countFrom(race));
+    const hunt = isRabbit(race), rab = race.rabbit, toFind = hunted(race).length;
+    // The turn's clock, which starts when the rabbit has a page, and the whole game's.
+    const turn = !rab || snap.turn_secs == null ? 0 : snap.turn_secs + since;
+    const left = hunt && race.time_limit ? Math.max(0, race.time_limit - turn - race.turns.reduce((n, t) => n + t.secs, 0)) : Infinity;
     const place = new Map(fin.map((r, i) => [norm(r.name), i]));
     const rank = p => p.finished ? place.get(norm(p.name)) ?? 98 : p.gave_up || p.out ? 100 : 99;
-    const racers = snap.peers.filter(p => p.in_this_race || p.out).sort((a, b) => rank(a) - rank(b));
+    const racers = snap.peers.filter(p => (p.in_this_race || p.out) && !(rab && p.id === rab.id)).sort((a, b) => rank(a) - rank(b));
     const going = racers.filter(p => rank(p) === 99).length;
     const host = $("room-race");
+    if (performance.now() < foul.frozen) return;
     setHTML(host,
-      '<div class="room-col"><div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
-      '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>" +
+      '<div class="room-col">' + (hunt ? roomChase(snap, race) :
+      '<div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
+      '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>") +
       '<div class="room-cards" style="grid-template-columns:repeat(' + Math.max(2, Math.ceil(racers.length / 2)) + ',minmax(0,1fr))">' +
       racers.map(p => {
-        const i = place.get(norm(p.name)), r = fin[i];
-        return '<div class="card' + (r ? " home" : "") + '"><div class="hstack">' + swatch(p.name) + '<span class="nm">' + esc(p.name) + "</span></div>" +
-          '<div class="figs">' + p.clicks + ' <span class="tiny muted">' + (p.clicks === 1 ? "click" : "clicks") + "</span>" +
-          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") + "</div>" +
+        const i = place.get(norm(p.name)), r = fin[i], fx = isFoul(race) && !r && !p.gave_up && !p.out ? foulBox(p) : null, n = hunt ? rabbitPoints(race, p.id) : p.clicks;
+        return '<div data-p="' + esc(p.id) + '" class="card' + (r ? " home" : "") + (fx ? fx.cls : "") + '"><div class="hstack">' + swatch(p.name) +
+          '<span class="nm">' + (fx ? fx.text(p.name, nameBar) : esc(p.name)) + "</span>" +
+          (p.coins != null && fx ? '<span class="fp-has"><span class="co">' + coins(p.coins) + "</span></span>" : "") + "</div>" +
+          // A hand on show needs the room, so the clicks go on the line below.
+          (p.coins != null && fx ? "" : '<div class="figs">' + n + ' <span class="tiny muted">' + (hunt ? "point" : "click") + (n === 1 ? "" : "s") + "</span>" +
+          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") +
+          (toFind ? "<br>" + p.found_n + "/" + toFind + ' <span class="tiny muted">found</span>' : "") + "</div>") +
           (r ? '<div class="ok">' + (medals[i] || "") + " " + ordinal(i + 1) + ' <b class="figs">' + got(r) + "</b></div>"
-             : '<div class="at">' + esc(p.out ? "not playing" : p.gave_up ? "gave up" : p.finished ? "finished" : p.article || "racing") + "</div>") + "</div>";
+             : '<div class="at">' + (p.coins != null && fx ? p.clicks + "c · " + (stops.length ? p.cp_done + "/" + stops.length + " · " : "") : "") +
+                (fx ? fx.text(p.article || "racing", pageBar) : esc(p.out ? "not playing" : p.gave_up ? "gave up" : p.finished ? "finished" : p.article || "racing")) + "</div>") +
+          (fx ? fx.has + fx.top : "") + "</div>";
       }).join("") + "</div></div>" +
-      '<div class="room-col"><div class="card room-tally"><h3>' + (race.time_limit ? "Time left" : "Time") + '</h3><div class="figs">' +
-      clockText(race.time_limit ? Math.max(0, race.time_limit - secs) : secs) + "</div></div>" +
-      '<div class="card room-tally"><b>' + going + '</b><div class="muted">still racing</div></div>' +
+      '<div class="room-col"><div class="card room-tally"><h3>' + (rab ? esc(rab.name) + "'s time left" : race.time_limit ? "Time left" : "Time") + '</h3><div class="figs" id="room-clock"></div></div>' +
+      (isFoul(race) ? '<div class="card" id="room-news">' + (snap.plays || []).filter(p => p.line).slice(-6).reverse().map(p => "<div>" + esc(p.line) + "</div>").join("") + "</div>"
+        : hunt && left === Infinity ? "" : '<div class="card room-tally"><b>' + (hunt ? clockText(left) + '</b><div class="muted">left in the game'
+          : going + '</b><div class="muted">still racing') + "</div></div>") +
       '<div class="card" style="margin-top:auto">' + code + where + "</div></div>");
+    setText($("room-clock"), clockText(hunt ? Math.max(0, Math.min(race.turn_limit - turn, left)) : race.time_limit ? Math.max(0, race.time_limit - secs) : secs));
+    if (isFoul(race)) dressBoxes(host, racers);
     return;
   }
 
@@ -9043,7 +10187,8 @@ function renderRoom(snap) {
   const all = fin.concat(Object.values(race.results).filter(r => !r.finished));
   setHTML($("room-order"), '<div class="r"><span></span><span class="nm won">' + (scored(race, fin[0]) ? esc(fin[0].name) + " won" : noTarget(race) ? "Nobody scored" : "Nobody made it") +
     '</span><span></span><small class="muted">pts</small><small class="muted">total</small></div>' + list(all.length, all.map(line).join("")));
-  setHTML($("room-route"), route(!stops.length ? [] : long || stops.length > 2 ? [pill(stops.length + (stops.length > 1 ? " stops" : " stop"), "stop")]
+  setHTML($("room-route"), isRabbit(race) ? pill(race.start) + "→" + pill(turnHow(race.turns[race.turns.length - 1]), "end")
+    : route(!stops.length ? [] : long || stops.length > 2 ? [pill(stops.length + (stops.length > 1 ? " stops" : " stop"), "stop")]
                                                                                : stops.map(c => pill(c, "stop"))));
   setHTML($("room-foot"), '<div class="awards">' + computeAwards(race).slice(0, 4).map(a =>
     '<div class="card award"><span class="ic">' + a.ic + '</span><div style="min-width:0"><div class="d">' + esc(a.t) +

@@ -947,6 +947,16 @@ Issue #61. One screen on the wall for everybody, at `/display`.
   taking turns with it, so nothing on the wall moves but the replay.
 - **The replay is the timeline until somebody picks another**, and names each
   player's page beside their light, since nobody can hover over a wall.
+- **Rabbit gets the chase, not eight cards.** One large card says who is running
+  and which page they are on, with the hunters small under it. The same cards as
+  every game, with the rabbit's in gold, were drawn too and turned down: from
+  across a room the chase was one card among eight. The rules gave up their place
+  for it. Who has run so far is a line along the top, the last three and a count
+  of the rest, because a fourth cut everybody's name short.
+- **A catch fills the wall**, with the splash players get for a checkpoint. It
+  covers nobody's page there, and it is the moment the room is waiting for.
+- **The wall is told what a hunter is told.** The target only if `show_target` is
+  on, and where the rabbit is but never where it has been.
 - **There is no room to pick.** One server is one game. If it has a join code,
   `/display` asks for that.
 - **The invite address is the one this machine reaches the world from.** The
@@ -956,3 +966,49 @@ Issue #61. One screen on the wall for everybody, at `/display`.
   loading, so they differ by a few seconds, and the finishing times are the ones
   that count. The vote only reaches players on the same server. A copy of the
   game elsewhere on the network that goes quiet is gone after 12 seconds.
+
+## Foul play: cards that pile up, and a room that sees all of it
+
+Issue #3, settled with the owner card by card; the reply on the issue has every
+rule. What was decided against, and why the rest is as it is:
+
+- **Hands differ, group by group.** The issue had everyone holding the same three
+  cards. Three easy, two fancy and one for defence keeps it fair without that.
+- **Cards pile up, with no safe time between them.** One card at a time and 20
+  seconds of safety was the first design. A tomato on an upside-down page in a
+  horrible font turned out to be the point. How many one player can have on them
+  is a setting for anyone who disagrees.
+- **A card on the page lasts until you click on, not for a time.** On a timer it
+  can be sat out. Going back doesn't end it, or you would go back and open the
+  same page again. Being pulled doesn't either, because that is no click.
+- **A trap lasts for one page too.** Otherwise people set them and forget them.
+- **Nothing pays for just visiting an article.** People would click about for
+  coins before they began to race. The coins are in reading instead: a word, a
+  link, a year.
+- **Coins, not seconds, buy the strongest cards.** Paying time to slow one rival
+  down hands the race to everyone who didn't.
+- **Pull to me and Extra stop are always for the whole table**, at a flat price.
+- **Extra stop: the newest replaces the last.** With one each, a full table could
+  owe seven stops and never finish. Playing it second is the counter-move.
+- **Robin Hood levels to the average with the richest counted in.** Without them
+  in it, the richest player ended up the poorest. He is always with whoever is
+  poorest, and everyone sees him jump on the room screen, but not where he is.
+- **One click away is said even when positions are hidden**, here only. If real
+  warnings never came, every warning would be a bluff.
+- **What is done to a player is done to their box**, in both lists. Nobody can see
+  each other's screens, and half the fun is watching it happen to somebody. A
+  Decoy is less secret for it: the card can be seen to swerve.
+- **Flashlight goes where a finger touches.** It used to stay in the middle of a
+  phone while the text was scrolled through it, which left the edges and both ends
+  of an article dark for good. A tap in the dark only brings the light, or a blind
+  tap would follow a link nobody had read.
+- **The fonts come with the game.** Phones have none of the famous bad ones. They
+  are cut down to English and Czech letters, and fetched only for a race with
+  cards.
+- **Turned down:** a price on the leader's head and a coin for whoever is last
+  (the game knows who is one click away, not who is ahead), an article in another
+  language (too brutal), peeking at somebody's page, text that types itself out,
+  a plain shield, and a penalty for a wrong quiz answer.
+- **Known limits.** If the machine that started the race goes away, the cards
+  stop and the race goes on. Metro and Collapsed draw a pull like any other step;
+  the other maps dot it. Every number is a guess until it has been played.

@@ -190,8 +190,6 @@ g.quit(g.rabbit)
 check("with one player left the game ends", (g.race["over"], g.race["rabbit"]), (True, None))
 g = Game()
 g.go("Ada", "Italy")
-wall = g.net.state.display_snapshot()
-check("the room screen gets the rules and not the targets", (wall["race"]["turn_limit"], '"T1"' in json.dumps(wall)), (300, False))
 g.p["Ada"][1].out = True
 g.step(1)
 check("a rabbit the others voted out is replaced", (g.rabbit in ("Ben", "Kim"), g.last("how")), (True, ("left",)))
@@ -271,6 +269,55 @@ check("and it stays over when the host comes back", far["over"])
 g.far.send_history()
 g.step()
 check("which the host then accepts", g.race["over"])
+
+# -- the room screen -----------------------------------------------------------
+def wall(g, net=None):
+    """What the room screen is sent, and every target in it that a hunter may not know."""
+    st = (net or g.net).state
+    snap, race = st.display_snapshot(), st.races["r"]
+    text, r = json.dumps(snap), race["rabbit"] or {}
+    ran_for = {t["target"] for t in race["turns"]}
+    secret = {r.get("target"), *r.get("choices", [])} | set(race["targets"]) - ran_for
+    return snap, sorted(t for t in secret if t and json.dumps(t) in text)
+
+
+for away in ("", "Leo"):
+    g = Game(away=away)
+    seen = []
+    look = lambda: seen.extend(wall(g)[1] + wall(g, g.far)[1])
+    look()
+    g.go("Ada", "Italy", goal={"turn": 1, "title": g.race["rabbit"]["choices"][1]})
+    look()
+    snap = wall(g)[0]
+    check("the room screen knows who runs and where", (snap["race"]["rabbit"]["name"], snap["race"]["turn_limit"],
+          [p["article"] for p in snap["peers"] if p["id"] == snap["race"]["rabbit"]["id"]]), ("Ada", 300, ["Italy"]))
+    g.step(SAFE - 5)
+    snap = wall(g)[0]
+    check("how long for, and how long they are safe", (round(snap["turn_secs"]), round(snap["safe_secs"])), (10, 5))
+    check("and not the way there", '"path"' in json.dumps(snap), False)
+    g.step(6)
+    g.go("Ben", "Italy")
+    look()
+    snap = wall(g)[0]
+    tally = {p["name"]: snap["race"]["tally"].get(p["id"], {}).get("points", 0) for p in snap["peers"]}
+    check("a catch and its points reach it", ([(t["by_name"], t["name"]) for t in snap["race"]["turns"]], tally["Ben"], tally["Ada"]),
+          ([("Ben", "Ada")], 10, 1))
+    g.go("Ben", "Rome", goal={"turn": 2, "title": g.race["rabbit"]["choices"][0]})
+    look()
+    g.quit("Kim")
+    look()
+    check("somebody giving up does not end it", wall(g)[0]["over"], False)
+    check("a secret target is never sent to it" + (", on either machine" if away else ""), seen, [])
+    # A browser that opened too late to join has no run, and never will.
+    g.net.state.player("late").name = "Zoe"
+    g.go("Ben", g.race["rabbit"]["target"])
+    snap, secret = wall(g)
+    check("it is over when the game says so, whoever is looking on", (snap["over"], snap["race"]["over"], secret), (True, True, []))
+told = Game(show_target=True)
+told.go("Ada", "Italy", goal={"turn": 1, "title": told.race["rabbit"]["choices"][1]})
+snap, sent = wall(told)
+check("with the rule on, the target is sent, and nothing it could have been", (snap["race"]["rabbit"]["target"], sent),
+      (told.race["rabbit"]["target"], [told.race["rabbit"]["target"]]))
 
 # -- what a browser is sent ----------------------------------------------------
 hidden = wikirace.without_secrets(dict(g.race, over=False, rabbit={"id": "a", "target": "Chess", "choices": ["Chess"]}), "b")

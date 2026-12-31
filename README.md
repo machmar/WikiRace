@@ -99,7 +99,9 @@ before, and the invite link.
 `/display` after the game's address, such as `192.168.1.42:8420/display`. It takes
 no seat and needs no touching: a QR code to join with, then how the race is going,
 then the results with the replay playing. While anyone is still racing it never
-shows a route, and it shows which page people are on only if the race does.
+shows a route, and it shows which page people are on only if the race does. In a
+Rabbit game it follows the chase: who is running, where they are, how long they
+have left, and every catch as it happens.
 
 <br clear="all">
 
@@ -110,12 +112,12 @@ shows a route, and it shows which page people are on only if the race does.
 
 ### 2. Someone sets up the race
 
-Whoever presses **Set up race** picks one of five games:
+Whoever presses **Set up race** picks one of six games:
 
 <table>
 <tr>
 <td width="48%" valign="top">
-  <img src="docs/img/modes.webp" alt="The five games to pick from: Classic, Advanced, Lost, Scavenger and Rabbit">
+  <img src="docs/img/modes.webp" alt="The six games to pick from: Classic, Advanced, Lost, Scavenger, Rabbit and Foul play">
   <br><br>
   <b>Classic</b> is one start, one target, fastest time. Pick two articles and
   go.<br>
@@ -126,7 +128,9 @@ Whoever presses **Set up race** picks one of five games:
   <b>Scavenger</b> has no target. Everyone gets the same twenty articles and ten
   minutes, and visits as many as they can.<br>
   <b>Rabbit</b> is a chase. One of you runs, the rest hunt, and whoever catches
-  the rabbit runs next.
+  the rabbit runs next.<br>
+  <b>Foul play</b> is a plain race, except that everyone holds cards for
+  ruining somebody else's.
 </td>
 <td valign="top">
   <img src="docs/img/setup.webp" alt="Setting up an Advanced race: Chess to Pulsar with a stop at Physics, the Game settings open, and everybody ready">
@@ -257,16 +261,17 @@ view is remembered on your device.
 Every game has the same **Game settings**; what changes with the game is what
 else the setup screen asks for.
 
-| | Classic | Advanced | Lost | Scavenger | Rabbit |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Wikipedia edition | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Start article | ✓ | ✓ | | ✓ | ✓ |
-| Target article | ✓ | ✓ | ✓ | | |
-| Who wins | fastest time | ✓ | ✓ | most articles | getting home, or the most points |
-| Checkpoints | | ✓ | ✓ | | |
-| Articles to find | | | | ✓ | |
-| Time for each rabbit, and for the whole game | | | | | ✓ |
-| Game settings | ✓ | ✓ | ✓ | ✓ | ✓ |
+| | Classic | Advanced | Lost | Scavenger | Rabbit | Foul play |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Wikipedia edition | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Start article | ✓ | ✓ | | ✓ | ✓ | ✓ |
+| Target article | ✓ | ✓ | ✓ | | | ✓ |
+| Who wins | fastest time | ✓ | ✓ | most articles | getting home, or the most points | fastest time |
+| Checkpoints | | ✓ | ✓ | | | |
+| Articles to find | | | | ✓ | | |
+| Time for each rabbit, and for the whole game | | | | | ✓ | |
+| How many cards one player can have on them, and whether everyone sees everyone's | | | | | | ✓ |
+| Game settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 | Setting | |
 |---|---|
@@ -275,6 +280,7 @@ else the setup screen asks for.
 | **Lost** | Nobody picks a start: everyone is dropped on a different random page (one of a dozen well-linked ones the game rolls) and the race is whoever reaches the target first. Your page is decided once, so a reload lands you back on it, and nobody else gets it. Pick only a target. |
 | **Scavenger** | Everyone starts on the same page with the same twenty well-known articles, and visits as many as they can in any order before the time runs out: ten minutes, or anything from 1 to 60. Press an article in setup to swap it for another, or 🎲 **New list** for a fresh twenty. The list ticks itself off beside the article, or behind the **List** button on a phone. Links to it aren't pointed out: spotting them is the game. Others see how many you've found, not which. Going back never un-ticks one. A tie goes to whoever found their last one sooner, then to fewer clicks. |
 | **Rabbit** | One player is the rabbit, with a target only they are told and five minutes to reach it. Everyone sees which page the rabbit is on. End up on the same page and the rabbit is caught, whichever of you moved there: the hunter becomes the rabbit, with a new target and a fresh five minutes. A new rabbit is safe for 15 seconds, and whoever they caught has to wait 30. Reach your target and you win, unless a hunter is standing on it. If the time runs out, the most points win: 10 for each catch, and 1 for each article you visit as the rabbit, up to 10 a turn. It takes two players or more, and the rabbit can't go back. **Show hunters where the rabbit is heading**, in Game settings, gives the target away. |
+| **Foul play** | Classic, with cards. Everyone is dealt six at random: three easy, two fancy and one for defence. See [the cards](#the-cards-in-foul-play) below. |
 | **Who wins** | Fastest time, or fewest clicks. Whichever you don't pick still earns a bonus, so both styles of play are worth something. |
 | **Checkpoints** | Up to six articles you must pass through. The list is the order: pin a stop with 📌 and it has to be made at that place. Pin none for any order, pin one for "this one last", pin them all for a fixed route. 🎲 rerolls both the order and how much of it is fixed. Stops move with ▲▼. They show in the top bar and tick off as you reach them, and each one throws up a big *Checkpoint 2 of 3* splash. The target won't accept you until they're all done. Enforced by the game itself, not just your browser. |
 
@@ -326,6 +332,33 @@ Settings persist between races, so setting up the same race again is quick.
   lose you the race. (Borrowed from [wikispeedrun.org](https://wikispeedrun.org),
   which does the same.)
 
+### The cards in Foul play
+
+You see your hand in the countdown, and play from it with **Cards** in the top
+bar. A card on one person is free. On **everyone** it costs coins, less for each
+person the more of you there are, and the game shows the price first. Whatever
+is done to somebody shows on their box in the racers list and on the room
+screen as well as on their page, and cards pile up. Your clock runs while you
+choose.
+
+| | Cards |
+|---|---|
+| **Easy**, dealt 3 | New colours, Inverted text, Strange font, Hidden links, Cookie banner (every switch left on costs time), Captcha, Blur, Redacted |
+| **Fancy**, dealt 2 | Upside down, Everything's a link, Flashlight, Tomato (you aim it), Ransom (3 coins, or 40 seconds), Bluff (everyone thinks you're one click away), Am I close?, Robin Hood (always held by whoever is poorest) |
+| **Defence**, dealt 1 | Mirror, Pickpocket and Decoy wait for the next card aimed at you, until you click on. Cloak hides you for a minute, and Antidote clears everything on you. Another one costs 4 coins. |
+| **Powerful**, bought | Pull to me (12) and Extra stop (12) are for everybody at once. New target (15) works once a race, before anyone has finished. |
+
+You start with 3 **coins**. A golden link pays 3, a faintly shimmering word 2,
+and a pop quiz 2; each is there on about every third or fourth page, in the same
+place for everyone. Two secret articles pay 5 to whoever lands on one first, and
+the countdown gives a hint to each. Being hit pays 1, a trap of yours going off
+2, reaching somebody's Extra stop 2, and a card you don't want sells for half its
+price.
+
+Going back costs time in this game: 5 seconds, then 10, then 20, doubling every
+time. Everyone hears when somebody is one click from the target even if the race
+hides positions, or any such message would have to be a bluff.
+
 ## Scoring
 
 | | |
@@ -359,6 +392,7 @@ everything that race pays:
 - positions hidden
 - a time limit of ten minutes or less
 - a lost start
+- cards in play (Foul play), though what you do with them pays nothing
 - each checkpoint
 - a pinned checkpoint order (once, and only with two or more stops)
 
@@ -758,6 +792,7 @@ anything with `sudo`. Pass `-y` to skip the prompt for unattended installs.
 |---|---|
 | `wikirace.py` | the peer: discovery, gossip, scoring, local UI server |
 | `ui.html` | the game interface, served straight from disk |
+| `foul-fonts.css` | the ten terrible fonts of Foul play, all free to pass on |
 | `Dockerfile`, `docker-compose.yml` | for running it on a NAS or any Docker host |
 | `.github/workflows/image.yml` | builds and publishes the image on every push |
 | `Play WikiRace.bat` / `play.sh` | launchers (install Python if needed) |
@@ -770,6 +805,7 @@ anything with `sudo`. Pass `-y` to skip the prompt for unattended installs.
 
 Two files do all the work, and there is no build step: `wikirace.py` is the
 server (Python standard library only) and `ui.html` is the whole browser app.
+(`foul-fonts.css` is only fonts.)
 Notes for working on it live in `.claude/notes/`:
 [architecture.md](.claude/notes/architecture.md) for how it's put together,
 [workflows.md](.claude/notes/workflows.md) for running it locally, simulating

@@ -90,7 +90,7 @@ try:
         ada.goto(BASE + "/")
         ada.wait_for_function("S.snap && S.snap.me.named")
         ada.click("#btn-new")
-        check("the picker counts its games", ada.inner_text("#mode-overlay .lede").split()[0], "Five")
+        check("the picker counts its games", ada.inner_text("#mode-overlay .lede").split()[0], "Six")
         shot(ada, "picker")
         ada.click(".mode[data-mode=rabbit]")
         ada.click("#c-settings-btn")

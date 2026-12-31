@@ -24,6 +24,7 @@ carry on if another drops.
 | Points: what made a race harder, and what each finisher was paid | `def race_difficulty`, `def race_scoring` |
 | A race's rules read from a request, shared by starting one and pricing a draft | `def rules_from`, `def act_score_rules` |
 | Games against the clock, with no target | `NO_TARGET`, `def no_target`, `def scored` |
+| Foul play: every card, price and coin, and who sees what | `FOUL_CARDS = {`, `class Foul`, `def foul_step`, `def act_foul` |
 | Rabbit: who runs, who was caught, when it's over | `def rabbit_tick`, `def end_turn`, `def rabbit_step`, `def rabbit_scores` |
 | What of a race a browser may see | `def without_secrets` |
 | Standings, rebuilt from the races every time | `def leaderboard` |
@@ -73,7 +74,7 @@ Roughly in order down the file:
 
 ### Game modes
 
-`Classic`, `Advanced`, `Lost` and `Scavenger` (`const MODES`). The mode decides what the
+`Classic`, `Advanced`, `Lost`, `Scavenger`, `Rabbit` and `Foul play` (`const MODES`). The mode decides what the
 setup screen asks for, not just its defaults:
 
 - Classic: start and target, fastest time, no stops on the way.
@@ -166,6 +167,46 @@ within a second of the limit. `renderHunt` draws the list; the one `#hunt`
 element is the top of the side panel on a desktop, and `placeForScreen` moves it
 beside Contents on a phone, where it is the same kind of sheet.
 
+### Foul play
+
+An ordinary race, start to target, with `state.foul` beside it: a `Foul`, which
+is who holds what, what is on whom, traps, coins, bounties and Robin Hood. It is
+apart from the race record because most of it is secret. What everyone may know
+is in the race: `plays` (everything played, in order, numbered), `stop`, and
+`was`, the target before a New target. The numbers are the `FOUL_` constants.
+
+**One machine decides**, the one that started the race (`race.host`), as in
+Rabbit. `foul_step` runs on every report and every tick: `Foul.tick` looks at
+where everyone is and settles what that decides, and `pack` sends the lot
+(message `foul`). A player on another machine asks through their own server:
+`act_foul` puts the ask on their run, `send_state` repeats it until the answer
+is in `answers`, and the request waits for that. So a lost packet costs nothing
+either way.
+
+- **A click onwards is `clicks` going up.** Going back and being pulled don't do
+  that, which is the whole difference between them.
+- **`disguise`** is a player as the others see them: with `hits`, without
+  what they hide, on their fake page while they bluff. `everyone` uses it, so
+  the racers list, the room screen, "is on this page too" and the watching
+  screens all agree. `view` is a player's own hand, with why each rival can't be
+  hit and the price of the whole table worked out for the page.
+- **Pages visited** are `run.seen`, apart from the route, because Back takes
+  pages out of the route. Steps that were a pull are `run.jumps`.
+
+In the browser everything is in one block (`const isFoul`), and `renderFoul`
+draws what is on you from every snapshot, keyed by each card's id. Effects on
+the article are classes on `#article-wrap` (`fx-…`) or layers over it in
+`#article-box`; `countWords` puts every word in a span the first time a page
+needs it. The page shakes a card off the moment you click on (`foul.shed`)
+rather than waiting to be told. Coins on a page come from `pageSeed`, a hash of
+the race and the title, so every screen finds the same ones.
+
+`foulBox` draws a player's box for both lists, and `dressBoxes` adds what markup
+can't say: how far a tomato has melted, where a light is, that a card has just
+landed. `flights` sends cards from box to box; a card isn't drawn on whoever it
+hits until it has got there (`foul.held`), and the lists hold still while a box
+is being dragged about (`foul.frozen`).
+
 ### Rabbit
 
 The machine that started the race decides everything (`race["host"]`, its
@@ -229,7 +270,17 @@ POST, because each of them seats whoever asks.
 | Saying somebody has left | `def act_vote_out`, `.ask-out` |
 | Arriving after the end | `"late": True` in `def player` |
 | The three screens | `function renderRoom` |
+| A Rabbit game on it, and a catch as it happens | `function roomChase`, `function announceTurn` |
 | The QR code | `function qr` |
+
+`display_snapshot` picks its fields out of `with_scoring(race)`, which is the race
+as nobody in particular may see it, and never out of the race itself: that is
+what keeps a rabbit's target off the wall. A Rabbit game is over when it says so
+(`race["over"]`), and `race_over` asks nothing else, because somebody who opened
+the page too late to join has no run and would hold the results back for good.
+
+The splashes live in `#app`, which the wall hides, so `startRoom` moves
+`#fanfare` out of it and `fitRoom` magnifies it with the rest.
 
 The replay on it is the hub's own `#replay-pane`, moved in once at the start.
 Its view is remembered apart from the player's (`REPLAY_KEY`), since the two are

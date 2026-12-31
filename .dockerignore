@@ -1,5 +1,6 @@
-# Only two files belong in the image; everything else is for playing or
+# Only the game itself belongs in the image; everything else is for playing or
 # developing on a desktop.
 *
 !wikirace.py
 !ui.html
+!foul-fonts.css
