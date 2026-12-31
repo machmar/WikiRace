@@ -131,9 +131,11 @@ PALETTE = [
 DISPLAY_RACE = ("race_id", "start", "target", "lost", "kind", "lang", "mode", "checkpoints",
                 "checkpoint_slots", "toc", "time_limit", "ban_hubs", "allow_back", "allow_find",
                 "allow_peek", "allow_tables", "show_positions", "handicaps", "peek",
-                "turn_limit", "show_target")     # the rule, not the target itself
+                "turn_limit", "show_target",     # the rule, not the target itself
+                "list", "scoring", "rabbit", "turns", "tally")
 DISPLAY_RESULT = ("name", "guest", "finished", "clicks", "elapsed", "score", "order")
-DISPLAY_PLAYER = ("name", "color", "ready", "clicks", "finished", "gave_up", "cp_done", "in_this_race", "out")
+DISPLAY_PLAYER = ("id", "name", "color", "ready", "clicks", "finished", "gave_up", "cp_done", "found_n",
+                  "in_this_race", "out")
 
 
 def log(*a):
@@ -717,7 +719,12 @@ class GameState:
 
         Stricter than race_live: somebody still in the countdown has no run yet
         and is about to start. A second browser under a racer's name has none
-        either, and never will."""
+        either, and never will.
+
+        A rabbit game says itself when it is over: nobody finishes before then,
+        and somebody who opened the page too late to join would hold it open."""
+        if race and race.get("kind") == "rabbit":
+            return bool(race.get("over") and race.get("results"))
         return bool(race and race.get("results")) and not self.race_live(race) and not any(
             p.run is None and not p.out and p.alive() and not self.name_in_race(p.name, p, race)
             for p in self.locals.values())
@@ -1122,14 +1129,17 @@ class GameState:
             fields = DISPLAY_PLAYER
             if race and race.get("show_positions", True):
                 fields += ("article",)
-            shown = with_scoring(race)
+            shown = with_scoring(race)      # as nobody in particular, so without a rabbit's target
             if race and not over:
-                shown = {k: race[k] for k in DISPLAY_RACE if k in race}
-                shown["scoring"] = race_scoring(race)
+                shown = {k: shown[k] for k in DISPLAY_RACE if k in shown}
                 shown["results"] = {key: {k: r.get(k) for k in DISPLAY_RESULT}
                                     for key, r in race["results"].items()}
+            rabbit = (race or {}).get("rabbit")
             return {
                 "race": shown, "over": over,
+                "turn_secs": self.turn_secs() if self.turn_at and rabbit else None,
+                # For the hunters in general; whoever was just caught waits longer.
+                "safe_secs": max(0, self.catch_wait(race, "")) if rabbit else 0,
                 # Seconds, not a time of day: a TV's clock is rarely right.
                 "age": now() - race["created"] if race else 0,
                 "peers": [{k: p.get(k) for k in fields} for p in self.everyone(race)],

@@ -306,6 +306,20 @@
   .room-route .end { background: var(--good-bg); border-color: var(--good-line); color: var(--good-fg); }
   .room-rules { display: flex; flex-wrap: wrap; gap: var(--s-2); }
   .room-rules .pill { font-size: var(--t-xs); padding: 0 var(--s-3); }
+  /* Rabbit: who has run so far, and whoever is running now, large. */
+  .room-route.turns { flex-wrap: nowrap; gap: var(--s-2); }
+  .room-route.turns .pill { font-size: var(--t-sm); }
+  .room-route.turns > * { flex: none; }
+  #room .room-route.turns .nm { flex: none; max-width: 64px; }     /* what three turns and the one now have room for */
+  .room-route.turns .now, .room-chase { background: var(--warn-bg); border-color: var(--warn-line); }
+  .room-route.turns .now, .room-chase .who { color: var(--warn-fg); }
+  .room-chase { flex: none; padding: var(--s-4) var(--s-6); line-height: 1.35; }
+  .room-chase .who { display: flex; align-items: center; gap: var(--s-4); font-size: var(--t-xl); font-weight: 600; }
+  #room .room-chase .nm { flex: 0 1 auto; }
+  .room-chase .page { font-size: var(--t-3xl); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-chase .page.long { font-size: var(--t-xl); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .room-chase .sub { font-size: var(--t-md); color: var(--fg-dim); }
+  .room-chase .sub b { color: var(--good-fg); }
   .room-cards { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--s-3); }
   .room-cards .card { padding: var(--s-3) var(--s-4); display: flex; flex-direction: column; justify-content: space-between; line-height: 1.35; }
   .room-cards .card.home { border-color: var(--good-line); }
@@ -314,7 +328,7 @@
   .room-cards .at { color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .room-tally { text-align: center; }
   .room-tally .figs { font-size: var(--t-3xl); font-weight: 700; line-height: 1; }
-  .room-tally b { font-size: var(--t-xl); }
+  .room-tally b { font-size: var(--t-xl); font-variant-numeric: tabular-nums; }
   #room-over { grid-template: minmax(0, 1fr) auto / 262px minmax(0, 1fr); }
   #room-order .r { display: grid; grid-template-columns: 20px 1fr 50px 28px 32px; gap: var(--s-2); align-items: center; line-height: 1.3; padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); }
   #room-order .r:last-child { border: 0; }
@@ -333,7 +347,7 @@
   #room-replay .room-route { flex-wrap: nowrap; height: 28px; margin-bottom: var(--s-2); padding-right: 80px; }
   #room-replay .room-route .pill { min-width: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #room-replay #replay-pane { padding: 0; margin: 0; max-width: none; }
-  #room-replay :is(.hub-h2, .race-name, .rp-places, .rp-note, .rm-caption, #rp-mode-note, .rm-tools, .rm-hint) { display: none; }
+  #room-replay :is(.hub-h2, .race-name, .rp-places, .rp-note, .rm-caption, #rp-mode-note, #rp-turn-note, .rm-tools, .rm-hint) { display: none; }
   #room-replay .rm-screen { position: static; border: 0; border-radius: 0; overflow: visible; background: none; --dg-bg: var(--bg-2); }
   #room-replay .rp-tl { padding: 0; }
   #room-replay .rm-map { height: 300px; }
@@ -4876,7 +4890,7 @@ function drawTimeline(host, t, active) {
   const w = Math.max(280, host.clientWidth || 700);
   const narrow = w < 520;
   const turns = race.turns || [], one = turns.length === 1;
-  const padL = narrow ? 80 : 108, padR = narrow ? 16 : 22, rowH = turns.length ? 60 : narrow ? 36 : 38, top = 14;
+  const padL = narrow ? 80 : 108, padR = narrow ? 16 : 22, rowH = turns.length && !DISPLAY ? 60 : narrow ? 36 : 38, top = 14;
   const h = top + lanes.length * rowH + 28;
   const x = (s) => padL + (Math.min(s, replay.maxT) / replay.maxT) * (w - padL - padR);
   const focus = focusLane();
@@ -4995,8 +5009,8 @@ function drawTimeline(host, t, active) {
              '" stroke-width="' + (isGoal || isCheck ? 2.5 : 1.5) + '"' +
              (isCheck ? ' stroke-dasharray="4 3"' : "") +
              ' opacity="' + (l.ghost ? .55 : 1) + '"/>';
-      // Room for names only where there is one route to name.
-      if (one && !narrow && l.name === turns[0].name && l.steps.length <= 16) {
+      // Room for names only where there is one route to name. On a wall the lights name them.
+      if (one && !narrow && !DISPLAY && l.name === turns[0].name && l.steps.length <= 16) {
         svg += '<text class="tl-page" x="' + x(s.t).toFixed(1) + '" y="' + (y + (si % 2 ? 27 : -19)) + '" text-anchor="middle" font-size="11" fill="var(--fg-dim)">' +
                esc(s.title.length > 18 ? s.title.slice(0, 17) + "…" : s.title) + "</text>";
       }
@@ -8905,9 +8919,14 @@ function showOffline(reason) {
  * server decides what that carries: no route is in it while anyone races.
  * ------------------------------------------------------------------ */
 
-const room = { at: 0 };          // when the last news came, to run the clock from
+const room = {
+  at: 0,                         // when the last news came, to run the clock from
+  race: null, turns: 0,          // the rabbit turns already announced, and in which race
+};
 
-function fitRoom() { $("room").style.zoom = Math.min(innerWidth / 853, innerHeight / 480); }
+function fitRoom() {
+  $("room").style.zoom = $("fanfare").style.zoom = Math.min(innerWidth / 853, innerHeight / 480);
+}
 
 function startRoom() {
   $("app").hidden = true;
@@ -8915,6 +8934,7 @@ function startRoom() {
   document.title = "WikiRace — the room screen";
   $("room-replay").append($("replay-pane"));
   $("replay-pane").hidden = false;
+  document.body.append($("fanfare"));          // out of #app, which stays hidden
   addEventListener("resize", fitRoom);
   fitRoom();
   setInterval(() => { if (S.snap) renderRoom(S.snap); }, 1000);
@@ -8969,9 +8989,45 @@ function qr(text) {
     grid.map((row, y) => row.map((on, x) => on ? "M" + x + " " + y + "h1v1h-1z" : "").join("")).join("") + '"/></svg></div>';
 }
 
+/* A catch, or a rabbit getting home, as it happens. A screen opened halfway
+   through a game has nothing to announce until the next one. */
+function announceTurn(race) {
+  if (!isRabbit(race)) return;
+  const t = race.turns[race.turns.length - 1], caught = t && t.how === "caught";
+  if (room.race === race.race_id && race.turns.length > room.turns && (caught || t.how === "home")) {
+    celebrate("checkpoint", '<div class="ff-line"><span class="pill">' + esc(t.name) + " ran for " + clockText(t.secs) + "</span></div>" +
+      splashPage(caught ? turnHow(t) : t.name + " got home") +
+      '<div class="ff-line"><span class="pill">' + (caught ? "on " : "to ") + esc(t.page) + "</span>" +
+      (race.rabbit ? '<span class="pill">' + esc(race.rabbit.name) + " is the rabbit now</span>" : "") + "</div>", 5000);
+  }
+  room.race = race.race_id;
+  room.turns = race.turns.length;
+}
+
+/* The top of the screen in a rabbit game: who has run so far, and who is being
+   hunted and where. Never where the rabbit has been, which hunters aren't told. */
+function roomChase(snap, race) {
+  const r = race.rabbit, turns = race.turns, kept = turns.slice(-3);
+  const line = kept.map(t => '<span class="pill"><span class="nm">' + esc(t.name) + "</span>" + clockText(t.secs) + "</span>");
+  if (turns.length > kept.length) line.unshift('<span class="muted">' + (turns.length - kept.length) + " before</span>");
+  if (r) line.push('<span class="pill now"><span class="nm">🐇 ' + esc(r.name) + "</span></span>");
+  // For the moment between the end of the game and the results.
+  if (!r) return '<div class="room-route turns">' + line.join("→") + '</div><div class="card room-chase"><div class="who">The chase is over</div></div>';
+  const at = (snap.peers.find(p => p.id === r.id) || {}).article, points = rabbitPoints(race, r.id);
+  const safe = Math.ceil(snap.safe_secs - (snap.turn_secs == null ? 0 : (performance.now() - room.at) / 1000));
+  return '<div class="room-route turns">' + line.join("→") + "</div>" +
+    '<div class="card room-chase"><div class="who"><span class="nm">🐇 ' + esc(r.name) + " is the rabbit" + (at ? ", and is on" : "") + "</span>" +
+    (safe > 0 ? '<span class="pill">safe for ' + safe + "s</span>" : "") + "</div>" +
+    '<div class="page' + ((at || "").length > 24 ? " long" : "") + '">' + esc(at || "About to run") + "</div>" +
+    '<div class="sub">' + points + (points === 1 ? " point" : " points") + " · " + articles(r.articles) + " this turn · " +
+    (!race.show_target ? "only the rabbit knows where it is heading" : r.target ? "heading for <b>" + esc(r.target) + "</b>" : "finding somewhere to go…") +
+    "</div></div>";
+}
+
 function renderRoom(snap) {
   const race = snap.race, over = snap.over;
   S.snap = snap;
+  announceTurn(race);
   setFlag($("room-lobby"), "hidden", !!race);
   setFlag($("room-race"), "hidden", !race || over);
   setFlag($("room-over"), "hidden", !over);
@@ -9008,27 +9064,34 @@ function renderRoom(snap) {
   const route = shown => [pill(ends[0]), ...shown, ...(noTarget(race) ? [] : [pill(ends[1], "end")])].join("→");
 
   if (!over) {
-    const secs = Math.max(0, snap.age + (performance.now() - room.at) / 1000 - countFrom(race));
+    const since = (performance.now() - room.at) / 1000, secs = Math.max(0, snap.age + since - countFrom(race));
+    const hunt = isRabbit(race), rab = race.rabbit, toFind = hunted(race).length;
+    // The turn's clock, which starts when the rabbit has a page, and the whole game's.
+    const turn = !rab || snap.turn_secs == null ? 0 : snap.turn_secs + since;
+    const left = hunt && race.time_limit ? Math.max(0, race.time_limit - turn - race.turns.reduce((n, t) => n + t.secs, 0)) : Infinity;
     const place = new Map(fin.map((r, i) => [norm(r.name), i]));
     const rank = p => p.finished ? place.get(norm(p.name)) ?? 98 : p.gave_up || p.out ? 100 : 99;
-    const racers = snap.peers.filter(p => p.in_this_race || p.out).sort((a, b) => rank(a) - rank(b));
+    const racers = snap.peers.filter(p => (p.in_this_race || p.out) && !(rab && p.id === rab.id)).sort((a, b) => rank(a) - rank(b));
     const going = racers.filter(p => rank(p) === 99).length;
     const host = $("room-race");
     setHTML(host,
-      '<div class="room-col"><div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
-      '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>" +
+      '<div class="room-col">' + (hunt ? roomChase(snap, race) :
+      '<div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
+      '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>") +
       '<div class="room-cards" style="grid-template-columns:repeat(' + Math.max(2, Math.ceil(racers.length / 2)) + ',minmax(0,1fr))">' +
       racers.map(p => {
-        const i = place.get(norm(p.name)), r = fin[i];
+        const i = place.get(norm(p.name)), r = fin[i], n = hunt ? rabbitPoints(race, p.id) : p.clicks;
         return '<div class="card' + (r ? " home" : "") + '"><div class="hstack">' + swatch(p.name) + '<span class="nm">' + esc(p.name) + "</span></div>" +
-          '<div class="figs">' + p.clicks + ' <span class="tiny muted">' + (p.clicks === 1 ? "click" : "clicks") + "</span>" +
-          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") + "</div>" +
+          '<div class="figs">' + n + ' <span class="tiny muted">' + (hunt ? "point" : "click") + (n === 1 ? "" : "s") + "</span>" +
+          (stops.length ? "<br>" + p.cp_done + "/" + stops.length + ' <span class="tiny muted">stops</span>' : "") +
+          (toFind ? "<br>" + p.found_n + "/" + toFind + ' <span class="tiny muted">found</span>' : "") + "</div>" +
           (r ? '<div class="ok">' + (medals[i] || "") + " " + ordinal(i + 1) + ' <b class="figs">' + got(r) + "</b></div>"
              : '<div class="at">' + esc(p.out ? "not playing" : p.gave_up ? "gave up" : p.finished ? "finished" : p.article || "racing") + "</div>") + "</div>";
       }).join("") + "</div></div>" +
-      '<div class="room-col"><div class="card room-tally"><h3>' + (race.time_limit ? "Time left" : "Time") + '</h3><div class="figs">' +
-      clockText(race.time_limit ? Math.max(0, race.time_limit - secs) : secs) + "</div></div>" +
-      '<div class="card room-tally"><b>' + going + '</b><div class="muted">still racing</div></div>' +
+      '<div class="room-col"><div class="card room-tally"><h3>' + (rab ? esc(rab.name) + "'s time left" : race.time_limit ? "Time left" : "Time") + '</h3><div class="figs">' +
+      clockText(hunt ? Math.max(0, Math.min(race.turn_limit - turn, left)) : race.time_limit ? Math.max(0, race.time_limit - secs) : secs) + "</div></div>" +
+      (hunt && left === Infinity ? "" : '<div class="card room-tally"><b>' + (hunt ? clockText(left) + '</b><div class="muted">left in the game'
+        : going + '</b><div class="muted">still racing') + "</div></div>") +
       '<div class="card" style="margin-top:auto">' + code + where + "</div></div>");
     return;
   }
@@ -9043,7 +9106,8 @@ function renderRoom(snap) {
   const all = fin.concat(Object.values(race.results).filter(r => !r.finished));
   setHTML($("room-order"), '<div class="r"><span></span><span class="nm won">' + (scored(race, fin[0]) ? esc(fin[0].name) + " won" : noTarget(race) ? "Nobody scored" : "Nobody made it") +
     '</span><span></span><small class="muted">pts</small><small class="muted">total</small></div>' + list(all.length, all.map(line).join("")));
-  setHTML($("room-route"), route(!stops.length ? [] : long || stops.length > 2 ? [pill(stops.length + (stops.length > 1 ? " stops" : " stop"), "stop")]
+  setHTML($("room-route"), isRabbit(race) ? pill(race.start) + "→" + pill(turnHow(race.turns[race.turns.length - 1]), "end")
+    : route(!stops.length ? [] : long || stops.length > 2 ? [pill(stops.length + (stops.length > 1 ? " stops" : " stop"), "stop")]
                                                                                : stops.map(c => pill(c, "stop"))));
   setHTML($("room-foot"), '<div class="awards">' + computeAwards(race).slice(0, 4).map(a =>
     '<div class="card award"><span class="ic">' + a.ic + '</span><div style="min-width:0"><div class="d">' + esc(a.t) +

@@ -225,8 +225,9 @@ of a Scavenger game (`.pill.ff-page`). It names the page, or says the score, wit
 on `--scrim`, and because it floats it has `--el-float`. Its border is 3px, the
 one thing off the scales, so that it carries at that size. What else there is to
 say goes around it in ordinary pieces: Pills for a checkpoint, and for the
-finish the route in Pills above it and three Cards below. Nothing else in the
-game is announced this way. On a phone a checkpoint comes up from the dock, with
+finish the route in Pills above it and three Cards below. The room screen uses it
+too, for a catch in Rabbit and for a rabbit getting home, because there it covers
+nobody's page. Nothing else in the game is announced this way. On a phone a checkpoint comes up from the dock, with
 only that end of the screen shaded, because in the middle it would cover the
 first lines of the page a player has just reached.
 

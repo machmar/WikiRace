@@ -229,7 +229,17 @@ POST, because each of them seats whoever asks.
 | Saying somebody has left | `def act_vote_out`, `.ask-out` |
 | Arriving after the end | `"late": True` in `def player` |
 | The three screens | `function renderRoom` |
+| A Rabbit game on it, and a catch as it happens | `function roomChase`, `function announceTurn` |
 | The QR code | `function qr` |
+
+`display_snapshot` picks its fields out of `with_scoring(race)`, which is the race
+as nobody in particular may see it, and never out of the race itself: that is
+what keeps a rabbit's target off the wall. A Rabbit game is over when it says so
+(`race["over"]`), and `race_over` asks nothing else, because somebody who opened
+the page too late to join has no run and would hold the results back for good.
+
+The splashes live in `#app`, which the wall hides, so `startRoom` moves
+`#fanfare` out of it and `fitRoom` magnifies it with the rest.
 
 The replay on it is the hub's own `#replay-pane`, moved in once at the start.
 Its view is remembered apart from the player's (`REPLAY_KEY`), since the two are
