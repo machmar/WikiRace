@@ -195,6 +195,10 @@ They print PASS/FAIL per check and exit non-zero on failure.
   screenshot script that had left two seats named like its own, and passed on
   every run after a clean restart. When a UI suite fails for no reason you can
   see, restart the throwaway server on a fresh data folder before debugging.
+- Those suites aim at 8477 unless given another port, whoever is playing there.
+  Run against the owner's game once, they put two dozen made-up races in its
+  history and replaced the one that was on. Start a server on a port of your own
+  and pass it: `test_topbar.py 8611`. `test_cp_order.py` can't be told yet (#72).
 
 The ones that start their own server find `wikirace.py` from where the script
 sits, so they run from any checkout and any folder. Each run gets a fresh temp

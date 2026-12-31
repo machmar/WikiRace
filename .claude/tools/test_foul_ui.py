@@ -401,6 +401,8 @@ try:
         kim.click("#btn-cards"), kim.click(".fp-card.robin"), kim.click('[data-do="play"]')
         ben.wait_for_function("S.snap.foul.coins === 7")
         tv.wait_for_function("window.flew.filter(t => t.startsWith('+')).length === 2")
+        for pg in (ada, kim):
+            pg.wait_for_function("S.snap.foul.coins === 7")
         check("and robs the richest", [pg.evaluate("S.snap.foul.coins") for pg in (ada, ben, kim)], [7, 7, 7])
 
         # ---- the powerful cards ---------------------------------------------
@@ -499,7 +501,43 @@ try:
             kim.evaluate("([c, on]) => foulDo({ do: 'play', id: S.snap.foul.hand[0].id, on, x: .5, y: .7 })", [c, ids["Leo"]])
         fona.wait_for_selector("#fp-dark:not([hidden])"), fona.wait_for_selector("#fp-splats .fp-tom")
         shot(fona, "phone-dark")
-        check("the light stays in the middle of a phone", fona.evaluate("document.getElementById('fp-dark').getAttribute('style')"), None)
+        # Real touches, so that the page scrolls under them as it does in a hand.
+        cdp = fona.context.new_cdp_session(fona)
+        def drag(x0, y0, x1, y1):
+            for i in range(11):
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchMove" if i else "touchStart", "touchPoints": [{"x": x0 + (x1 - x0) * i / 10, "y": y0 + (y1 - y0) * i / 10}]})
+                fona.wait_for_timeout(16)
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        light = "(() => { const r = document.getElementById('article-box').getBoundingClientRect(); return foul.light && [foul.light[0] + r.left, foul.light[1] + r.top].map(Math.round); })()"
+        near = lambda a, b: bool(a) and abs(a[0] - b[0]) < 12 and abs(a[1] - b[1]) < 12
+        kim.evaluate("foulDo({ do: 'wipe' })"), fona.wait_for_selector("#fp-dark", state="hidden")
+        play(ada, "torch", "Leo"), fona.wait_for_selector("#fp-dark:not([hidden])")
+        r = fona.locator('.wiki a[data-page="Oslo"]').bounding_box()
+        x, y = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
+        fona.touchscreen.tap(x, y), fona.wait_for_timeout(100)
+        check("a tap in the dark brings the light, and isn't a click", (near(fona.evaluate(light), [x, y]), fona.inner_text("#toast"), fona.evaluate("S.current")), (True, "It was dark there. Tap it again", "Italy"))
+        drag(200, 550, 200, 400), fona.wait_for_timeout(300)
+        check("the light stays with a finger while the page scrolls", (near(fona.evaluate(light), [200, 400]), fona.evaluate("document.getElementById('article-wrap').scrollTop > 50")), (True, True))
+        fona.evaluate("document.getElementById('article-wrap').scrollTop = 0"), fona.wait_for_timeout(300)
+        fona.touchscreen.tap(x, y), fona.wait_for_timeout(100), fona.touchscreen.tap(x, y)
+        fona.wait_for_function("S.current === 'Oslo'")
+        check("a second tap follows the link", fona.locator("#fp-dark").is_visible(), False)
+        fona.evaluate("post('/foul', { race_id: S.raceId, do: 'give', card: 'tomato', what: '3' })")
+        fona.wait_for_function("S.snap.foul.hand.some(h => h.card === 'tomato')")
+        fona.tap("#btn-cards"), fona.tap(".fp-card[data-id]"), fona.tap('[data-on="%s"]' % ids["Ben"])
+        fona.wait_for_timeout(300)                                          # the sheet slides up
+        blank = fona.locator("#fp-blank").bounding_box()
+        at = lambda fx, fy: (blank["x"] + blank["width"] * fx, blank["y"] + blank["height"] * fy)
+        drag(*at(.5, .5), *at(.25, .3))
+        ben.wait_for_selector("#fp-splats .fp-tom")
+        check("a tomato dragged with a finger is thrown by letting go", ben.evaluate("(() => { const t = document.querySelector('#fp-splats .fp-tom').style; return [Math.round(parseFloat(t.left)), Math.round(parseFloat(t.top))]; })()"), [25, 30])
+        fona.wait_for_timeout(300)
+        check("and doesn't press what was behind it", (fona.locator("#cards-overlay").count(), fona.evaluate("S.current")), (0, "Oslo"))
+        fona.set_viewport_size({"width": 844, "height": 390})
+        fona.evaluate("foul.ui = {}; openCards(); aim(foul.ui, %s)" % json.dumps(ids["Ben"])), fona.wait_for_timeout(300)
+        check("the whole aim fits a phone on its side", fona.evaluate("document.getElementById('fp-blank').getBoundingClientRect().bottom <= document.getElementById('fp-middle').getBoundingClientRect().top"))
+        shot(fona, "phone-side-aim")
+        fona.evaluate("closeCards()"), fona.set_viewport_size({"width": 390, "height": 844})
         kim.evaluate("foulDo({ do: 'wipe' })"), play(ada, "cookie", "Leo")
         fona.wait_for_selector("#fp-cover .toggle")
         shot(fona, "phone-cookie")

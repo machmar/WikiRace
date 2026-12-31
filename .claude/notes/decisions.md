@@ -988,6 +988,10 @@ rule. What was decided against, and why the rest is as it is:
 - **What is done to a player is done to their box**, in both lists. Nobody can see
   each other's screens, and half the fun is watching it happen to somebody. A
   Decoy is less secret for it: the card can be seen to swerve.
+- **Flashlight goes where a finger touches.** It used to stay in the middle of a
+  phone while the text was scrolled through it, which left the edges and both ends
+  of an article dark for good. A tap in the dark only brings the light, or a blind
+  tap would follow a link nobody had read.
 - **The fonts come with the game.** Phones have none of the famous bad ones. They
   are cut down to English and Czech letters, and fetched only for a race with
   cards.

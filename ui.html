@@ -2003,6 +2003,7 @@
       position: sticky; bottom: 0; z-index: 5; margin: auto calc(-1 * var(--s-5)) 0; padding: var(--s-4) var(--s-5);
       background: var(--bg-2); border-top: 1px solid var(--line); flex-wrap: wrap;
     }
+    #cards-overlay .panel > :nth-last-child(2) { margin-bottom: var(--s-5); }    /* clear of the buttons under it */
     #c-anyway a { display: block; padding: var(--s-3); font-size: var(--t-sm); }
     .panel.wide .hstack button { white-space: nowrap; }
     #offline-overlay .panel { margin: var(--s-5); }
@@ -3860,7 +3861,7 @@ const CARDS = {
   redact: ["Redacted", "A black bar over one word in three.", "redacted your page"],
   flip: ["Upside down", "Their article is turned on its head.", "turned your page upside down"],
   all: ["Everything's a link", "Every word looks like a link. Most of them aren't.", "made everything look like a link"],
-  torch: ["Flashlight", "Pitch black, except around the mouse.", "turned your lights out"],
+  torch: ["Flashlight", "Pitch black, except around the mouse, or wherever a finger touches.", "turned your lights out"],
   tomato: ["Tomato", "Aim it, throw it. It melts away over 40 seconds.", "threw a tomato at you"],
   ransom: ["Ransom", "They pay you 3 coins for their article, or wait 40 seconds.", "is holding your article to ransom"],
   bluff: ["Bluff", "Until you click on, everyone else sees you one click from the target."],
@@ -3958,7 +3959,7 @@ function renderFoul(snap) {
   const hits = myHits(f), has = (c) => hits.some(h => h.card === c), wrap = $("article-wrap");
   if (has("font") || has("redact") || has("invert") || has("all")) countWords();
   for (const c of FX) wrap.classList.toggle("fx-" + c, has(c));
-  if ($("fp-dark").hidden === has("torch")) { $("fp-dark").hidden = !has("torch"); if (has("torch")) $("fp-dark").removeAttribute("style"); }
+  if ($("fp-dark").hidden === has("torch")) { $("fp-dark").hidden = !has("torch"); foul.light = null; foul.groped = false; $("fp-dark").removeAttribute("style"); }
 
   const tom = hits.find(h => h.card === "tomato"), key = tom ? tom.id : "";
   if (foul.tomato !== key) {
@@ -4048,10 +4049,9 @@ function foulBlocks(ev, a) {
   const box = $("article-box").getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
   // A link followed from the keyboard has no place on the screen.
   if (ev.detail) {
-    if (!$("fp-dark").hidden) {
-      const [lx, ly] = foul.light || [box.width * .5, box.height * .45];
-      if (Math.hypot(x - lx, y - ly) > 112) return "Too dark to click there";
-    }
+    // A finger brings the light with it, so what counts is what was lit before it came down.
+    if (!$("fp-dark").hidden && foul.groped) return a ? "It was dark there. Tap it again" : "";
+    if (inTheDark(x, y, box)) return "Too dark to click there";
     const tom = a && myHits(S.snap.foul).find(h => h.card === "tomato");
     // As big as the middle of the splat, which gets smaller as it melts.
     if (tom && Math.hypot(x - tom.x * box.width, y - tom.y * box.height) <
@@ -4062,18 +4062,34 @@ function foulBlocks(ev, a) {
 }
 const allLinks = () => $("article-wrap").classList.contains("fx-all");
 
-/* The light follows the mouse. A finger scrolls instead, so for a finger it
-   stays where it is and the text goes through it. */
-foul.light = null;
+/* The light follows the mouse, or goes wherever a finger touches. Listened to
+   as touches, because a finger's pointer events stop once the page scrolls. */
+foul.light = null; foul.groped = false;
+const inTheDark = (x, y, box) => {
+  const [lx, ly] = foul.light || [box.width * .5, box.height * .45];
+  return !$("fp-dark").hidden && Math.hypot(x - lx, y - ly) > 112;
+};
 $("article-box").addEventListener("pointermove", (ev) => {
-  if (ev.pointerType === "touch" || $("fp-dark").hidden) return;
+  if (ev.pointerType === "touch") return;
+  foul.groped = false;
+  moveLight(ev);
+});
+$("article-box").addEventListener("touchstart", (ev) => {
+  const box = $("article-box").getBoundingClientRect(), t = ev.touches[0];
+  foul.groped = inTheDark(t.clientX - box.left, t.clientY - box.top, box);
+  moveLight(t);
+}, { passive: true });
+$("article-box").addEventListener("touchmove", (ev) => moveLight(ev.touches[0]), { passive: true });
+
+function moveLight(at) {
+  if ($("fp-dark").hidden) return;
   const box = $("article-box").getBoundingClientRect();
-  foul.light = [ev.clientX - box.left, ev.clientY - box.top];
+  foul.light = [at.clientX - box.left, at.clientY - box.top];
   $("fp-dark").style.setProperty("--x", foul.light[0] + "px");
   $("fp-dark").style.setProperty("--y", foul.light[1] + "px");
   foul.x = Math.max(0, Math.min(1, foul.light[0] / box.width));
   if (!postView.x) postView.x = setTimeout(() => { postView.x = 0; postView({ x: foul.x }); }, 200);
-});
+}
 
 /* ---------- the tomato ---------- */
 
@@ -4600,7 +4616,9 @@ async function bluffPage() {
 function aim(ui, on) {
   const view = on === "all" ? null : (S.snap.peers.find(p => p.id === on) || {}).view, box = $("article-box");
   const w = (view && view.w) || box.clientWidth, h = (view && view.h) || box.clientHeight;
-  const wide = Math.min(w > h ? 420 : 240, $("cards-overlay").clientWidth - 80), host = $("cards-overlay").firstElementChild;
+  // All of it in sight at once, with the words and buttons around it: a phone on its side is short.
+  const tall = Math.max(120, $("cards-overlay").clientHeight - 160);
+  const wide = Math.min(w > h ? 420 : 240, $("cards-overlay").clientWidth - 80, Math.round(tall * w / h)), host = $("cards-overlay").firstElementChild;
   ui.aim = true;
   const who = on === "all" ? "Everyone gets it in the same place" : "This is the shape of " + (S.snap.peers.find(p => p.id === on) || {}).name + "'s screen";
   setHTML(host, "<h2>Where should it land?</h2><p class=\"lede\">" + esc(who) + '. Your own clock is running.</p><div id="fp-blank" style="width:' + wide + "px;height:" + Math.round(wide * h / w) +
@@ -4609,6 +4627,13 @@ function aim(ui, on) {
   const spot = (ev) => { const r = $("fp-blank").getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height }; };
   $("fp-blank").onpointermove = (ev) => { const s = spot(ev); $("fp-ghost").style.left = s.x * 100 + "%"; $("fp-ghost").style.top = s.y * 100 + "%"; };
   $("fp-blank").onclick = (ev) => { ev.stopPropagation(); playOn(ui, Object.assign({ on }, spot(ev))); };
+  // Dragged with a finger, it is thrown by letting go. The tap that would follow
+  // is called off, or it would land on the article behind.
+  $("fp-blank").ontouchend = (ev) => {
+    ev.preventDefault();
+    const s = spot(ev.changedTouches[0]);
+    if (s.x >= 0 && s.x <= 1 && s.y >= 0 && s.y <= 1) playOn(ui, Object.assign({ on }, s));
+  };
   $("fp-middle").onclick = (ev) => { ev.stopPropagation(); playOn(ui, { on, x: .5, y: .5 }); };
   $("fp-never").onclick = (ev) => { ev.stopPropagation(); foul.ui = {}; host.__html = null; drawCards(); };
   $("fp-middle").focus({ preventScroll: true });
