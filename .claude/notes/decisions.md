@@ -69,6 +69,34 @@ where everyone started.
 Rejected: each browser rolling its own start. Two players would sometimes get
 the same page, and a refresh would move you somewhere new.
 
+## Rabbit is decided by one machine, and a catch beats getting home
+
+Issue #63. A catch depends on two players at once, so the machine that started
+the race decides and the others show what it says.
+
+- **A hunter standing on the target catches the rabbit there.** The issue had
+  the rabbit winning. The owner turned it round: walking onto any page a hunter
+  is on is being caught, and the target is no exception. Nobody is warned; it
+  can be seen in the racers list.
+- **Hunters see the page the rabbit is on and no more.** A trail of the last few
+  pages was drawn and turned down, because it would make the rabbit too easy to
+  follow. The play-by-play leaves the rabbit's moves out for the same reason.
+- **Where the rabbit is heading is a rule, off by default** (`show_target`).
+- **15 seconds of safety, 30 for whoever was just caught.** The issue said 45.
+- **Twenty minutes for the whole game**, unless it is cleared. A game could go
+  on for as long as people keep catching each other.
+- **The note floats over the page.** In the page, it pushed the text down and
+  let it up again six seconds later, in the middle of a sentence.
+- **A finished game stays finished.** A host that drops off the network for a
+  while comes back to find the others have ended it, and ends it too.
+- **Three ways of scoring were simulated.** 10 a catch and up to 10 articles a
+  turn let the best hunter win far more often than articles alone, and a fast
+  clicker no more than their share.
+- **Turned down: a rabbit with nowhere to go.** Clicking any link is quicker than
+  finding a particular one, so nobody would be caught.
+- **Known limit:** a rabbit who has clicked can still be caught on the old page
+  until the next has loaded. Anything else would let people hide by clicking.
+
 ## One click away means a link you could click
 
 The shout, and the badge beside a racer, come from the links API, which counts

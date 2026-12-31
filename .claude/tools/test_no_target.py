@@ -108,6 +108,7 @@ def call(path, body=None):
 
 
 held = []
+LIST = ["Find%d" % i for i in range(20)]
 
 
 def wikipedia(route):
@@ -134,8 +135,8 @@ try:
     hard = call("/score_rules", {"kind": "scavenger", "time_limit": 600, "allow_tables": True, "toc": 3})["hard"]
     check("setup prices the mode it is setting up", hard, [])
 
-    rid = call("/start_race", {"kind": "rabbit", "start": "Alpha", "target": "Nope", "allow_tables": True,
-                               "time_limit": 2})["race"]["race_id"]
+    rid = call("/start_race", {"kind": "scavenger", "start": "Alpha", "target": "Nope", "allow_tables": True,
+                               "list": LIST})["race"]["race_id"]
     call("/progress", {"race_id": rid, "path": ["P%d" % i for i in range(240)], "times": list(range(240)), "elapsed": 9})
     run = lambda: call("/state")["my_run"]  # noqa: E731
     check("a long route is kept whole", (len(run()["path"]), len(run()["times"])), (240, 240))
@@ -158,12 +159,10 @@ try:
             call("/start_race", dict({"start": "Alpha", "allow_tables": True}, **rules))
             pg.wait_for_function("S.running && S.current === 'Alpha' && !S.loading", timeout=15000)
 
-        call("/start_race", {"kind": "rabbit", "start": "Alpha", "time_limit": 2})
+        call("/start_race", {"kind": "scavenger", "start": "Alpha", "list": LIST})
         pg.goto(BASE + "/")
         pg.wait_for_function("S.running && S.current === 'Alpha' && !S.loading", timeout=15000)
-        pg.wait_for_timeout(2600)
-        check("the browser doesn't end a rabbit game", pg.evaluate("[elapsed() > 2, S.running]"), [True, True])
-        check("the goal bar has a start and no target", pg.inner_text("#goal").split(), ["EN", "Alpha"])
+        check("the goal bar has a start and no target", pg.inner_text("#goal").split()[:2] + ["→" in pg.inner_text("#goal")], ["EN", "Alpha", False])
         check("no reveal button", pg.is_visible("#btn-peek"), False)
         check("nothing on screen mentions a target", [t for t in pg.inner_text("body").splitlines() if "target" in t.lower()], [])
 

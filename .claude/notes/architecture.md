@@ -24,6 +24,8 @@ carry on if another drops.
 | Points: what made a race harder, and what each finisher was paid | `def race_difficulty`, `def race_scoring` |
 | A race's rules read from a request, shared by starting one and pricing a draft | `def rules_from`, `def act_score_rules` |
 | Games against the clock, with no target | `NO_TARGET`, `def no_target`, `def scored` |
+| Rabbit: who runs, who was caught, when it's over | `def rabbit_tick`, `def end_turn`, `def rabbit_step`, `def rabbit_scores` |
+| What of a race a browser may see | `def without_secrets` |
 | Standings, rebuilt from the races every time | `def leaderboard` |
 
 A race is a dict, and its rules are part of it: `start`, `target`, `lost`,
@@ -163,6 +165,32 @@ what it had. Everyone else is sent only the count, `found_n`. `outOfTime` posts
 within a second of the limit. `renderHunt` draws the list; the one `#hunt`
 element is the top of the side panel on a desktop, and `placeForScreen` moves it
 beside Contents on a phone, where it is the same kind of sheet.
+
+### Rabbit
+
+The machine that started the race decides everything (`race["host"]`, its
+`process_id`). `rabbit_tick` looks at where everybody is, on every report and
+every tick, and the order it asks in is the rule: a catch beats getting home,
+and both beat the clock. `RABBIT_STATE` names what changes as a game goes on.
+`rv` counts the changes, the host sends the whole of it with every tick
+(message `rabbit`), and the higher `rv` wins, except that `over` never goes
+back. Clocks differ between machines, so the message says how long the turn has
+run and each keeps its own start for it. When the game is over each machine
+files results for the players it hosts (`file_rabbit_results`).
+
+The target is a secret. **Every race sent to a browser goes through
+`without_secrets`** (or `with_scoring`, which calls it), told whose browser it
+is. A new way of sending a race must do the same.
+
+A turn's target is one of three the host offers, because only a browser can tell
+whether a page links to it: `pickGoal` asks, and sends its choice as `goal` with
+the next report.
+
+In the browser `renderRabbit` does the lot, on every snapshot. `elapsed()` is
+the host's clock in this game, the same for everyone, and the route only ever
+grows: Back steps through `S.trail` instead. Without either, a catch would not
+line up in the replay. `cutTurn` hands the replay one turn as a race of its own,
+which every view can already draw.
 
 ### Checkpoints
 
