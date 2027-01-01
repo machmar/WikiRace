@@ -101,7 +101,8 @@ no seat and needs no touching: a QR code to join with, then how the race is goin
 then the results with the replay playing. While anyone is still racing it never
 shows a route, and it shows which page people are on only if the race does. In a
 Rabbit game it follows the chase: who is running, where they are, how long they
-have left, and every catch as it happens.
+have left, and every catch as it happens. In a Scavenger game it shows the
+list of articles to find, though not which ones anybody has found.
 
 <br clear="all">
 
