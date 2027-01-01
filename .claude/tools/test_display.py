@@ -363,7 +363,10 @@ try:
         shot(tv, "rabbit-results")
 
         # -------------------------------------------------------- Scavenger
-        things = ["Thing %d" % i for i in range(20)]
+        # The longest titles in the game's own pool, so the list is as tall as it gets in English.
+        with open(os.path.join(ROOT, "ui.html"), encoding="utf-8") as f:
+            pool = re.findall('"([^"]+)"', re.search(r"const POOL = \[(.*?)\];", f.read(), re.S)[1])
+        things = sorted(pool, key=len)[-20:]
         start(kind="scavenger", checkpoints=[], time_limit=600, list=things)
         for i, n in enumerate(NAMES):
             post("/progress", n, path=["Octopus"] + things[:i], article="Venice", clicks=i, elapsed=30.0, times=[0] * (i + 1),
@@ -374,9 +377,16 @@ try:
         post("/finish", "Ada", path=["Octopus"] + things, clicks=20, elapsed=90.0, times=[0] * 21, found=[{"title": t, "t": 80} for t in things])
         tv.wait_for_function("document.querySelector('#room-race .card.home')")
         check("and an early finish out of the whole list", "1st 20/20" in " ".join(tv.inner_text("#room-race .card.home").split()))
+        check("the whole list is up, and doesn't say what has been found", tv.locator("#room-race .room-hunt span").all_inner_texts(), things)
         check("where they found them is not sent", '"found"' in frame(), False)
         check("it fits", cut(tv), [])
         shot(tv, "scavenger")
+        start(kind="scavenger", checkpoints=[], time_limit=600, list=["%s the longer %d" % (t, i) for i, t in enumerate(things)])
+        for n in NAMES:
+            progress(n, ["Octopus"])
+        tv.wait_for_function("document.querySelector('#room-race .room-hunt').innerText.includes('longer 19')")
+        check("a list of longer titles fits too", cut(tv), [])
+        shot(tv, "scavenger-long")
 
         # -------------------------------------------------------- saying somebody left
         start()
