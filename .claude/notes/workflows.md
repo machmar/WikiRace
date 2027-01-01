@@ -343,6 +343,19 @@ Things it had to be taught:
   Ada, with the fewest clicks, is third, so Results shows the bonus on somebody
   who did not win.
 
+## Making a release
+
+A version is the end of a burst of commits: a pause of more than three hours on
+`main` ends one, and it is the next `v0.n`. Tag the commit, `gh release create`
+with notes like the last one's, and add a row to Versions in the README.
+
+Only ever push the newest tag on its own. A pushed tag builds an image, and
+`docker/metadata-action` calls any tag it builds `latest`, which is what the NAS
+pulls, so an old commit tagged late would put an old game there. To tag old
+commits, push more than three tags in one `git push`: GitHub starts no builds
+for those. Creating the release first makes the tag too, one at a time, so push
+the tags before the releases.
+
 ## Filing issues and PRs
 
 Anything Claude opens is filed by the machine account `machmar-claude`, not by

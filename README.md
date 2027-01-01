@@ -22,11 +22,25 @@ nobody closing their laptop ends the game. Or run one copy in host mode and
 everybody else just opens a link in a browser, which is also how you leave it
 running on a NAS or a home server.
 
+> [!TIP]
+> **Got a TV or a projector?** Open the game's address with `/display` on the end,
+> such as `192.168.1.42:8420/display`, and it becomes the **room screen**: a QR code
+> to join with, then how the race is going, then the results.
+> [More about it](#1-everybody-joins)
+
+> [!TIP]
+> **Got a Wii?** [WikiRaceWii](https://github.com/machmar/WikiRaceWii) puts the game
+> on it: up to four Wii Remotes in split screen, in the same race as everybody on
+> phones and computers. It takes a Wii with the Homebrew Channel, and a server of its
+> own that you run instead of this one: the same game, keeping the same history.
+> [Download it](https://github.com/machmar/WikiRaceWii/releases/latest)
+
 **Jump to:** [Quick start](#quick-start) ·
 [A race, start to finish](#a-race-start-to-finish) ·
 [Scoring](#scoring) ·
 [Running it on a NAS](#running-it-on-a-nas-or-home-server) ·
-[If players can't see each other](#if-players-cant-see-each-other)
+[If players can't see each other](#if-players-cant-see-each-other) ·
+[Versions](#versions)
 
 ## Quick start
 
@@ -820,3 +834,27 @@ The pictures in this README come from the real game: `.claude/tools/shoot_readme
 starts a copy, fills it with made-up players, plays a whole race in a browser and
 saves the screens to `docs/img/`. Run it again when the game looks different
 enough that they're lying.
+
+## Versions
+
+Each one is a [release](https://github.com/machmar/WikiRace/releases) you can download.
+
+| Version | Date | Commit | What it changed |
+|---|---|---|---|
+| [**v0.1**](https://github.com/machmar/WikiRace/releases/tag/v0.1) | 20 Aug 2026 | [`517042a`](https://github.com/machmar/WikiRace/commit/517042a) | The first playable game, peer to peer or hosted for browsers. It has checkpoints, fewest-clicks races, the live Watching tab, a routes replay, a contents list, a no-find rule and a phone layout. |
+| [**v0.2**](https://github.com/machmar/WikiRace/releases/tag/v0.2) | 21 Aug | [`00f2a6d`](https://github.com/machmar/WikiRace/commit/00f2a6d) | Made to live on a NAS, with a Docker image built by GitHub. The temporary internet tunnel goes. Adds the three looks and the vote to reveal the target. |
+| [**v0.3**](https://github.com/machmar/WikiRace/releases/tag/v0.3) | 16 Sep, afternoon | [`b4cea5f`](https://github.com/machmar/WikiRace/commit/b4cea5f) | Routes drawn as four kinds of map, splashes for checkpoints and the finish, and "on this page too". History moves to SQLite. Adds the name picker; your name is now your player on any device. |
+| [**v0.4**](https://github.com/machmar/WikiRace/releases/tag/v0.4) | 16 Sep, evening | [`6f0258e`](https://github.com/machmar/WikiRace/commit/6f0258e) | The replay plays by itself, on one clock across every view. |
+| [**v0.5**](https://github.com/machmar/WikiRace/releases/tag/v0.5) | 18–19 Sep | [`7d4b79b`](https://github.com/machmar/WikiRace/commit/7d4b79b) | Lost mode, the mode picker, one Game settings menu with Easy, Normal and Hard, and checkpoints in a set order. |
+| [**v0.6**](https://github.com/machmar/WikiRace/releases/tag/v0.6) | 19 Sep | [`fdc1303`](https://github.com/machmar/WikiRace/commit/fdc1303) | Developer notes and test scripts only. *Nothing changes for players.* |
+| [**v0.7**](https://github.com/machmar/WikiRace/releases/tag/v0.7) | 20–21 Sep | [`be8f300`](https://github.com/machmar/WikiRace/commit/be8f300) | The design language, and the replay says where a player who never clicked gave up. |
+| [**v0.8**](https://github.com/machmar/WikiRace/releases/tag/v0.8) | 21 Sep | [`77b9691`](https://github.com/machmar/WikiRace/commit/77b9691) | Nearly every screen restyled to the design language. "One click away" counts only links you can click, and the goal bar is right after a reload. |
+| [**v0.9**](https://github.com/machmar/WikiRace/releases/tag/v0.9) | 22–23 Sep | [`85aa05d`](https://github.com/machmar/WikiRace/commit/85aa05d) | A clear message when somebody wants the target revealed. |
+| [**v0.10**](https://github.com/machmar/WikiRace/releases/tag/v0.10) | 2 Oct, afternoon | [`889ea7b`](https://github.com/machmar/WikiRace/commit/889ea7b) | A fix to the tests only. *Nothing changes for players.* |
+| [**v0.11**](https://github.com/machmar/WikiRace/releases/tag/v0.11) | 2–3 Oct | [`b7299b3`](https://github.com/machmar/WikiRace/commit/b7299b3) | The Every race screen, a page for each race, and races named by mode. Harder races pay more. The Rematch button goes. |
+| [**v0.12**](https://github.com/machmar/WikiRace/releases/tag/v0.12) | 3–4 Oct | [`5ce4bf7`](https://github.com/machmar/WikiRace/commit/5ce4bf7) | Points for each player beaten, a fewest-clicks bonus of 2, and a resizable side panel. Fixes to title suggestions and Give up, and a new README. |
+| [**v0.13**](https://github.com/machmar/WikiRace/releases/tag/v0.13) | 17 Oct | [`b9b6405`](https://github.com/machmar/WikiRace/commit/b9b6405) | Rolled names stay put, with a Cancel button. The add-checkpoint box hides at six. |
+| [**v0.14**](https://github.com/machmar/WikiRace/releases/tag/v0.14) | 30 Dec | [`14e3e78`](https://github.com/machmar/WikiRace/commit/14e3e78) | As good on a phone as on a desktop: a bottom button bar, and the target always in view. New splashes, and picture grids stay in their box. |
+| [**v0.15**](https://github.com/machmar/WikiRace/releases/tag/v0.15) | 31 Dec, night | [`06b0d18`](https://github.com/machmar/WikiRace/commit/06b0d18) | Scavenger, Rabbit and the room screen at `/display`. The clock stops while a page loads. |
+| [**v0.16**](https://github.com/machmar/WikiRace/releases/tag/v0.16) | 31 Dec, daytime | [`17e1c79`](https://github.com/machmar/WikiRace/commit/17e1c79) | Foul play, and Rabbit shown as a chase on the room screen. |
+| [**v0.17**](https://github.com/machmar/WikiRace/releases/tag/v0.17) | 1 Jan 2027 | [`96f9797`](https://github.com/machmar/WikiRace/commit/96f9797) | The room screen shows Scavenger's list of articles. |
