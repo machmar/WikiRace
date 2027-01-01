@@ -28,6 +28,13 @@ running on a NAS or a home server.
 > to join with, then how the race is going, then the results.
 > [More about it](#1-everybody-joins)
 
+> [!TIP]
+> **Got a Wii?** [WikiRaceWii](https://github.com/machmar/WikiRaceWii) puts the game
+> on it: up to four Wii Remotes in split screen, in the same race as everybody on
+> phones and computers. It takes a Wii with the Homebrew Channel, and a server of its
+> own that you run instead of this one: the same game, keeping the same history.
+> [Download it](https://github.com/machmar/WikiRaceWii/releases/latest)
+
 **Jump to:** [Quick start](#quick-start) ·
 [A race, start to finish](#a-race-start-to-finish) ·
 [Scoring](#scoring) ·
