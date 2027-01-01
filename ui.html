@@ -320,6 +320,10 @@
   .room-chase .page.long { font-size: var(--t-xl); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .room-chase .sub { font-size: var(--t-md); color: var(--fg-dim); }
   .room-chase .sub b { color: var(--good-fg); }
+  /* Scavenger: what there is to find. Words and not Pills, which took six lines
+     of the screen and left the players' cards cut off. */
+  .room-hunt { flex: none; padding: var(--s-3) var(--s-4); }
+  .room-hunt div { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 var(--s-4); font-size: var(--t-md); line-height: 1.35; }
   .room-cards { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--s-3); }
   .room-cards .card { padding: var(--s-3) var(--s-4); display: flex; flex-direction: column; justify-content: space-between; line-height: 1.35; }
   .room-cards .card.home { border-color: var(--good-line); }
@@ -10151,7 +10155,10 @@ function renderRoom(snap) {
     setHTML(host,
       '<div class="room-col">' + (hunt ? roomChase(snap, race) :
       '<div class="room-route' + (long ? " long" : "") + '">' + route(stops.map(c => pill(c, "stop"))) + "</div>" +
-      '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>") +
+      // Without ticks: others are told how many you have found, never which.
+      (toFind ? '<div class="card room-hunt"><h3>' + toFind + ' to find, in any order</h3><div style="zoom:' + Math.min(1, 400 / hunted(race).join("").length) + '">' +
+        hunted(race).map(t => "<span>" + esc(t) + "</span>").join("") + "</div></div>"
+      : '<div class="room-rules">' + rulePills(race).filter(b => !b.startsWith("via ")).map(b => pill(b)).join("") + "</div>")) +
       '<div class="room-cards" style="grid-template-columns:repeat(' + Math.max(2, Math.ceil(racers.length / 2)) + ',minmax(0,1fr))">' +
       racers.map(p => {
         const i = place.get(norm(p.name)), r = fin[i], fx = isFoul(race) && !r && !p.gave_up && !p.out ? foulBox(p) : null, n = hunt ? rabbitPoints(race, p.id) : p.clicks;

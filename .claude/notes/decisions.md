@@ -955,6 +955,11 @@ Issue #61. One screen on the wall for everybody, at `/display`.
   of the rest, because a fourth cut everybody's name short.
 - **A catch fills the wall**, with the splash players get for a checkpoint. It
   covers nobody's page there, and it is the moment the room is waiting for.
+- **Scavenger gets its list, without ticks.** Everyone hunts the same articles, so
+  the room can look up instead of down. Ticking off what has been found was left
+  out: others are told how many you have, never which. It is plain words in
+  four columns because Pills took six lines and cut the players' cards off, and
+  the rules gave up their place for it, as in Rabbit.
 - **The wall is told what a hunter is told.** The target only if `show_target` is
   on, and where the rabbit is but never where it has been.
 - **There is no room to pick.** One server is one game. If it has a join code,
